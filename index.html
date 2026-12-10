@@ -1470,22 +1470,32 @@ function photoUnlocked(c){ return isOwner() || state.premium || !!state.unlocked
 function scrollChat(){ var b = byId("chatBody"); b.scrollTop = b.scrollHeight; }
 /* ================= Set foto + generazione AI sul momento =================
    Ogni ragazza ha un SET di 3 scatti pronti (abiti/ambientazioni diverse) e
-   una descrizione canonica (look) che la rende riconoscibile. Richiesta
-   generica -> scatto pronto scelto per parole chiave, con rotazione che non
-   ripete mai lo stesso due volte di fila. Richiesta precisa che il set non
-   copre -> la foto viene GENERATA sul momento con AI (Pollinations, gratuito
-   e senza chiave) dal look canonico + i concetti della richiesta, ripuliti
-   in termini eleganti (lingerie di classe al massimo, mai nudità). Se la
-   generazione fallisce o supera ~40s, ripiega sullo scatto pronto più
-   vicino, e lei lo dice in personaggio, senza fingere che sia esatto. */
+   una descrizione canonica (look) che la rende riconoscibile.
+   INSTRADAMENTO (prima i descrittori, sempre): dall'analisi della richiesta
+   si estraggono PRIMA i descrittori specifici — abbigliamento (intimo,
+   lingerie, bikini, costume, pigiama, abito rosso/nero/verde…), colori e
+   ambientazione (terrazza, mare, spiaggia, piscina, camera, sera).
+   - Descrittori presenti e UNO scatto del set li copre TUTTI (match sui tag
+     reali dello scatto): si consegna esattamente quello scatto.
+   - Descrittori presenti ma NESSUNO scatto li copre davvero: la foto viene
+     GENERATA sul momento con AI (Pollinations, gratuito e senza chiave) dal
+     look canonico + i descrittori, ripuliti in termini eleganti (lingerie
+     di classe al massimo, mai nudità). Mai rotazione del set in questo caso.
+   - Nessun descrittore ("mandami una foto"): rotazione del set come sempre.
+   ONESTÀ: il testo di accompagnamento non afferma mai che lo scatto
+   consegnato è quello richiesto quando non lo è. Se la generazione fallisce
+   o supera ~40s, lei lo ammette in personaggio (testi PX().near: "questa è
+   quella che avevo pronta…") e consegna lo scatto pronto più vicino; e se
+   un'immagine generata non si carica nella WebView, non viene MAI sostituita
+   in silenzio con un altro scatto: scatta lo stesso fallback dichiarato. */
 var PHOTOX = {
-it:{prep:"Un attimo, bello… mi preparo e scatto la foto proprio come me l'hai chiesta 📸",near:["Quello scatto preciso non ce l'ho ancora nel mio album privato… ma guardati questo: è quello che gli somiglia di più, e l'ho scelto per te. 😘","Mmm, esattamente così non l'ho mai scattata… però ho una foto che ci va molto vicino: eccola, solo per i tuoi occhi."]},
-en:{prep:"One moment, handsome… let me get ready and take that photo exactly as you asked 📸",near:["I don't have that exact shot in my private album yet… but look at this one: it's the closest I have, and I picked it for you. 😘","Mmm, I never took one exactly like that… but I have a photo that comes very close: here it is, for your eyes only."]},
-es:{prep:"Un momento, guapo… me preparo y hago la foto tal como me la pediste 📸",near:["Esa foto exacta aún no la tengo en mi álbum privado… pero mira esta: es la que más se le parece, y la elegí para ti. 😘","Mmm, exactamente así nunca me la hice… pero tengo una foto que se acerca mucho: aquí está, solo para tus ojos."]},
-fr:{prep:"Un instant, beau gosse… je me prépare et je prends la photo exactement comme tu me l'as demandée 📸",near:["Je n'ai pas encore ce cliché précis dans mon album privé… mais regarde celui-ci : c'est le plus proche, et je l'ai choisi pour toi. 😘","Mmm, je n'en ai jamais pris exactement comme ça… mais j'ai une photo qui s'en approche beaucoup : la voici, pour tes yeux seuls."]},
-de:{prep:"Einen Moment, Hübscher… ich mache mich bereit und mache das Foto genau so, wie du wolltest 📸",near:["Genau dieses Foto habe ich noch nicht in meinem privaten Album… aber sieh dir dieses an: Es kommt ihm am nächsten, und ich habe es für dich ausgesucht. 😘","Mmm, genau so habe ich noch nie eins gemacht… aber ich habe ein Foto, das dem sehr nahe kommt: Hier ist es, nur für deine Augen."]},
-pt:{prep:"Um momento, lindo… vou preparar-me e tirar a foto exatamente como pediste 📸",near:["Essa foto exata ainda não a tenho no meu álbum privado… mas olha esta: é a mais parecida, e escolhi-a para ti. 😘","Mmm, exatamente assim nunca tirei… mas tenho uma foto que se aproxima muito: aqui está, só para os teus olhos."]},
-ru:{prep:"Минутку, красавчик… я подготовлюсь и сделаю фото именно так, как ты просил 📸",near:["Именно такого снимка у меня пока нет в личном альбоме… но посмотри на этот: он самый похожий, и я выбрала его для тебя. 😘","Ммм, точно такого я никогда не делала… но у меня есть фото, которое очень близко: вот оно, только для твоих глаз."]}
+it:{prep:"Un attimo, bello… mi preparo e scatto la foto proprio come me l'hai chiesta 📸",near:["Questa è quella che avevo già pronta, bello… per quella che vuoi tu mi preparo bene e te la mando tra un attimo 😘","Aspetta, amore: questa è la foto che avevo pronta nell'album… quella che mi hai chiesto tu è diversa — dammi un attimo, mi preparo e te la scatto proprio come la vuoi."]},
+en:{prep:"One moment, handsome… let me get ready and take that photo exactly as you asked 📸",near:["This is the one I already had ready, handsome… for the one you asked for, let me get ready properly and I'll send it in a moment 😘","Wait, love: this is the photo I had ready in my album… the one you asked for is different — give me a moment, I'll get ready and take it exactly the way you want."]},
+es:{prep:"Un momento, guapo… me preparo y hago la foto tal como me la pediste 📸",near:["Esta es la que ya tenía lista, guapo… para la que tú quieres me preparo bien y te la mando en un momento 😘","Espera, amor: esta es la foto que tenía lista en mi álbum… la que me pediste es distinta: dame un momento, me preparo y te la hago tal como la quieres."]},
+fr:{prep:"Un instant, beau gosse… je me prépare et je prends la photo exactement comme tu me l'as demandée 📸",near:["C'est celle que j'avais déjà prête, beau gosse… pour celle que tu veux, je me prépare bien et je te l'envoie dans un instant 😘","Attends, mon amour : c'est la photo que j'avais prête dans mon album… celle que tu m'as demandée est différente — laisse-moi un instant, je me prépare et je la prends exactement comme tu la veux."]},
+de:{prep:"Einen Moment, Hübscher… ich mache mich bereit und mache das Foto genau so, wie du wolltest 📸",near:["Das ist das, das ich schon bereit hatte, Hübscher… für das, das du willst, mache ich mich richtig bereit und schicke es dir gleich 😘","Warte, Liebling: Das ist das Foto, das ich bereit im Album hatte… das, um das du gebeten hast, ist anders — gib mir einen Moment, ich mache mich bereit und mache es genau so, wie du willst."]},
+pt:{prep:"Um momento, lindo… vou preparar-me e tirar a foto exatamente como pediste 📸",near:["Esta é a que já tinha pronta, lindo… para a que tu queres preparo-me bem e mando-ta daqui a um instante 😘","Espera, amor: esta é a foto que tinha pronta no álbum… a que me pediste é diferente — dá-me um momento, preparo-me e tiro-a exatamente como queres."]},
+ru:{prep:"Минутку, красавчик… я подготовлюсь и сделаю фото именно так, как ты просил 📸",near:["Это та, что у меня уже была готова, красавчик… а для той, что хочешь ты, я как следует подготовлюсь и пришлю её через минутку 😘","Подожди, любимый: это фото, которое у меня было готово в альбоме… то, о котором ты просил, другое — дай мне минутку, я подготовлюсь и сниму его именно так, как ты хочешь."]}
 };
 function PX(){ return PHOTOX[state.lang] || PHOTOX.it; }
 /* Concetti fotografici: parole chiave multilingua -> frammento inglese per il
@@ -1503,9 +1513,12 @@ var PHOTO_CONCEPTS = [
  {id:"pink", kw:["rosa","pink","rose","розов"], tags:["rosa","pink"], en:"wearing a soft rose pink satin dress"},
  {id:"lingerie", kw:["lingerie","intimo","lencería","lenceria","dessous","бельё","белье","nuda","nudo","naked","desnuda","desnudo","nue","nackt","nua","nu ","голая","голой","spoglia","spogliati","undress","strip"], tags:["lingerie"], en:"wearing elegant classy black lace lingerie, tasteful fashion-editorial style, sensual but fully tasteful"},
  {id:"swim", kw:["bikini","costume","swimsuit","traje de baño","maillot","badeanzug","купальник"], tags:["bikini","costume"], en:"wearing an elegant designer swimsuit"},
+ {id:"pyjamas", kw:["pigiama","pyjama","pijama","пижам"], tags:["pigiama","pyjama"], en:"wearing elegant champagne silk pyjamas"},
  {id:"satin", kw:["raso","satin","satén","saten","cetim","атлас"], tags:["raso","satin"], en:null},
  {id:"lace", kw:["pizzo","lace","encaje","dentelle","spitze","renda","кружев"], tags:["pizzo","lace"], en:"wearing an elegant dress with delicate lace details"},
  {id:"sea", kw:["mare","sea","spiaggia","beach","playa","plage","strand","praia","море","пляж"], tags:["mare","sea"], en:"on a seaside terrace at golden sunset with the sea behind her"},
+ {id:"pool", kw:["piscina","pool","бассейн"], tags:["piscina","pool"], en:"by a luxurious infinity pool at dusk"},
+ {id:"bedroom", kw:["camera da letto","in camera","bedroom","letto","bed ","schlafzimmer","chambre","dormitorio","cuarto","quarto","спальн","кроват"], tags:["camera","bedroom","letto","bed"], en:"in an elegant bedroom with warm lamplight and velvet cushions"},
  {id:"terrace", kw:["terrazza","terrace","terraza","terrasse","terraço","terraco","террас"], tags:["terrazza","terrace"], en:"on a rooftop terrace at night with warm string lights and city lights behind her"},
  {id:"lounge", kw:["salotto","lounge","salón","salon","салон"], tags:["lounge","salotto"], en:"in a luxurious candlelit bordeaux velvet lounge"},
  {id:"ballroom", kw:["salone","ballroom","palazzo","ball"], tags:["salone","ballroom"], en:"in a grand candlelit ballroom with a crystal chandelier"},
@@ -1530,6 +1543,16 @@ function shotCovers(shot, concepts){
     return k.tags.some(function(t){ return (shot.tags || []).indexOf(t) !== -1; });
   });
 }
+/* Lo scatto del set che copre DAVVERO tutti i descrittori richiesti (match
+   sui tag reali), o null: è l'unico caso in cui una richiesta specifica può
+   essere servita dal set. Le parole generiche ("foto", "mandami") non sono
+   descrittori e non entrano mai in PHOTO_CONCEPTS. */
+function coveringShot(c, concepts){
+  if(!concepts || !concepts.length) return null;
+  var set = photoSet(c);
+  for(var i=0;i<set.length;i++) if(shotCovers(set[i], concepts)) return set[i];
+  return null;
+}
 function chooseSetPhoto(c, concepts){
   var set = photoSet(c), sess = state.chat || {};
   var best = null, bestScore = -1;
@@ -1553,8 +1576,8 @@ function chooseSetPhoto(c, concepts){
 function buildAiPhotoUrl(c, concepts){
   var outfit = null, place = null, extra = [];
   concepts.forEach(function(k){
-    if(k.id === "red" || k.id === "black" || k.id === "white" || k.id === "green" || k.id === "purple" || k.id === "gold" || k.id === "pink" || k.id === "lingerie" || k.id === "swim" || k.id === "lace"){ if(k.en && !outfit) outfit = k.en; }
-    else if(k.id === "sea" || k.id === "terrace" || k.id === "lounge" || k.id === "ballroom"){ if(k.en && !place) place = k.en; }
+    if(k.id === "red" || k.id === "black" || k.id === "white" || k.id === "green" || k.id === "purple" || k.id === "gold" || k.id === "pink" || k.id === "lingerie" || k.id === "swim" || k.id === "lace" || k.id === "pyjamas"){ if(k.en && !outfit) outfit = k.en; }
+    else if(k.id === "sea" || k.id === "terrace" || k.id === "lounge" || k.id === "ballroom" || k.id === "pool" || k.id === "bedroom"){ if(k.en && !place) place = k.en; }
     else if(k.en) extra.push(k.en);
   });
   if(!outfit) outfit = "wearing an elegant sensual satin slip dress";
@@ -1569,13 +1592,25 @@ function photoBubble(c, src){
   var im = document.createElement("img");
   im.src = src || c.img2 || c.img;
   im.alt = capitalize(c.id);
-  im.onerror = function(){ if(im.src.indexOf("assets/") === -1) im.src = c.img2 || c.img; };
+  im.onerror = function(){
+    if(im.src.indexOf("assets/") !== -1) return;
+    /* Foto GENERATA che non si carica nella WebView: mai sostituirla in
+       silenzio con un altro scatto (era così che l'abito da sera arrivava
+       spacciato per la foto in intimo chiesta). In chat viva scatta il
+       fallback DICHIARATO: lei ammette che è lo scatto pronto (PX().near)
+       e lo consegna come tale. In ripristino la bolla si nasconde e basta:
+       nessun altro scatto viene mostrato come se fosse quello richiesto. */
+    if(restoring){ d.style.display = "none"; return; }
+    if(d.parentNode) d.parentNode.removeChild(d);
+    var req = (state.chat && state.chat.pendingPhotoReq) || "";
+    deliverSetPhoto(c, req, photoConcepts(req), true);
+  };
   d.appendChild(im);
   byId("chatBody").appendChild(d);
   scrollChat();
 }
-function deliverSetPhoto(c, req, concepts, sayNear){
-  var shot = chooseSetPhoto(c, concepts);
+function deliverSetPhoto(c, req, concepts, sayNear, exactShot){
+  var shot = exactShot || chooseSetPhoto(c, concepts);
   if(state.chat) state.chat.lastPhotoSrc = shot.src;
   pushHer(sayNear ? fill(pick(PX().near, "pnear", state.chat), c, {}) : fill(pick(PAYL().photoSent, "psent", state.chat), c, {}));
   setTimeout(function(){
@@ -1586,12 +1621,18 @@ function deliverSetPhoto(c, req, concepts, sayNear){
 }
 function sendPhoto(c, req){
   if(typeof req !== "string") req = (state.chat && state.chat.pendingPhotoReq) || "";
+  /* PRIMA i descrittori specifici della richiesta (abbigliamento, colori,
+     ambientazione): decidono loro il percorso, mai il contrario.
+     - descrittori + scatto che li copre tutti -> quello scatto, esatto;
+     - descrittori senza copertura reale -> SOLO generazione sul momento;
+     - nessun descrittore -> rotazione del set come sempre. */
   var concepts = photoConcepts(req);
-  var set = photoSet(c);
-  var covered = concepts.length > 0 && set.some(function(s){ return shotCovers(s, concepts); });
-  /* Generica (nessun dettaglio) o già coperta dal set: consegna pronta e
-     veloce. Dettaglio preciso NON coperto: si genera sul momento. */
-  if(!concepts.length || covered){ deliverSetPhoto(c, req, concepts, false); return; }
+  if(concepts.length){
+    var cover = coveringShot(c, concepts);
+    if(cover){ deliverSetPhoto(c, req, concepts, false, cover); return; }
+  } else {
+    deliverSetPhoto(c, req, concepts, false); return;
+  }
   var url = buildAiPhotoUrl(c, concepts);
   /* Stato "si sta preparando…": bolla transitoria con indicatore, NON entra
      nella conversazione salvata; sparisce quando la foto generata arriva. */
