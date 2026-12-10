@@ -88,6 +88,28 @@
   .owner-input{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--card-line);background:var(--input-bg);color:var(--ink);padding:0 16px;font-family:"Jost",sans-serif;font-size:1rem;outline:0;text-align:center;letter-spacing:.04em;margin-bottom:8px}
   .owner-error{display:none;color:var(--wine);font-size:.88rem;margin-bottom:10px;font-weight:500}
   .owner-error.show{display:block}
+  /* ---------- Guest test mode (owner only) ---------- */
+  .test-wrap{display:none}
+  .test-wrap.show{display:block}
+  .test-card{background:var(--card);border:1px solid var(--gold);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .test-card p{font-size:.92rem;color:var(--ink-soft);line-height:1.55;font-weight:300}
+  .test-row{display:flex;align-items:center;gap:14px;margin-top:14px}
+  .test-state{flex:1;min-width:0}
+  .test-state strong{display:block;font-size:1rem;font-weight:600}
+  .test-state small{display:block;font-size:.82rem;color:var(--ink-faint);line-height:1.4;margin-top:2px}
+  .switch{flex:none;width:58px;height:34px;border-radius:999px;border:1px solid var(--card-line);background:var(--input-bg);cursor:pointer;position:relative;padding:0}
+  .switch .knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--ink-faint);transition:left .18s ease, background .18s ease}
+  .switch[aria-checked="true"]{background:linear-gradient(135deg,var(--gold),#b07f22);border-color:var(--gold)}
+  .switch[aria-checked="true"] .knob{left:27px;background:#241300}
+  .test-pill{font-size:.72rem;font-weight:700;letter-spacing:.08em;border-radius:999px;padding:5px 10px;border:1px solid var(--card-line);color:var(--ink-faint);white-space:nowrap}
+  .test-pill.on{border-color:var(--gold);background:linear-gradient(135deg,var(--gold),#b07f22);color:#241300}
+  .test-action{margin-top:14px}
+  .guest-banner{display:none;align-items:center;gap:10px;margin:14px 18px 0;background:linear-gradient(135deg,var(--gold),#b07f22);color:#241300;border-radius:14px;padding:11px 14px;font-size:.9rem;font-weight:600;line-height:1.4}
+  .guest-banner.show{display:flex}
+  .guest-banner span{flex:1}
+  .guest-banner button{flex:none;min-height:38px;padding:7px 13px;border-radius:999px;border:1px solid rgba(36,19,0,.55);background:transparent;color:#241300;font-family:"Jost",sans-serif;font-weight:700;font-size:.84rem;cursor:pointer}
+  .chat-test-badge{display:none;background:linear-gradient(135deg,var(--gold),#b07f22);color:#241300;border-radius:999px;padding:2px 9px;font-size:.68rem;font-weight:700;letter-spacing:.08em;margin-top:3px;width:fit-content}
+  .chat-test-badge.show{display:inline-block}
   @media (prefers-color-scheme: dark){.owner-error{color:#ff8f9d}}
   .gate-preview{display:flex;gap:8px;margin:0 0 12px}
   .gate-preview figure{flex:1;border-radius:12px;overflow:hidden;position:relative;margin:0}
@@ -374,6 +396,11 @@
     </button>
   </div>
 
+  <div class="guest-banner" id="guestTestBanner" role="status">
+    <span id="guestTestBannerText">TEST OSPITE attivo — stai vedendo l'app come un cliente qualsiasi</span>
+    <button type="button" id="guestTestBannerOff">Esci dal test</button>
+  </div>
+
   <!-- ======== HERO ======== -->
   <header class="hero">
     <img data-imgkey="a4" alt="Salotto elegante in velluto bordeaux con luci dorate e candele">
@@ -420,6 +447,25 @@
 
     <!-- ======== VIEW: PROFILO ======== -->
     <section class="view" id="view-profile">
+      <!-- Solo proprietario: interruttore test ospite (JS lo mostra solo all'ID proprietario) -->
+      <div class="test-wrap" id="guestTestWrap">
+        <div class="section-head">
+          <h2 id="guestTestTitle">Modalità test ospite</h2>
+          <span class="test-pill" id="guestTestPill">TEST OSPITE · OFF</span>
+        </div>
+        <div class="test-card">
+          <p id="guestTestDesc">Collegati come un cliente qualsiasi per provare se tutto funziona: niente gratis da proprietario, le fatture Stelle sono vere e le paghi come un cliente. Foto e Premium comprati nel test restano sull'identità di prova, non sul tuo profilo proprietario.</p>
+          <div class="test-row">
+            <div class="test-state">
+              <strong id="guestTestState">Test ospite spento</strong>
+              <small id="guestTestHint">Ora sei riconosciuto come proprietario: per te è tutto gratis.</small>
+            </div>
+            <button class="switch" id="guestTestToggle" type="button" role="switch" aria-checked="false" aria-label="Modalità test ospite"><span class="knob"></span></button>
+          </div>
+          <button class="btn btn-gold test-action" id="guestTestAction" type="button" style="width:100%">Collegati come ospite</button>
+        </div>
+      </div>
+
       <div class="section-head">
         <h2 data-i18n="favs_title">Le tue preferite</h2>
         <span id="favCount"></span>
@@ -514,6 +560,7 @@
     <div class="who">
       <strong id="chatName"></strong>
       <span id="chatStatus">online ora</span>
+      <span class="chat-test-badge" id="chatTestBadge">TEST OSPITE</span>
     </div>
   </div>
   <div class="chat-body" id="chatBody"></div>
@@ -846,7 +893,7 @@ var STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.
 var LOCK = '<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 var HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.8-9C.7 8.9 2.4 5 5.9 5c2 0 3.4 1.1 4.1 2.3.7-1.2 2.1-2.3 4.1-2.3 3.5 0 5.2 3.9 3.7 7-2.3 4.4-9.8 9-9.8 9z"/></svg>';
 
-var state = { lang:"it", cat:"tutte", query:"", favs:{}, unlocked:{}, premium:false, current:null, chat:null, owner:false, stars:0, photoCredits:0, convos:{}, ageOk:false, chatOpenId:null };
+var state = { lang:"it", cat:"tutte", query:"", favs:{}, unlocked:{}, premium:false, current:null, chat:null, owner:false, guestTest:false, stars:0, photoCredits:0, convos:{}, ageOk:false, chatOpenId:null };
 
 /* ---------- Sessione di navigazione (solo questa sessione) ----------
    Conversazioni per ragazza, saldo Stelle, sblocchi e offerta foto in sospeso
@@ -864,7 +911,7 @@ function saveSession(){
     for(var id in state.convos) convos[id] = { msgs: state.convos[id].msgs, sess: state.convos[id].sess };
     sessionStorage.setItem(SESSION_KEY, JSON.stringify({
       lang: state.lang, stars: state.stars, unlocked: state.unlocked,
-      premium: state.premium, photoCredits: state.photoCredits, owner: state.owner, favs: state.favs, ageOk: state.ageOk,
+      premium: state.premium, photoCredits: state.photoCredits, owner: state.owner, guestTest: state.guestTest, favs: state.favs, ageOk: state.ageOk,
       openChat: state.chatOpenId, convos: convos
     }));
   }catch(e){ /* sessionStorage non disponibile: vale la memoria della pagina */ }
@@ -900,7 +947,59 @@ pt:{btn:"Proprietário",btn_on:"Proprietário ✓",banner_t:"Modo Proprietário 
 ru:{btn:"Владелец",btn_on:"Владелец ✓",banner_t:"Режим владельца включён",banner_p:"Для вас всё бесплатно: пакеты, чувственный этап и бельё уже открыты, без Звёзд. Остальные продолжают платить Звёздами.",off:"Выключить режим владельца",section:"Владелец: бесплатно для вас, Звёзды для остальных",modal_t:"Доступ владельца",modal_p:"Здесь не нужно вводить ключ: когда Telegram-бот будет подключён, владелец будет автоматически узнан по его Telegram ID на стороне сервера и получит всё бесплатно. Все остальные будут платить Звёздами. Ключ, записанный на этой странице, мог бы прочитать любой, поэтому его здесь нет.",ph:"Ваш ключ владельца",err:"Неверный ключ. Попробуйте ещё раз.",confirm:"Понятно",cancel:"Отмена",toast_on:"Режим владельца включён: всё бесплатно для вас",toast_off:"Режим владельца выключен",free_you:"БЕСПЛАТНО ДЛЯ ВАС",done:"ГОТОВО",todo:"НУЖНО СДЕЛАТЬ",k1t:"Владелец бесплатно — автоматическое распознавание в боте",k1p:"Никакого ключа на этой странице: в подключённом боте сервер сравнит Telegram ID открывшего чат с ID владельца и бесплатно откроет всё только для него. Пока бот не подключён, в этом превью для всех действуют цены в Звёздах.",k2t:"Цены для остальных — только Звёзды",k2p:"Без ключа пакеты и этапы стоят по ценам Привата в Звёздах (49 / 99 ★ за этап, пакеты от 79 до 199 ★). Бесплатных открытий для гостей нет.",k3t:"Токен Telegram-бота — создать можете только вы",k3p:"Никто не создаст его за вас: в Telegram откройте @BotFather, выполните /newbot, имя Velvet AI и имя пользователя на bot. Токен ставится только на сервер бота, никогда на эту страницу и не в чаты.",k4t:"Ключ ИИ — создаёте только вы, бесплатно на старте",k4p:"Ключ модели ИИ создаётся из аккаунта владельца на сайте выбранного провайдера (бесплатные тарифы для старта). Он тоже ставится только на сервер бота."}
 };
 function OT(){ return OWNER_T[state.lang] || OWNER_T.it; }
-function isOwner(){ return !!state.owner || tgUserId() === "7780175131"; }
+/* ================= Modalità test ospite (solo proprietario) =================
+   Il proprietario (ID Telegram 7780175131) può collegarsi come un cliente
+   qualsiasi: con il test attivo l'app usa un'identità di prova fissa per
+   TUTTE le chiamate al cassiere (/invoice, /entitlement, /consume), così il
+   riconoscimento proprietario non rende tutto gratis — le fatture Stelle
+   sono vere, le paga come un cliente e i diritti (foto / Premium) arrivano
+   all'identità di prova e si vedono in app. Spegnendo il test torna l'ID
+   reale e lo stato proprietario. Nessun altro utente vede l'interruttore. */
+var GUEST_TEST_ID = "777000999";
+var TEST_T = {
+it:{title:"Modalità test ospite",pill_on:"TEST OSPITE · ON",pill_off:"TEST OSPITE · OFF",desc:"Collegati come un cliente qualsiasi per provare se tutto funziona: niente gratis da proprietario, le fatture Stelle sono vere e le paghi come un cliente. Foto e Premium comprati nel test restano sull'identità di prova, non sul tuo profilo proprietario.",state_on:"Test ospite attivo",state_off:"Test ospite spento",hint_on:"Ora l'app ti tratta come un ospite qualsiasi: per sbloccare foto e Premium paghi con le Stelle, come un cliente.",hint_off:"Ora sei riconosciuto come proprietario: per te è tutto gratis.",action_on:"Torna proprietario",action_off:"Collegati come ospite",banner:"TEST OSPITE attivo — stai vedendo l'app come un cliente qualsiasi",banner_off:"Esci dal test",badge:"TEST OSPITE",toast_on:"Test ospite attivo: ora paghi come un cliente qualsiasi",toast_off:"Test ospite spento: sei di nuovo proprietario, tutto gratis"},
+en:{title:"Guest test mode",pill_on:"GUEST TEST · ON",pill_off:"GUEST TEST · OFF",desc:"Sign in as an ordinary customer to check that everything works: no owner freebies, the Stars invoices are real and you pay for them like a customer. Photos and Premium bought in the test stay on the test identity, not on your owner profile.",state_on:"Guest test on",state_off:"Guest test off",hint_on:"The app now treats you like any guest: to unlock photos and Premium you pay with Stars, like a customer.",hint_off:"You are now recognised as the owner: everything is free for you.",action_on:"Back to owner",action_off:"Sign in as a guest",banner:"GUEST TEST on — you are seeing the app like any customer",banner_off:"Exit test",badge:"GUEST TEST",toast_on:"Guest test on: now you pay like any customer",toast_off:"Guest test off: you are the owner again, everything is free"},
+es:{title:"Modo de prueba invitado",pill_on:"PRUEBA INVITADO · ON",pill_off:"PRUEBA INVITADO · OFF",desc:"Entra como un cliente cualquiera para comprobar que todo funciona: nada gratis como propietario, las facturas de Estrellas son reales y las pagas como un cliente. Las fotos y el Premium comprados en la prueba quedan en la identidad de prueba, no en tu perfil de propietario.",state_on:"Prueba invitado activa",state_off:"Prueba invitado apagada",hint_on:"Ahora la app te trata como a cualquier invitado: para desbloquear fotos y Premium pagas con Estrellas, como un cliente.",hint_off:"Ahora se te reconoce como propietario: todo es gratis para ti.",action_on:"Volver a propietario",action_off:"Entrar como invitado",banner:"PRUEBA INVITADO activa — ves la app como cualquier cliente",banner_off:"Salir de la prueba",badge:"PRUEBA INVITADO",toast_on:"Prueba invitado activa: ahora pagas como cualquier cliente",toast_off:"Prueba invitado apagada: eres propietario de nuevo, todo gratis"},
+fr:{title:"Mode test invité",pill_on:"TEST INVITÉ · ON",pill_off:"TEST INVITÉ · OFF",desc:"Connectez-vous comme un client ordinaire pour vérifier que tout fonctionne : aucun gratuit propriétaire, les factures en Étoiles sont réelles et vous les payez comme un client. Les photos et le Premium achetés pendant le test restent sur l'identité de test, pas sur votre profil propriétaire.",state_on:"Test invité actif",state_off:"Test invité éteint",hint_on:"L'app vous traite maintenant comme n'importe quel invité : pour débloquer photos et Premium, vous payez en Étoiles, comme un client.",hint_off:"Vous êtes maintenant reconnu comme propriétaire : tout est gratuit pour vous.",action_on:"Redevenir propriétaire",action_off:"Se connecter en invité",banner:"TEST INVITÉ actif — vous voyez l'app comme n'importe quel client",banner_off:"Quitter le test",badge:"TEST INVITÉ",toast_on:"Test invité actif : vous payez comme n'importe quel client",toast_off:"Test invité éteint : vous êtes de nouveau propriétaire, tout est gratuit"},
+de:{title:"Gast-Testmodus",pill_on:"GAST-TEST · AN",pill_off:"GAST-TEST · AUS",desc:"Melde dich als normaler Kunde an und prüfe, ob alles funktioniert: keine Inhaber-Gratisvorteile, die Sterne-Rechnungen sind echt und du zahlst wie ein Kunde. Im Test gekaufte Fotos und Premium bleiben auf der Test-Identität, nicht auf deinem Inhaber-Profil.",state_on:"Gast-Test aktiv",state_off:"Gast-Test aus",hint_on:"Die App behandelt dich jetzt wie jeden Gast: Für Fotos und Premium zahlst du mit Sternen, wie ein Kunde.",hint_off:"Du wirst jetzt als Inhaber erkannt: Für dich ist alles gratis.",action_on:"Zurück zum Inhaber",action_off:"Als Gast anmelden",banner:"GAST-TEST aktiv — du siehst die App wie jeder Kunde",banner_off:"Test beenden",badge:"GAST-TEST",toast_on:"Gast-Test aktiv: Jetzt zahlst du wie jeder Kunde",toast_off:"Gast-Test aus: Du bist wieder Inhaber, alles gratis"},
+pt:{title:"Modo de teste convidado",pill_on:"TESTE CONVIDADO · ON",pill_off:"TESTE CONVIDADO · OFF",desc:"Entra como um cliente qualquer para verificares se tudo funciona: nada grátis como proprietário, as faturas de Estrelas são reais e pagas como um cliente. As fotos e o Premium comprados no teste ficam na identidade de prova, não no teu perfil de proprietário.",state_on:"Teste convidado ativo",state_off:"Teste convidado desligado",hint_on:"Agora a app trata-te como qualquer convidado: para desbloqueares fotos e Premium pagas com Estrelas, como um cliente.",hint_off:"Agora és reconhecido como proprietário: tudo é grátis para ti.",action_on:"Voltar a proprietário",action_off:"Entrar como convidado",banner:"TESTE CONVIDADO ativo — vês a app como qualquer cliente",banner_off:"Sair do teste",badge:"TESTE CONVIDADO",toast_on:"Teste convidado ativo: agora pagas como qualquer cliente",toast_off:"Teste convidado desligado: és proprietário outra vez, tudo grátis"},
+ru:{title:"Гостевой тест-режим",pill_on:"ГОСТЕВОЙ ТЕСТ · ВКЛ",pill_off:"ГОСТЕВОЙ ТЕСТ · ВЫКЛ",desc:"Войдите как обычный клиент и проверьте, что всё работает: никаких бесплатных преимуществ владельца, счета в Звёздах настоящие, и вы платите за них как клиент. Фото и Премиум, купленные в тесте, остаются на тестовой личности, а не в вашем профиле владельца.",state_on:"Гостевой тест включён",state_off:"Гостевой тест выключен",hint_on:"Теперь приложение относится к вам как к любому гостю: за фото и Премиум вы платите Звёздами, как клиент.",hint_off:"Сейчас вы узнаны как владелец: для вас всё бесплатно.",action_on:"Вернуться владельцем",action_off:"Войти как гость",banner:"ГОСТЕВОЙ ТЕСТ активен — вы видите приложение как любой клиент",banner_off:"Выйти из теста",badge:"ГОСТЕВОЙ ТЕСТ",toast_on:"Гостевой тест активен: теперь вы платите как любой клиент",toast_off:"Гостевой тест выключен: вы снова владелец, всё бесплатно"}
+};
+function TT(){ return TEST_T[state.lang] || TEST_T.it; }
+function isRealOwner(){ try{ return tgUserId() === "7780175131"; }catch(e){ return false; } }
+function isGuestTest(){ return !!state.guestTest && isRealOwner(); }
+function effectiveUserId(){ return isGuestTest() ? GUEST_TEST_ID : tgUserId(); }
+function isOwner(){ if(isGuestTest()) return false; return !!state.owner || tgUserId() === "7780175131"; }
+function renderGuestTest(){
+  var tt = TT(), on = isGuestTest(), real = isRealOwner();
+  var wrap = byId("guestTestWrap"); if(wrap) wrap.classList.toggle("show", real);
+  var title = byId("guestTestTitle"); if(title) title.textContent = tt.title;
+  var desc = byId("guestTestDesc"); if(desc) desc.textContent = tt.desc;
+  var pill = byId("guestTestPill"); if(pill){ pill.textContent = on ? tt.pill_on : tt.pill_off; pill.classList.toggle("on", on); }
+  var st = byId("guestTestState"); if(st) st.textContent = on ? tt.state_on : tt.state_off;
+  var hint = byId("guestTestHint"); if(hint) hint.textContent = on ? tt.hint_on : tt.hint_off;
+  var act = byId("guestTestAction"); if(act) act.textContent = on ? tt.action_on : tt.action_off;
+  var tog = byId("guestTestToggle"); if(tog) tog.setAttribute("aria-checked", on ? "true" : "false");
+  var banner = byId("guestTestBanner"); if(banner) banner.classList.toggle("show", on);
+  var btxt = byId("guestTestBannerText"); if(btxt) btxt.textContent = tt.banner;
+  var boff = byId("guestTestBannerOff"); if(boff) boff.textContent = tt.banner_off;
+  var badge = byId("chatTestBadge"); if(badge){ badge.textContent = tt.badge; badge.classList.toggle("show", on); }
+}
+function setGuestTest(on){
+  if(!isRealOwner()) return;
+  if(!!on === isGuestTest()){ renderGuestTest(); return; }
+  state.guestTest = !!on;
+  /* I diritti in cache del proprietario non devono trapelare nel test (e
+     viceversa): si riparte da zero e si risincronizza dal cassiere con
+     l'identità effettiva — di prova nel test, reale fuori dal test. */
+  state.premium = false;
+  state.photoCredits = 0;
+  state.unlocked = {};
+  saveSession();
+  renderGuestTest(); renderBalance(); renderStarPacks();
+  syncEntitlement(function(){ renderGuestTest(); renderBalance(); renderStarPacks(); });
+  toast(state.guestTest ? TT().toast_on : TT().toast_off);
+}
 var STAR_PACKS = [100, 300, 1000];
 var PHOTO_PRICE = 49;
 var PREMIUM_PRICE = 149;
@@ -939,7 +1038,9 @@ ru:{pay_btn:"Оплатить {price} ★ в Telegram",use_credit:"Исполь�
 function CT(){ return CASH_T[state.lang] || CASH_T.it; }
 function applyEntitlement(data){
   if(!data) return;
-  if(data.owner || tgUserId() === OWNER_TG_ID) state.owner = true;
+  /* Nel test ospite i diritti sono quelli dell'identità di prova: il
+     riconoscimento proprietario dell'ID reale non deve mai riaccendersi. */
+  if(!isGuestTest() && (data.owner || tgUserId() === OWNER_TG_ID)) state.owner = true;
   if(typeof data.premium !== "undefined") state.premium = !!data.premium;
   if(typeof data.photo_credits !== "undefined" && data.photo_credits !== null){
     var n = parseInt(data.photo_credits, 10); if(!isNaN(n)) state.photoCredits = n;
@@ -947,7 +1048,7 @@ function applyEntitlement(data){
   renderBalance(); saveSession();
 }
 function syncEntitlement(cb){
-  var uid = tgUserId();
+  var uid = effectiveUserId();
   if(!uid){ if(cb) cb(null); return; }
   fetch(CASHIER_BASE + "/entitlement?user_id=" + encodeURIComponent(uid), { method:"GET" })
     .then(function(r){ return r.json(); })
@@ -955,7 +1056,7 @@ function syncEntitlement(cb){
     .catch(function(){ if(cb) cb(null); });
 }
 function consumePhotoCredit(cb){
-  var uid = tgUserId(); if(!uid){ if(cb) cb(null); return; }
+  var uid = effectiveUserId(); if(!uid){ if(cb) cb(null); return; }
   if(state.photoCredits > 0){ state.photoCredits--; renderBalance(); saveSession(); }
   fetch(CASHIER_BASE + "/consume", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ user_id: isNaN(Number(uid)) ? uid : Number(uid) }) })
     .then(function(r){ return r.json().catch(function(){ return null; }); })
@@ -963,11 +1064,11 @@ function consumePhotoCredit(cb){
     .catch(function(){ syncEntitlement(cb); });
 }
 function fetchInvoice(product, girl, cb){
-  var uid = tgUserId(); if(!uid){ cb(null); return; }
+  var uid = effectiveUserId(); if(!uid){ cb(null); return; }
   var qs = "product=" + encodeURIComponent(product) + "&user_id=" + encodeURIComponent(uid) + "&girl=" + encodeURIComponent(girl || "");
   fetch(CASHIER_BASE + "/invoice?" + qs, { method:"GET" })
     .then(function(r){ return r.json(); })
-    .then(function(data){ if(data && data.owner) state.owner = true; cb(data); })
+    .then(function(data){ if(data && data.owner && !isGuestTest()) state.owner = true; cb(data); })
     .catch(function(){ cb(null); });
 }
 /* Consegna reale: chiama fn() (che manda foto / attiva Premium in QUESTA chat,
@@ -984,7 +1085,7 @@ function openInvoiceFlow(p){
   var ct = CT(), wa = tgWebApp();
   toast(ct.paying);
   fetchInvoice(p.product, p.girl || (state.current ? state.current.id : ""), function(data){
-    if(data && data.owner){ state.owner = true; deliverReal(p, false); return; }
+    if(data && data.owner && !isGuestTest()){ state.owner = true; deliverReal(p, false); return; }
     if(!data || !data.url){ toast(ct.no_invoice); return; }
     if(!wa || typeof wa.openInvoice !== "function"){ toast(ct.failed); return; }
     saveSession(); /* chat + offerta in sospeso salvate prima di uscire nel pagamento */
@@ -1013,7 +1114,7 @@ function runRealUnlock(p){
   /* Prima sincronizza lo stato vero dal cassiere: proprietario, Premium e
      foto già pagate decidono se serve pagare ancora. */
   syncEntitlement(function(ent){
-    if(isOwner() || (ent && ent.owner)){ deliverReal(p, false); return; }
+    if(isOwner() || (ent && ent.owner && !isGuestTest())){ deliverReal(p, false); return; }
     if(p.product === "photo" && state.photoCredits > 0){ deliverReal(p, true); toast(CT().delivered_credit); return; }
     if(p.product === "premium" && state.premium){ deliverReal(p, false); return; }
     openInvoiceFlow(p);
@@ -1591,7 +1692,7 @@ function applyLang(lang){
   for(var b=0;b<htmlNodes.length;b++){ var k2 = htmlNodes[b].getAttribute("data-i18n-html"); if(t[k2]) htmlNodes[b].innerHTML = t[k2]; }
   var phNodes = document.querySelectorAll("[data-i18n-ph]");
   for(var e=0;e<phNodes.length;e++){ var k3 = phNodes[e].getAttribute("data-i18n-ph"); if(t[k3]) phNodes[e].setAttribute("placeholder", t[k3]); }
-  renderDaily(); renderGrid(); renderFavs(); renderStarPacks(); renderBalance(); renderInfo();
+  renderDaily(); renderGrid(); renderFavs(); renderStarPacks(); renderBalance(); renderInfo(); renderGuestTest();
   bindCards(byId("grid")); bindCards(byId("favGrid"));
   tickCountdown();
   if(byId("chat").classList.contains("open")) renderQuicks();
@@ -1611,6 +1712,9 @@ document.addEventListener("click", function(e){
     el = el.parentNode;
   }
 });
+byId("guestTestToggle").addEventListener("click", function(){ setGuestTest(!isGuestTest()); });
+byId("guestTestAction").addEventListener("click", function(){ setGuestTest(!isGuestTest()); });
+byId("guestTestBannerOff").addEventListener("click", function(){ setGuestTest(false); });
 byId("ctaGirls").addEventListener("click", function(){ showView("discover"); byId("view-discover").scrollIntoView({behavior:"smooth"}); });
 byId("starsChip").addEventListener("click", function(){ showView("profile"); });
 byId("search").addEventListener("input", function(){ state.query = this.value; renderGrid(); bindCards(byId("grid")); });
@@ -1646,6 +1750,7 @@ if(savedSession){
   state.premium = !!savedSession.premium;
   state.photoCredits = savedSession.photoCredits || 0;
   state.owner = !!savedSession.owner;
+  state.guestTest = !!savedSession.guestTest;
   state.favs = savedSession.favs || {};
   state.convos = savedSession.convos || {};
   state.ageOk = !!savedSession.ageOk;
