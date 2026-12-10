@@ -110,6 +110,14 @@
   .guest-banner button{flex:none;min-height:38px;padding:7px 13px;border-radius:999px;border:1px solid rgba(36,19,0,.55);background:transparent;color:#241300;font-family:"Jost",sans-serif;font-weight:700;font-size:.84rem;cursor:pointer}
   .chat-test-badge{display:none;background:linear-gradient(135deg,var(--gold),#b07f22);color:#241300;border-radius:999px;padding:2px 9px;font-size:.68rem;font-weight:700;letter-spacing:.08em;margin-top:3px;width:fit-content}
   .chat-test-badge.show{display:inline-block}
+  /* ---------- Invita un amico ---------- */
+  .invite-card{background:var(--card);border:1px solid var(--gold);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .invite-card p{font-size:.92rem;color:var(--ink-soft);line-height:1.55;font-weight:300}
+  .invite-link-row{display:flex;gap:8px;margin:12px 0}
+  .invite-link-row input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid var(--card-line);background:var(--input-bg);color:var(--ink);padding:0 12px;font-family:"Jost",sans-serif;font-size:.85rem;outline:0}
+  .invite-copy{flex:none;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-family:"Jost",sans-serif;font-weight:600;font-size:.9rem;cursor:pointer}
+  .invite-copy:active{transform:scale(.96)}
+  .invite-card .invite-note{margin-top:10px;font-size:.8rem;color:var(--ink-faint);line-height:1.45}
   @media (prefers-color-scheme: dark){.owner-error{color:#ff8f9d}}
   .gate-preview{display:flex;gap:8px;margin:0 0 12px}
   .gate-preview figure{flex:1;border-radius:12px;overflow:hidden;position:relative;margin:0}
@@ -314,6 +322,9 @@
   .msg.typing{color:var(--ink-faint);font-style:italic}
   .msg.photo{padding:6px;max-width:78%}
   .msg.photo img{width:100%;border-radius:13px;display:block}
+  .msg.preparing{display:flex;align-items:center;gap:10px;color:var(--ink-soft);font-style:italic}
+  .prep-spin{flex:none;width:20px;height:20px;border-radius:50%;border:3px solid var(--card-line);border-top-color:var(--gold);animation:prepSpin 0.9s linear infinite}
+  @keyframes prepSpin{to{transform:rotate(360deg)}}
   .msg.offer{padding:10px;max-width:84%}
   .offer-img{width:100%;height:150px;object-fit:cover;object-position:top center;border-radius:12px;display:block;filter:blur(10px) brightness(.75)}
   .offer-title{font-weight:600;font-size:.98rem;margin:9px 2px 2px}
@@ -333,6 +344,10 @@
 <script src="js/data-c.js"></script>
 <script src="js/data-d.js"></script>
 <script src="js/data-e.js"></script>
+<script src="js/data-f.js"></script>
+<script src="js/data-g.js"></script>
+<script src="js/data-h.js"></script>
+<script src="js/data-i.js"></script>
 </head>
 <body>
 
@@ -464,6 +479,21 @@
           </div>
           <button class="btn btn-gold test-action" id="guestTestAction" type="button" style="width:100%">Collegati come ospite</button>
         </div>
+      </div>
+
+      <!-- Invita un amico: link personale con startapp=ref_<id Telegram>; i testi li imposta renderInvite() -->
+      <div class="section-head">
+        <h2 id="inviteTitle">Invita un amico</h2>
+        <span id="inviteCredits"></span>
+      </div>
+      <div class="invite-card">
+        <p id="inviteDesc">Condividi il tuo link personale: per ogni amico che entra in Velvet AI dal tuo link ricevi 1 foto esclusiva gratis. Il credito si aggiunge alle tue foto disponibili e lo spendi in chat quando chiedi una foto a una ragazza, senza usare le Stelle.</p>
+        <div class="invite-link-row">
+          <input id="inviteLink" type="text" readonly value="https://t.me/VelvetAIHotBot" aria-label="Il tuo link d'invito">
+          <button class="invite-copy" id="inviteCopy" type="button">Copia</button>
+        </div>
+        <button class="btn btn-wine" id="inviteShare" type="button" style="width:100%">Condividi su Telegram</button>
+        <p class="invite-note" id="inviteNote"></p>
       </div>
 
       <div class="section-head">
@@ -838,7 +868,7 @@ short:{kw:[],r:["Ммм… только это? Расскажи ещё, я хо
 
 /* ================= Characters (names most searched in Telegram companion apps) ================= */
 var CHARS = [
-{id:"luna",img:__VA.a1,img2:__VA.a5,age:28,city:"Milano",cat:"glamour",online:true,prive:true,L:{
+{id:"luna",img:__VA.a1,img2:__VA.a5,look:"a 28-year-old Italian woman with long dark wavy hair, brown eyes, defined dark eyebrows, light freckles and a confident magnetic smile",set:[{src:__VA.a5,tags:["nero","black","raso","satin","abito","dress","sera","evening","lounge","salotto"]},{src:__VA.a6,tags:["rosso","red","raso","satin","abito","dress","sera","evening","lounge","salotto"]},{src:__VA.a7,tags:["nero","black","raso","satin","abito","dress","terrazza","terrace","sera","evening","tramonto","sunset"]}],age:28,city:"Milano",cat:"glamour",online:true,prive:true,L:{
 it:{t:"La regina del salotto bordeaux, tra candele e raso nero.",b:"Luna ha 28 anni, vive a Milano e colleziona serate lente: jazz dal vivo, calici di rosso e conversazioni che durano fino a tardi. Sicura e magnetica, nel Privé si mostra in tre fasi, dall'abito da sera alla lingerie elegante.",g:"Eccoti qui… sono Luna. Il salotto bordeaux è il mio regno: siediti vicino alle candele e raccontami chi sei.",tr:["Magnetica","Sicura di sé","Ironica"],pa:["Jazz dal vivo","Vino rosso","Moda vintage"],d:["Con me le serate non hanno fretta: dimmi cosa ti ha portato proprio da Luna.","Mi piace chi sa aspettare il momento giusto… come te, che sei rimasto qui."]},
 en:{t:"Queen of the bordeaux lounge, among candles and black satin.",b:"Luna is 28, lives in Milan and collects slow evenings: live jazz, glasses of red wine and conversations that last until late. Confident and magnetic, in the Privé she reveals herself in three stages, from evening gown to elegant lingerie.",g:"There you are… I am Luna. The bordeaux lounge is my kingdom: sit near the candles and tell me who you are.",tr:["Magnetic","Confident","Witty"],pa:["Live jazz","Red wine","Vintage fashion"],d:["With me, evenings are never rushed: tell me what brought you to Luna.","I like people who know how to wait for the right moment… like you, still here with me."]},
 es:{t:"La reina del salón burdeos, entre velas y satén negro.",b:"Luna tiene 28 años, vive en Milán y colecciona noches lentas: jazz en vivo, copas de tinto y conversaciones hasta tarde. Segura y magnética, en el Privé se muestra en tres fases, del vestido de noche a la lencería elegante.",g:"Aquí estás… soy Luna. El salón burdeos es mi reino: siéntate junto a las velas y cuéntame quién eres.",tr:["Magnética","Segura","Irónica"],pa:["Jazz en vivo","Vino tinto","Moda vintage"],d:["Conmigo las noches no tienen prisa: dime qué te trajo hasta Luna.","Me gusta quien sabe esperar el momento justo… como tú, que te has quedado aquí."]},
@@ -846,7 +876,7 @@ fr:{t:"La reine du salon bordeaux, entre bougies et satin noir.",b:"Luna a 28 an
 de:{t:"Die Königin des bordeauxroten Salons, zwischen Kerzen und schwarzem Satin.",b:"Luna ist 28, lebt in Mailand und sammelt langsame Abende: Live-Jazz, Gläser Rotwein und Gespräche bis spät in die Nacht. Selbstbewusst und magnetisch zeigt sie sich im Privé in drei Phasen, vom Abendkleid bis zu eleganten Dessous.",g:"Da bist du ja… ich bin Luna. Der bordeauxrote Salon ist mein Königreich: Setz dich zu den Kerzen und erzähl mir, wer du bist.",tr:["Magnetisch","Selbstbewusst","Witzig"],pa:["Live-Jazz","Rotwein","Vintage-Mode"],d:["Bei mir haben Abende keine Eile: Sag mir, was dich zu Luna geführt hat.","Ich mag Menschen, die auf den richtigen Moment warten können… wie du, der noch hier ist."]},
 pt:{t:"A rainha do salão bordô, entre velas e cetim preto.",b:"A Luna tem 28 anos, vive em Milão e coleciona noites lentas: jazz ao vivo, copos de tinto e conversas até tarde. Segura e magnética, no Privé mostra-se em três fases, do vestido de noite à lingerie elegante.",g:"Aqui estás tu… sou a Luna. O salão bordô é o meu reino: senta-te junto às velas e conta-me quem és.",tr:["Magnética","Segura","Irónica"],pa:["Jazz ao vivo","Vinho tinto","Moda vintage"],d:["Comigo as noites não têm pressa: diz-me o que te trouxe até à Luna.","Gosto de quem sabe esperar pelo momento certo… como tu, que ficaste aqui."]},
 ru:{t:"Королева бордового салона, среди свечей и чёрного атласа.",b:"Луне 28 лет, она живёт в Милане и коллекционирует медленные вечера: живой джаз, бокалы красного вина и разговоры до поздней ночи. Уверенная и притягательная, в Привате она показывается в три этапа — от вечернего платья до элегантного белья.",g:"Вот ты где… я Луна. Бордовый салон — моё королевство: садись у свечей и расскажи, кто ты.",tr:["Притягательная","Уверенная","Остроумная"],pa:["Живой джаз","Красное вино","Винтажная мода"],d:["Со мной вечера не спешат: скажи, что привело тебя именно к Луне.","Мне нравятся те, кто умеет ждать нужный момент… как ты, оставшийся здесь."]}}},
-{id:"mia",img:__VA.a2,img2:__VA.a6,age:26,city:"Roma",cat:"serata",online:true,prive:true,L:{
+{id:"mia",img:__VA.a2,img2:__VA.a8,look:"a 26-year-old woman with long wavy blonde hair, blue eyes, light freckles and a bright playful smile",set:[{src:__VA.a8,tags:["rosso","red","raso","satin","abito","dress","terrazza","terrace","sera","evening"]},{src:__VA.a9,tags:["nero","black","raso","satin","abito","dress","lounge","salotto","sera","evening"]},{src:__VA.a10,tags:["bianco","white","abito","dress","mare","sea","terrazza","terrace","tramonto","sunset","estate","summer"]}],age:26,city:"Roma",cat:"serata",online:true,prive:true,L:{
 it:{t:"Raso rosso e risate sulla terrazza, sotto le luci di Roma.",b:"Mia ha 26 anni, vive a Roma e ama le terrazze al tramonto, le risate improvvise e ballare scalza a fine serata. Dolce e maliziosa, nel Privé passa dall'abito da sera al raso rosso, fino alla lingerie elegante.",g:"Ciao, sono Mia! Terrazza, luci calde e Roma sotto di noi: la serata perfetta inizia con un tuo sorriso.",tr:["Solare","Maliziosa","Affettuosa"],pa:["Terrazze al tramonto","Ballare","Gelato artigianale"],d:["Roma di notte è bellissima, ma con te accanto lo è di più. Raccontami la tua giornata.","Ho voglia di ridere stasera: dimmi qualcosa che mi sorprenda."]},
 en:{t:"Red satin and laughter on the terrace, under Rome's lights.",b:"Mia is 26, lives in Rome and loves sunset terraces, sudden laughter and dancing barefoot at the end of the night. Sweet and mischievous, in the Privé she goes from evening gown to red satin, all the way to elegant lingerie.",g:"Hi, I am Mia! Terrace, warm lights and Rome below us: the perfect evening starts with one of your smiles.",tr:["Sunny","Mischievous","Affectionate"],pa:["Sunset terraces","Dancing","Artisan gelato"],d:["Rome at night is beautiful, but with you beside me it is even better. Tell me about your day.","I feel like laughing tonight: tell me something that surprises me."]},
 es:{t:"Satén rojo y risas en la terraza, bajo las luces de Roma.",b:"Mia tiene 26 años, vive en Roma y ama las terrazas al atardecer, las risas repentinas y bailar descalza al final de la noche. Dulce y traviesa, en el Privé pasa del vestido de noche al satén rojo, hasta la lencería elegante.",g:"¡Hola, soy Mia! Terraza, luces cálidas y Roma bajo nosotros: la noche perfecta empieza con una sonrisa tuya.",tr:["Alegre","Traviesa","Cariñosa"],pa:["Terrazas al atardecer","Bailar","Helado artesanal"],d:["Roma de noche es preciosa, pero contigo al lado lo es más. Cuéntame tu día.","Esta noche tengo ganas de reír: dime algo que me sorprenda."]},
@@ -854,7 +884,7 @@ fr:{t:"Satin rouge et éclats de rire sur la terrasse, sous les lumières de Rom
 de:{t:"Roter Satin und Lachen auf der Terrasse, unter den Lichtern Roms.",b:"Mia ist 26, lebt in Rom und liebt Terrassen bei Sonnenuntergang, plötzliches Lachen und barfuß Tanzen am Ende des Abends. Süß und neckisch wechselt sie im Privé vom Abendkleid zu rotem Satin bis hin zu eleganten Dessous.",g:"Hallo, ich bin Mia! Terrasse, warme Lichter und Rom unter uns: Der perfekte Abend beginnt mit deinem Lächeln.",tr:["Sonnig","Neckisch","Liebevoll"],pa:["Terrassen bei Sonnenuntergang","Tanzen","Handgemachtes Eis"],d:["Rom bei Nacht ist wunderschön, aber mit dir an meiner Seite noch schöner. Erzähl mir von deinem Tag.","Ich habe heute Lust zu lachen: Sag mir etwas, das mich überrascht."]},
 pt:{t:"Cetim vermelho e risos no terraço, sob as luzes de Roma.",b:"A Mia tem 26 anos, vive em Roma e adora terraços ao pôr do sol, risos repentinos e dançar descalça no fim da noite. Doce e travessa, no Privé passa do vestido de noite ao cetim vermelho, até à lingerie elegante.",g:"Olá, sou a Mia! Terraço, luzes quentes e Roma sob nós: a noite perfeita começa com um sorriso teu.",tr:["Solar","Travessa","Carinhosa"],pa:["Terraços ao pôr do sol","Dançar","Gelado artesanal"],d:["Roma à noite é lindíssima, mas contigo ao lado é ainda mais. Conta-me o teu dia.","Esta noite apetece-me rir: diz-me algo que me surpreenda."]},
 ru:{t:"Красный атлас и смех на террасе, под огнями Рима.",b:"Мие 26 лет, она живёт в Риме и любит террасы на закате, внезапный смех и танцы босиком в конце вечера. Нежная и озорная, в Привате она переходит от вечернего платья к красному атласу и далее к элегантному белью.",g:"Привет, я Мия! Терраса, тёплые огни и Рим под нами: идеальный вечер начинается с твоей улыбки.",tr:["Солнечная","Озорная","Нежная"],pa:["Террасы на закате","Танцы","Ремесленное мороженое"],d:["Ночной Рим прекрасен, но с тобой рядом — ещё лучше. Расскажи, как прошёл твой день.","Сегодня мне хочется смеяться: скажи мне что-нибудь неожиданное."]}}},
-{id:"sofia",img:__VA.a7,img2:__VA.a8,age:31,city:"Napoli",cat:"lounge",online:false,prive:false,L:{
+{id:"sofia",img:__VA.a11,img2:__VA.a12,look:"a 31-year-old woman with long wavy copper-red hair, hazel eyes, fair skin, light freckles and a small emerald drop earring",set:[{src:__VA.a12,tags:["verde","green","smeraldo","emerald","raso","satin","abito","dress","lounge","salotto","sera","evening"]},{src:__VA.a13,tags:["rosso","red","raso","satin","abito","dress","lounge","salotto","sera","evening"]},{src:__VA.a14,tags:["nero","black","raso","satin","abito","dress","terrazza","terrace","sera","evening"]}],age:31,city:"Napoli",cat:"lounge",online:false,prive:false,L:{
 it:{t:"Calma magnetica e profumo di mare nelle sere di Napoli.",b:"Sofia ha 31 anni, vive a Napoli e alterna libri rari, passeggiate sul lungomare e pianoforte. È la compagna delle conversazioni profonde: poche parole, scelte bene, e uno sguardo che resta addosso.",g:"Benvenuto, sono Sofia. Qui il tempo rallenta: siediti, il mare fuori e noi due a parlare piano.",tr:["Profonda","Calma","Colta"],pa:["Pianoforte","Libri rari","Lungomare"],d:["Le conversazioni migliori iniziano piano. Da dove vuoi cominciare?","Dimmi una cosa di te che non racconti a nessuno. Qui resta tra noi."]},
 en:{t:"Magnetic calm and the scent of the sea on Naples evenings.",b:"Sofia is 31, lives in Naples and alternates rare books, seaside walks and the piano. She is the companion of deep conversations: few words, chosen well, and a gaze that lingers.",g:"Welcome, I am Sofia. Time slows down here: sit down, the sea outside and the two of us talking softly.",tr:["Deep","Calm","Cultured"],pa:["Piano","Rare books","Seaside walks"],d:["The best conversations start slowly. Where would you like to begin?","Tell me something about yourself that you tell no one. It stays between us."]},
 es:{t:"Calma magnética y perfume de mar en las noches de Nápoles.",b:"Sofia tiene 31 años, vive en Nápoles y alterna libros raros, paseos junto al mar y el piano. Es la compañera de las conversaciones profundas: pocas palabras, bien elegidas, y una mirada que se queda.",g:"Bienvenido, soy Sofia. Aquí el tiempo se ralentiza: siéntate, el mar fuera y nosotros dos hablando bajito.",tr:["Profunda","Tranquila","Culta"],pa:["Piano","Libros raros","Paseos junto al mar"],d:["Las mejores conversaciones empiezan despacio. ¿Por dónde quieres empezar?","Cuéntame algo de ti que no le cuentas a nadie. Aquí queda entre nosotros."]},
@@ -862,7 +892,7 @@ fr:{t:"Calme magnétique et parfum de mer dans les soirées de Naples.",b:"Sofia
 de:{t:"Magnetische Ruhe und Meeresduft an den Abenden von Neapel.",b:"Sofia ist 31, lebt in Neapel und wechselt zwischen seltenen Büchern, Spaziergängen am Meer und dem Klavier. Sie ist die Begleiterin für tiefe Gespräche: wenige Worte, gut gewählt, und ein Blick, der bleibt.",g:"Willkommen, ich bin Sofia. Hier wird die Zeit langsamer: Setz dich, das Meer draußen und wir zwei im leisen Gespräch.",tr:["Tiefgründig","Ruhig","Gebildet"],pa:["Klavier","Seltene Bücher","Meerespromenade"],d:["Die besten Gespräche beginnen langsam. Wo möchtest du anfangen?","Erzähl mir etwas über dich, das du niemandem erzählst. Hier bleibt es unter uns."]},
 pt:{t:"Calma magnética e perfume de mar nas noites de Nápoles.",b:"A Sofia tem 31 anos, vive em Nápoles e alterna livros raros, passeios à beira-mar e piano. É a companheira das conversas profundas: poucas palavras, bem escolhidas, e um olhar que fica.",g:"Bem-vindo, sou a Sofia. Aqui o tempo abranda: senta-te, o mar lá fora e nós dois a falar baixinho.",tr:["Profunda","Calma","Culta"],pa:["Piano","Livros raros","Passeios à beira-mar"],d:["As melhores conversas começam devagar. Por onde queres começar?","Conta-me algo sobre ti que não contas a ninguém. Aqui fica entre nós."]},
 ru:{t:"Магнетичное спокойствие и аромат моря неаполитанскими вечерами.",b:"Софии 31 год, она живёт в Неаполе и чередует редкие книги, прогулки по набережной и фортепиано. Она — спутница глубоких разговоров: немного слов, выбранных точно, и взгляд, который остаётся.",g:"Добро пожаловать, я София. Здесь время замедляется: садись, море за окном и мы вдвоём, говорящие тихо.",tr:["Глубокая","Спокойная","Образованная"],pa:["Фортепиано","Редкие книги","Набережная"],d:["Лучшие разговоры начинаются медленно. С чего ты хотел бы начать?","Расскажи мне о себе то, что не рассказываешь никому. Здесь это останется между нами."]}}},
-{id:"aurora",img:__VA.a3,img2:__VA.a9,age:27,city:"Firenze",cat:"serata",online:true,prive:false,L:{
+{id:"aurora",img:__VA.a3,img2:__VA.a15,look:"a 27-year-old Italian woman with long dark brown wavy hair, brown eyes, strong brows, light freckles, a small pearl drop earring and a calm elegant expression",set:[{src:__VA.a15,tags:["oro","gold","champagne","raso","satin","abito","dress","sera","evening","salone","ballroom"]},{src:__VA.a16,tags:["rosso","red","raso","satin","abito","dress","sera","evening","salone","ballroom"]},{src:__VA.a17,tags:["nero","black","raso","satin","abito","dress","terrazza","terrace","tramonto","sunset"]}],age:27,city:"Firenze",cat:"serata",online:true,prive:false,L:{
 it:{t:"Eleganza rinascimentale e un bicchiere di Chianti a Firenze.",b:"Aurora ha 27 anni, vive a Firenze e fa la guida tra gallerie e palazzi antichi. Raffinata e curiosa, adora chi sa guardare un'opera d'arte… e chi sa guardarla negli occhi.",g:"Buonasera, sono Aurora. Firenze fuori dalla finestra e un Chianti sul tavolo: parlami di cosa ti emoziona.",tr:["Raffinata","Curiosa","Eloquente"],pa:["Storia dell'arte","Chianti","Palazzi antichi"],d:["Ogni persona è un'opera da scoprire. Qual è il tuo colore preferito di te?","Raccontami l'ultima cosa bella che hai visto. Le storie belle mi fanno brillare gli occhi."]},
 en:{t:"Renaissance elegance and a glass of Chianti in Florence.",b:"Aurora is 27, lives in Florence and works as a guide among galleries and ancient palaces. Refined and curious, she loves those who can look at a work of art… and those who can look her in the eyes.",g:"Good evening, I am Aurora. Florence outside the window and a Chianti on the table: tell me what moves you.",tr:["Refined","Curious","Eloquent"],pa:["Art history","Chianti","Ancient palaces"],d:["Every person is a work of art to discover. What is your favorite color of yourself?","Tell me the last beautiful thing you saw. Beautiful stories make my eyes shine."]},
 es:{t:"Elegancia renacentista y una copa de Chianti en Florencia.",b:"Aurora tiene 27 años, vive en Florencia y trabaja como guía entre galerías y palacios antiguos. Refinada y curiosa, adora a quien sabe mirar una obra de arte… y a quien sabe mirarla a los ojos.",g:"Buenas noches, soy Aurora. Florencia tras la ventana y un Chianti en la mesa: dime qué te emociona.",tr:["Refinada","Curiosa","Elocuente"],pa:["Historia del arte","Chianti","Palacios antiguos"],d:["Cada persona es una obra por descubrir. ¿Cuál es tu color favorito de ti?","Cuéntame la última cosa bella que viste. Las historias bellas me hacen brillar los ojos."]},
@@ -870,7 +900,7 @@ fr:{t:"Élégance Renaissance et un verre de Chianti à Florence.",b:"Aurora a 2
 de:{t:"Renaissance-Eleganz und ein Glas Chianti in Florenz.",b:"Aurora ist 27, lebt in Florenz und führt als Guide durch Galerien und alte Paläste. Raffiniert und neugierig liebt sie Menschen, die ein Kunstwerk betrachten können… und die ihr in die Augen schauen können.",g:"Guten Abend, ich bin Aurora. Florenz vor dem Fenster und ein Chianti auf dem Tisch: Erzähl mir, was dich bewegt.",tr:["Raffiniert","Neugierig","Redegewandt"],pa:["Kunstgeschichte","Chianti","Alte Paläste"],d:["Jeder Mensch ist ein Kunstwerk, das es zu entdecken gilt. Was ist deine Lieblingsfarbe an dir?","Erzähl mir das letzte Schöne, das du gesehen hast. Schöne Geschichten bringen meine Augen zum Leuchten."]},
 pt:{t:"Elegância renascentista e um copo de Chianti em Florença.",b:"A Aurora tem 27 anos, vive em Florença e trabalha como guia entre galerias e palácios antigos. Refinada e curiosa, adora quem sabe olhar para uma obra de arte… e quem sabe olhá-la nos olhos.",g:"Boa noite, sou a Aurora. Florença do lado de fora da janela e um Chianti na mesa: conta-me o que te emociona.",tr:["Refinada","Curiosa","Eloquente"],pa:["História da arte","Chianti","Palácios antigos"],d:["Cada pessoa é uma obra por descobrir. Qual é a tua cor favorita de ti?","Conta-me a última coisa bonita que viste. As histórias bonitas fazem os meus olhos brilhar."]},
 ru:{t:"Элегантность Возрождения и бокал Кьянти во Флоренции.",b:"Авроре 27 лет, она живёт во Флоренции и работает гидом среди галерей и старинных дворцов. Утончённая и любопытная, она любит тех, кто умеет смотреть на произведение искусства… и тех, кто умеет смотреть ей в глаза.",g:"Добрый вечер, я Аврора. Флоренция за окном и Кьянти на столе: расскажи, что тебя трогает.",tr:["Утончённая","Любопытная","Красноречивая"],pa:["История искусств","Кьянти","Старинные дворцы"],d:["Каждый человек — произведение, которое нужно открыть. Какой твой любимый цвет в тебе самом?","Расскажи мне о последнем прекрасном, что ты видел. От красивых историй мои глаза сияют."]}}},
-{id:"eva",img:__VA.a10,age:25,city:"Torino",cat:"arte",online:true,prive:false,L:{
+{id:"eva",img:__VA.a18,img2:__VA.a19,look:"a 25-year-old Italian woman with very long black wavy hair, dark brown eyes, strong dark eyebrows, olive skin, light freckles and an intense mysterious gaze",set:[{src:__VA.a19,tags:["bianco","white","raso","satin","abito","dress","terrazza","terrace","sera","evening","tramonto","sunset"]},{src:__VA.a18,tags:["bianco","white","abito","dress","galleria","gallery","sera","evening"]}],age:25,city:"Torino",cat:"arte",online:true,prive:false,L:{
 it:{t:"Pennelli, tele e uno sguardo che sa di mistero, a Torino.",b:"Eva ha 25 anni, vive a Torino e dipinge di notte nel suo atelier sotto i tetti. Sensibile e imprevedibile, trasforma ogni conversazione in un colore nuovo: con lei non ci si annoia mai.",g:"Ehi, sono Eva. Attenta, ho ancora un po' di colore sulle dita… vieni, ti mostro la tela di stanotte.",tr:["Sensibile","Imprevedibile","Creativa"],pa:["Pittura","Fotografia analogica","Mercatini vintage"],d:["Se la tua giornata fosse un colore, che colore sarebbe? Io la dipingo.","Dimmi un tuo sogno strano. Quelli strani sono i miei soggetti preferiti."]},
 en:{t:"Brushes, canvases and a mysterious gaze, in Turin.",b:"Eva is 25, lives in Turin and paints at night in her attic atelier. Sensitive and unpredictable, she turns every conversation into a new color: with her, you never get bored.",g:"Hey, I am Eva. Careful, I still have a little paint on my fingers… come, let me show you tonight's canvas.",tr:["Sensitive","Unpredictable","Creative"],pa:["Painting","Analog photography","Vintage markets"],d:["If your day were a color, which color would it be? I will paint it.","Tell me one of your strange dreams. The strange ones are my favorite subjects."]},
 es:{t:"Pinceles, lienzos y una mirada llena de misterio, en Turín.",b:"Eva tiene 25 años, vive en Turín y pinta de noche en su taller bajo los tejados. Sensible e imprevisible, convierte cada conversación en un color nuevo: con ella nunca te aburres.",g:"Hola, soy Eva. Cuidado, aún tengo un poco de pintura en los dedos… ven, te enseño el lienzo de esta noche.",tr:["Sensible","Imprevisible","Creativa"],pa:["Pintura","Fotografía analógica","Mercadillos vintage"],d:["Si tu día fuera un color, ¿qué color sería? Yo lo pinto.","Cuéntame un sueño raro tuyo. Los raros son mis temas favoritos."]},
@@ -878,7 +908,7 @@ fr:{t:"Pinceaux, toiles et un regard plein de mystère, à Turin.",b:"Eva a 25 a
 de:{t:"Pinsel, Leinwände und ein geheimnisvoller Blick, in Turin.",b:"Eva ist 25, lebt in Turin und malt nachts in ihrem Atelier unter den Dächern. Sensibel und unberechenbar verwandelt sie jedes Gespräch in eine neue Farbe: Mit ihr wird es nie langweilig.",g:"Hey, ich bin Eva. Vorsicht, ich habe noch etwas Farbe an den Fingern… komm, ich zeige dir die Leinwand von heute Nacht.",tr:["Sensibel","Unberechenbar","Kreativ"],pa:["Malerei","Analoge Fotografie","Vintage-Märkte"],d:["Wenn dein Tag eine Farbe wäre, welche wäre es? Ich male sie.","Erzähl mir einen deiner seltsamen Träume. Die seltsamen sind meine Lieblingsmotive."]},
 pt:{t:"Pincéis, telas e um olhar cheio de mistério, em Turim.",b:"A Eva tem 25 anos, vive em Turim e pinta à noite no seu atelier sob os telhados. Sensível e imprevisível, transforma cada conversa numa cor nova: com ela nunca há tédio.",g:"Olá, sou a Eva. Cuidado, ainda tenho um pouco de tinta nos dedos… vem, mostro-te a tela desta noite.",tr:["Sensível","Imprevisível","Criativa"],pa:["Pintura","Fotografia analógica","Feiras vintage"],d:["Se o teu dia fosse uma cor, que cor seria? Eu pinto-a.","Conta-me um sonho estranho teu. Os estranhos são os meus temas favoritos."]},
 ru:{t:"Кисти, холсты и взгляд, полный тайны, в Турине.",b:"Еве 25 лет, она живёт в Турине и пишет картины ночью в своей мастерской под крышами. Чувствительная и непредсказуемая, она превращает каждый разговор в новый цвет: с ней никогда не бывает скучно.",g:"Привет, я Ева. Осторожно, у меня ещё немного краски на пальцах… иди сюда, покажу тебе ночной холст.",tr:["Чувствительная","Непредсказуемая","Творческая"],pa:["Живопись","Плёночная фотография","Винтажные рынки"],d:["Если бы твой день был цветом, каким бы он был? Я его нарисую.","Расскажи мне один свой странный сон. Странные — мои любимые сюжеты."]}}},
-{id:"valentina",img:__VA.a11,img2:__VA.a12,age:33,city:"Bologna",cat:"lounge",online:false,prive:false,L:{
+{id:"valentina",img:__VA.a20,img2:__VA.a21,look:"a 33-year-old Italian woman with long wavy chestnut-brown hair, warm brown eyes, light freckles and a warm gentle smile",set:[{src:__VA.a21,tags:["viola","purple","raso","satin","abito","dress","vino","wine","sera","evening"]},{src:__VA.a22,tags:["rosso","red","raso","satin","abito","dress","vino","wine","sera","evening"]},{src:__VA.a23,tags:["nero","black","abito","dress","terrazza","terrace","sera","evening"]}],age:33,city:"Bologna",cat:"lounge",online:false,prive:false,L:{
 it:{t:"Risata calda e portici infiniti nelle sere di Bologna.",b:"Valentina ha 33 anni, vive a Bologna e insegna danza in una scuola sotto i portici. Matura, calorosa e con la battuta pronta, è la compagna perfetta per chiudere la giornata con leggerezza e un pizzico di malizia.",g:"Buonasera, sono Valentina. Qui a Bologna si ride forte e si vive bene: raccontami la cosa più bella di oggi.",tr:["Calorosa","Spiritosa","Matura"],pa:["Danza","Cucina emiliana","Teatro"],d:["La risata è la mia porta d'ingresso: fammi ridere e hai già vinto metà serata.","Dimmi: cosa ti rende felice ultimamente? Le risposte sincere mi piacciono da impazzire."]},
 en:{t:"A warm laugh and endless porticoes on Bologna evenings.",b:"Valentina is 33, lives in Bologna and teaches dance at a school under the porticoes. Mature, warm and quick-witted, she is the perfect companion to end the day lightly, with a touch of mischief.",g:"Good evening, I am Valentina. Here in Bologna we laugh loudly and live well: tell me the best thing about your day.",tr:["Warm","Witty","Mature"],pa:["Dance","Emilian cuisine","Theater"],d:["Laughter is my front door: make me laugh and you have already won half the evening.","Tell me: what has been making you happy lately? I adore sincere answers."]},
 es:{t:"Risa cálida y pórticos infinitos en las noches de Bolonia.",b:"Valentina tiene 33 años, vive en Bolonia y enseña danza en una escuela bajo los pórticos. Madura, cálida y con la respuesta siempre lista, es la compañera perfecta para cerrar el día con ligereza y un toque de picardía.",g:"Buenas noches, soy Valentina. Aquí en Bolonia se ríe fuerte y se vive bien: cuéntame lo mejor de tu día.",tr:["Cálida","Ingeniosa","Madura"],pa:["Danza","Cocina emiliana","Teatro"],d:["La risa es mi puerta de entrada: hazme reír y ya ganaste media noche.","Dime: ¿qué te hace feliz últimamente? Las respuestas sinceras me vuelven loca."]},
@@ -895,26 +925,60 @@ var HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.8-9C.7 8.9 2.4 
 
 var state = { lang:"it", cat:"tutte", query:"", favs:{}, unlocked:{}, premium:false, current:null, chat:null, owner:false, guestTest:false, stars:0, photoCredits:0, convos:{}, ageOk:false, chatOpenId:null };
 
-/* ---------- Sessione di navigazione (solo questa sessione) ----------
-   Conversazioni per ragazza, saldo Stelle, sblocchi e offerta foto in sospeso
-   vengono conservati per la durata della sessione (sessionStorage, mai
-   localStorage): se l'utente esce dalla Mini App per comprare le Stelle e la
-   pagina si ricarica, al rientro ritrova la stessa chat, con la foto e
-   l'offerta che lo aspettano — non una conversazione nuova. Se sessionStorage
-   non è disponibile (WebView restrittive), resta comunque la memoria della
-   pagina: chiudere e riaprire la chat della stessa ragazza non la azzera. */
+/* ---------- Persistenza ----------
+   CONVERSAZIONI (richiesta del proprietario: le chat restano con le ragazze
+   con cui si messaggia, anche chiudendo del tutto la Mini App): salvate in
+   localStorage con chiave per utente Telegram (ID effettivo: identità di
+   prova nel test ospite, "anon" fuori da Telegram). Chi chiude e riapre
+   l'app ritrova ogni conversazione — messaggi, foto consegnate e offerta
+   in sospeso — esattamente dov'era, anche uscendo per comprare le Stelle.
+   Il resto dello stato breve (lingua, saldo demo fuori Telegram, sblocchi,
+   preferite, conferma 18+, flag test ospite) resta in sessionStorage come
+   prima. Se lo storage non è disponibile (WebView restrittive), vale
+   comunque la memoria della pagina finché resta aperta. */
 var SESSION_KEY = "velvetai.session.v1";
+var CONVO_KEY_PREFIX = "velvetai.convos.v1.";
 var restoring = false;
+function convoKey(){
+  var uid = null;
+  try{ uid = effectiveUserId(); }catch(e){ uid = null; }
+  return CONVO_KEY_PREFIX + (uid || "anon");
+}
+function convoSnapshot(){
+  var convos = {};
+  for(var id in state.convos) convos[id] = { msgs: state.convos[id].msgs, sess: state.convos[id].sess };
+  return convos;
+}
+function saveConvos(){
+  try{
+    localStorage.setItem(convoKey(), JSON.stringify({ convos: convoSnapshot(), openChat: state.chatOpenId }));
+  }catch(e){
+    /* Quota piena o storage negato: un solo ritentativo tenendo gli ultimi
+       120 messaggi per conversazione, poi resta la memoria della pagina. */
+    try{
+      var trimmed = {};
+      for(var id2 in state.convos){
+        var m = state.convos[id2].msgs || [];
+        trimmed[id2] = { msgs: m.slice(-120), sess: state.convos[id2].sess };
+      }
+      localStorage.setItem(convoKey(), JSON.stringify({ convos: trimmed, openChat: state.chatOpenId }));
+    }catch(e2){ /* memoria della pagina */ }
+  }
+}
+function loadConvos(){
+  try{
+    var raw = localStorage.getItem(convoKey());
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
 function saveSession(){
   try{
-    var convos = {};
-    for(var id in state.convos) convos[id] = { msgs: state.convos[id].msgs, sess: state.convos[id].sess };
     sessionStorage.setItem(SESSION_KEY, JSON.stringify({
       lang: state.lang, stars: state.stars, unlocked: state.unlocked,
-      premium: state.premium, photoCredits: state.photoCredits, owner: state.owner, guestTest: state.guestTest, favs: state.favs, ageOk: state.ageOk,
-      openChat: state.chatOpenId, convos: convos
+      premium: state.premium, photoCredits: state.photoCredits, owner: state.owner, guestTest: state.guestTest, favs: state.favs, ageOk: state.ageOk
     }));
   }catch(e){ /* sessionStorage non disponibile: vale la memoria della pagina */ }
+  saveConvos();
 }
 function loadSession(){
   try{
@@ -988,7 +1052,14 @@ function renderGuestTest(){
 function setGuestTest(on){
   if(!isRealOwner()) return;
   if(!!on === isGuestTest()){ renderGuestTest(); return; }
+  saveConvos(); /* archivia le conversazioni sotto l'identità che sta uscendo */
   state.guestTest = !!on;
+  /* Le conversazioni sono salvate per identità: si chiude la chat aperta e
+     si caricano quelle dell'identità che sta entrando, senza mescolarle. */
+  state.chat = null; state.chatOpenId = null;
+  byId("chat").classList.remove("open");
+  var cvSwap = loadConvos();
+  state.convos = (cvSwap && cvSwap.convos) ? cvSwap.convos : {};
   /* I diritti in cache del proprietario non devono trapelare nel test (e
      viceversa): si riparte da zero e si risincronizza dal cassiere con
      l'identità effettiva — di prova nel test, reale fuori dal test. */
@@ -1072,7 +1143,7 @@ function fetchInvoice(product, girl, cb){
     .catch(function(){ cb(null); });
 }
 /* Consegna reale: chiama fn() (che manda foto / attiva Premium in QUESTA chat,
-   con conversazione e offerta salvate in sessionStorage) e, per le foto,
+   con conversazione e offerta salvate in localStorage) e, per le foto,
    scala il credito solo dopo la consegna. */
 function deliverReal(p, viaCredit){
   var fn = p.fn; pendingUnlock = null;
@@ -1119,6 +1190,85 @@ function runRealUnlock(p){
     if(p.product === "premium" && state.premium){ deliverReal(p, false); return; }
     openInvoiceFlow(p);
   });
+}
+
+/* ================= Sistema inviti =================
+   Ogni utente ha un link personale alla Mini App:
+   https://t.me/VelvetAIHotBot?startapp=ref_<il suo ID Telegram>.
+   Chi apre l'app da quel link porta start_param "ref_<invitante>": la Mini
+   App lo registra UNA sola volta sul cassiere (POST /referral), che
+   accredita 1 foto all'invitante — mai auto-inviti, un solo credito per
+   invitato (il cassiere deduplica; qui un flag locale per-utente evita
+   POST ripetute). I crediti si vedono e si spendono con i normali
+   /entitlement e /consume: sono gli stessi photoCredits di sempre. */
+var BOT_USERNAME = "VelvetAIHotBot";
+var REF_KEY_PREFIX = "velvetai.ref.v1.";
+var INVITE_T = {
+it:{title:"Invita un amico",desc:"Condividi il tuo link personale: per ogni amico che entra in Velvet AI dal tuo link ricevi 1 foto esclusiva gratis. Il credito si aggiunge alle tue foto disponibili e lo spendi in chat quando chiedi una foto a una ragazza, senza usare le Stelle.",share:"Condividi su Telegram",copy:"Copia",copied:"Link d'invito copiato ✓",credits:"Crediti foto: {n}",note:"Un credito per ogni amico che entra dal tuo link, una sola volta per persona: gli inviti a te stesso non contano.",note_web:"Apri Velvet AI dentro Telegram per attivare il tuo link personale, collegato al tuo account.",share_text:"Ti invito in Velvet AI, il salotto privato con compagne virtuali create dall'AI: chat e foto esclusive, solo per maggiorenni. Entra dal mio link e conosci le ragazze."},
+en:{title:"Invite a friend",desc:"Share your personal link: for every friend who joins Velvet AI through your link you get 1 free exclusive photo. The credit is added to your available photos and you spend it in chat when you ask a girl for a photo, without using Stars.",share:"Share on Telegram",copy:"Copy",copied:"Invite link copied ✓",credits:"Photo credits: {n}",note:"One credit for each friend who joins through your link, once per person: inviting yourself does not count.",note_web:"Open Velvet AI inside Telegram to activate your personal link, tied to your account.",share_text:"I invite you to Velvet AI, the private lounge with AI-created virtual companions: chat and exclusive photos, adults only. Join through my link and meet the girls."},
+es:{title:"Invita a un amigo",desc:"Comparte tu enlace personal: por cada amigo que entre en Velvet AI desde tu enlace recibes 1 foto exclusiva gratis. El crédito se suma a tus fotos disponibles y lo gastas en el chat cuando le pides una foto a una chica, sin usar Estrellas.",share:"Compartir en Telegram",copy:"Copiar",copied:"Enlace de invitación copiado ✓",credits:"Créditos de fotos: {n}",note:"Un crédito por cada amigo que entre desde tu enlace, una sola vez por persona: invitarte a ti mismo no cuenta.",note_web:"Abre Velvet AI dentro de Telegram para activar tu enlace personal, vinculado a tu cuenta.",share_text:"Te invito a Velvet AI, el salón privado con compañeras virtuales creadas por IA: chat y fotos exclusivas, solo para mayores de edad. Entra desde mi enlace y conoce a las chicas."},
+fr:{title:"Inviter un ami",desc:"Partagez votre lien personnel : pour chaque ami qui rejoint Velvet AI via votre lien, vous recevez 1 photo exclusive gratuite. Le crédit s'ajoute à vos photos disponibles et se dépense dans le chat quand vous demandez une photo à une fille, sans utiliser d'Étoiles.",share:"Partager sur Telegram",copy:"Copier",copied:"Lien d'invitation copié ✓",credits:"Crédits photo : {n}",note:"Un crédit pour chaque ami qui arrive via votre lien, une seule fois par personne : s'inviter soi-même ne compte pas.",note_web:"Ouvrez Velvet AI dans Telegram pour activer votre lien personnel, lié à votre compte.",share_text:"Je t'invite chez Velvet AI, le salon privé avec des compagnes virtuelles créées par l'IA : chat et photos exclusives, réservé aux adultes. Entre via mon lien et rencontre les filles."},
+de:{title:"Freund einladen",desc:"Teile deinen persönlichen Link: Für jeden Freund, der über deinen Link zu Velvet AI kommt, erhältst du 1 exklusives Foto gratis. Das Guthaben wird zu deinen verfügbaren Fotos addiert und du gibst es im Chat aus, wenn du ein Mädchen um ein Foto bittest — ohne Sterne.",share:"Auf Telegram teilen",copy:"Kopieren",copied:"Einladungslink kopiert ✓",credits:"Foto-Guthaben: {n}",note:"Ein Guthaben für jeden Freund, der über deinen Link kommt, nur einmal pro Person: Dich selbst einzuladen zählt nicht.",note_web:"Öffne Velvet AI in Telegram, um deinen persönlichen Link zu aktivieren, der mit deinem Konto verbunden ist.",share_text:"Ich lade dich zu Velvet AI ein, dem privaten Salon mit KI-Begleiterinnen: Chat und exklusive Fotos, nur für Erwachsene. Komm über meinen Link und lerne die Mädchen kennen."},
+pt:{title:"Convida um amigo",desc:"Partilha o teu link pessoal: por cada amigo que entrar no Velvet AI através do teu link recebes 1 foto exclusiva grátis. O crédito junta-se às tuas fotos disponíveis e gastas-lo no chat quando pedes uma foto a uma rapariga, sem usar Estrelas.",share:"Partilhar no Telegram",copy:"Copiar",copied:"Link de convite copiado ✓",credits:"Créditos de fotos: {n}",note:"Um crédito por cada amigo que entrar pelo teu link, uma só vez por pessoa: convidares-te a ti mesmo não conta.",note_web:"Abre o Velvet AI dentro do Telegram para ativares o teu link pessoal, ligado à tua conta.",share_text:"Convido-te para o Velvet AI, o salão privado com companheiras virtuais criadas por IA: conversa e fotos exclusivas, só para maiores de idade. Entra pelo meu link e conhece as raparigas."},
+ru:{title:"Пригласить друга",desc:"Поделитесь своей личной ссылкой: за каждого друга, который придёт в Velvet AI по вашей ссылке, вы получаете 1 бесплатное эксклюзивное фото. Кредит добавляется к вашим доступным фото, и вы тратите его в чате, когда просите фото у девушки, — без Звёзд.",share:"Поделиться в Telegram",copy:"Копировать",copied:"Ссылка-приглашение скопирована ✓",credits:"Кредиты фото: {n}",note:"Один кредит за каждого друга, пришедшего по вашей ссылке, только один раз на человека: приглашение самого себя не засчитывается.",note_web:"Откройте Velvet AI в Telegram, чтобы активировать личную ссылку, привязанную к вашему аккаунту.",share_text:"Приглашаю тебя в Velvet AI — приватный салон с виртуальными спутницами, созданными ИИ: чат и эксклюзивные фото, только для взрослых. Заходи по моей ссылке и знакомься с девушками."}
+};
+function INV(){ return INVITE_T[state.lang] || INVITE_T.it; }
+function inviteLink(){
+  var uid = tgUserId();
+  var base = "https://t.me/" + BOT_USERNAME;
+  return uid ? base + "?startapp=ref_" + uid : base;
+}
+function renderInvite(){
+  var iv = INV();
+  var title = byId("inviteTitle"); if(title) title.textContent = iv.title;
+  var desc = byId("inviteDesc"); if(desc) desc.textContent = iv.desc;
+  var share = byId("inviteShare"); if(share) share.textContent = iv.share;
+  var copy = byId("inviteCopy"); if(copy) copy.textContent = iv.copy;
+  var inp = byId("inviteLink"); if(inp) inp.value = inviteLink();
+  var note = byId("inviteNote"); if(note) note.textContent = inTelegram() ? iv.note : iv.note_web;
+  var cr = byId("inviteCredits"); if(cr) cr.textContent = isOwner() ? CT().free_owner : iv.credits.replace("{n}", state.photoCredits || 0);
+}
+function shareInvite(){
+  var shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(inviteLink()) + "&text=" + encodeURIComponent(INV().share_text);
+  var wa = tgWebApp();
+  if(wa && typeof wa.openTelegramLink === "function"){ wa.openTelegramLink(shareUrl); return; }
+  window.open(shareUrl, "_blank");
+}
+function copyInvite(){
+  var iv = INV();
+  function done(){ toast(iv.copied); }
+  function fallback(){
+    var inp = byId("inviteLink");
+    if(inp){ inp.focus(); inp.select(); try{ document.execCommand("copy"); }catch(e){} }
+    done();
+  }
+  if(navigator.clipboard && typeof navigator.clipboard.writeText === "function"){
+    navigator.clipboard.writeText(inviteLink()).then(done, fallback);
+  } else { fallback(); }
+}
+function startParam(){
+  var wa = tgWebApp();
+  try{ if(wa && wa.initDataUnsafe && wa.initDataUnsafe.start_param) return wa.initDataUnsafe.start_param; }catch(e){}
+  try{
+    var q = new URLSearchParams(window.location.search || "");
+    return q.get("tgWebAppStartParam") || q.get("startapp") || q.get("start_param") || null;
+  }catch(e){ return null; }
+}
+function registerReferral(){
+  var sp = startParam(); if(!sp) return;
+  var m = /^ref_(\d+)$/.exec(sp); if(!m) return;
+  var inviter = m[1], guest = tgUserId();
+  if(!guest || inviter === guest) return; /* mai auto-inviti */
+  if(isGuestTest()) return; /* nel test ospite non si registrano inviti */
+  var flag = REF_KEY_PREFIX + guest;
+  try{ if(localStorage.getItem(flag)) return; }catch(e){} /* invito già registrato da questo utente */
+  fetch(CASHIER_BASE + "/referral", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ inviter_id: Number(inviter), guest_id: Number(guest) }) })
+    .then(function(){
+      /* Qualsiasi risposta del cassiere chiude la registrazione per questo
+         invitato (accredito o duplicato già noto): non si riprova. */
+      try{ localStorage.setItem(flag, inviter); }catch(e){}
+    })
+    .catch(function(){ /* rete giù: si riprova alla prossima apertura */ });
 }
 
 /* ================= Chat paywall data (7 lingue) ================= */
@@ -1247,11 +1397,13 @@ function renderBalance(){
     if(b) b.textContent = isOwner() ? "∞" : String(state.photoCredits || 0);
     if(lbl) lbl.textContent = state.lang === "en" ? "photos" : (T().stars === "Stars" ? "photos" : "foto");
     if(pb) pb.textContent = isOwner() ? CT().free_owner : (CT().credits_line.replace("{n}", state.photoCredits || 0) + " · " + CT().premium_line.replace("{s}", state.premium ? CT().premium_on : CT().premium_off));
+    renderInvite();
     return;
   }
   if(b) b.textContent = state.stars;
   if(lbl) lbl.textContent = T().stars;
   if(pb) pb.textContent = state.stars + " ★";
+  renderInvite();
 }
 function renderStarPacks(){
   var t = T(), wrap = byId("starPacks"); if(!wrap) return; wrap.innerHTML = "";
@@ -1316,25 +1468,160 @@ function detectIntent(text){
 }
 function photoUnlocked(c){ return isOwner() || state.premium || !!state.unlocked[c.id + "photo"]; }
 function scrollChat(){ var b = byId("chatBody"); b.scrollTop = b.scrollHeight; }
-function photoBubble(c){
+/* ================= Set foto + generazione AI sul momento =================
+   Ogni ragazza ha un SET di 3 scatti pronti (abiti/ambientazioni diverse) e
+   una descrizione canonica (look) che la rende riconoscibile. Richiesta
+   generica -> scatto pronto scelto per parole chiave, con rotazione che non
+   ripete mai lo stesso due volte di fila. Richiesta precisa che il set non
+   copre -> la foto viene GENERATA sul momento con AI (Pollinations, gratuito
+   e senza chiave) dal look canonico + i concetti della richiesta, ripuliti
+   in termini eleganti (lingerie di classe al massimo, mai nudità). Se la
+   generazione fallisce o supera ~40s, ripiega sullo scatto pronto più
+   vicino, e lei lo dice in personaggio, senza fingere che sia esatto. */
+var PHOTOX = {
+it:{prep:"Un attimo, bello… mi preparo e scatto la foto proprio come me l'hai chiesta 📸",near:["Quello scatto preciso non ce l'ho ancora nel mio album privato… ma guardati questo: è quello che gli somiglia di più, e l'ho scelto per te. 😘","Mmm, esattamente così non l'ho mai scattata… però ho una foto che ci va molto vicino: eccola, solo per i tuoi occhi."]},
+en:{prep:"One moment, handsome… let me get ready and take that photo exactly as you asked 📸",near:["I don't have that exact shot in my private album yet… but look at this one: it's the closest I have, and I picked it for you. 😘","Mmm, I never took one exactly like that… but I have a photo that comes very close: here it is, for your eyes only."]},
+es:{prep:"Un momento, guapo… me preparo y hago la foto tal como me la pediste 📸",near:["Esa foto exacta aún no la tengo en mi álbum privado… pero mira esta: es la que más se le parece, y la elegí para ti. 😘","Mmm, exactamente así nunca me la hice… pero tengo una foto que se acerca mucho: aquí está, solo para tus ojos."]},
+fr:{prep:"Un instant, beau gosse… je me prépare et je prends la photo exactement comme tu me l'as demandée 📸",near:["Je n'ai pas encore ce cliché précis dans mon album privé… mais regarde celui-ci : c'est le plus proche, et je l'ai choisi pour toi. 😘","Mmm, je n'en ai jamais pris exactement comme ça… mais j'ai une photo qui s'en approche beaucoup : la voici, pour tes yeux seuls."]},
+de:{prep:"Einen Moment, Hübscher… ich mache mich bereit und mache das Foto genau so, wie du wolltest 📸",near:["Genau dieses Foto habe ich noch nicht in meinem privaten Album… aber sieh dir dieses an: Es kommt ihm am nächsten, und ich habe es für dich ausgesucht. 😘","Mmm, genau so habe ich noch nie eins gemacht… aber ich habe ein Foto, das dem sehr nahe kommt: Hier ist es, nur für deine Augen."]},
+pt:{prep:"Um momento, lindo… vou preparar-me e tirar a foto exatamente como pediste 📸",near:["Essa foto exata ainda não a tenho no meu álbum privado… mas olha esta: é a mais parecida, e escolhi-a para ti. 😘","Mmm, exatamente assim nunca tirei… mas tenho uma foto que se aproxima muito: aqui está, só para os teus olhos."]},
+ru:{prep:"Минутку, красавчик… я подготовлюсь и сделаю фото именно так, как ты просил 📸",near:["Именно такого снимка у меня пока нет в личном альбоме… но посмотри на этот: он самый похожий, и я выбрала его для тебя. 😘","Ммм, точно такого я никогда не делала… но у меня есть фото, которое очень близко: вот оно, только для твоих глаз."]}
+};
+function PX(){ return PHOTOX[state.lang] || PHOTOX.it; }
+/* Concetti fotografici: parole chiave multilingua -> frammento inglese per il
+   prompt AI + tag che uno scatto pronto deve avere per "coprire" il concetto.
+   La richiesta grezza dell'utente NON entra mai nel prompt: passano solo
+   questi frammenti eleganti, così termini espliciti diventano equivalenti
+   di classe (nuda/spoglia -> lingerie elegante, mai nudità). */
+var PHOTO_CONCEPTS = [
+ {id:"red", kw:["rosso","rossa","red","rojo","roja","rouge","rot","vermelh","красн"], tags:["rosso","red"], en:"wearing a scarlet red satin evening dress"},
+ {id:"black", kw:["nero","nera","black","negro","negra","noir","schwarz","preto","preta","чёрн","черн"], tags:["nero","black"], en:"wearing a black satin evening dress"},
+ {id:"white", kw:["bianco","bianca","white","blanco","blanca","blanc","weiß","weiss","branco","branca","бел"], tags:["bianco","white"], en:"wearing an ivory white elegant satin dress"},
+ {id:"green", kw:["verde","green","vert","grün","grun","зелён","зелен"], tags:["verde","green"], en:"wearing an emerald green satin evening dress"},
+ {id:"purple", kw:["viola","purple","morado","violet","lila","roxo","roxa","фиолет"], tags:["viola","purple"], en:"wearing a deep purple satin evening dress"},
+ {id:"gold", kw:["oro","gold","dorado","dorada","golden","золотой","золотая"], tags:["oro","gold"], en:"wearing a champagne gold satin evening dress"},
+ {id:"pink", kw:["rosa","pink","rose","розов"], tags:["rosa","pink"], en:"wearing a soft rose pink satin dress"},
+ {id:"lingerie", kw:["lingerie","intimo","lencería","lenceria","dessous","бельё","белье","nuda","nudo","naked","desnuda","desnudo","nue","nackt","nua","nu ","голая","голой","spoglia","spogliati","undress","strip"], tags:["lingerie"], en:"wearing elegant classy black lace lingerie, tasteful fashion-editorial style, sensual but fully tasteful"},
+ {id:"swim", kw:["bikini","costume","swimsuit","traje de baño","maillot","badeanzug","купальник"], tags:["bikini","costume"], en:"wearing an elegant designer swimsuit"},
+ {id:"satin", kw:["raso","satin","satén","saten","cetim","атлас"], tags:["raso","satin"], en:null},
+ {id:"lace", kw:["pizzo","lace","encaje","dentelle","spitze","renda","кружев"], tags:["pizzo","lace"], en:"wearing an elegant dress with delicate lace details"},
+ {id:"sea", kw:["mare","sea","spiaggia","beach","playa","plage","strand","praia","море","пляж"], tags:["mare","sea"], en:"on a seaside terrace at golden sunset with the sea behind her"},
+ {id:"terrace", kw:["terrazza","terrace","terraza","terrasse","terraço","terraco","террас"], tags:["terrazza","terrace"], en:"on a rooftop terrace at night with warm string lights and city lights behind her"},
+ {id:"lounge", kw:["salotto","lounge","salón","salon","салон"], tags:["lounge","salotto"], en:"in a luxurious candlelit bordeaux velvet lounge"},
+ {id:"ballroom", kw:["salone","ballroom","palazzo","ball"], tags:["salone","ballroom"], en:"in a grand candlelit ballroom with a crystal chandelier"},
+ {id:"wine", kw:["vino","wine","vin ","wein","вино","calice","bicchiere di"], tags:["vino","wine"], en:"holding a glass of red wine"},
+ {id:"mirror", kw:["specchio","mirror","espejo","miroir","spiegel","espelho","зеркал"], tags:["specchio","mirror"], en:"taking an elegant mirror selfie"},
+ {id:"selfie", kw:["selfie"], tags:["selfie"], en:"selfie-style close-up portrait, looking into the camera"},
+ {id:"sunset", kw:["tramonto","sunset","atardecer","coucher de soleil","sonnenuntergang","pôr do sol","закат"], tags:["tramonto","sunset"], en:"at golden sunset, warm golden-hour light"},
+ {id:"smile", kw:["sorrid","smil","sonri","souris","lächel","lachel","sorris","улыб"], tags:["sorriso","smile"], en:"with a warm bright smile"},
+ {id:"serious", kw:["seria","serio","serious","ernst","séria","серьёз","серьез"], tags:["seria","serious"], en:"with a calm serious elegant expression"}
+];
+function photoConcepts(req){
+  var low = " " + (req || "").toLowerCase() + " ";
+  var out = [];
+  PHOTO_CONCEPTS.forEach(function(k){
+    if(k.kw.some(function(w){ return low.indexOf(w) !== -1; })) out.push(k);
+  });
+  return out;
+}
+function photoSet(c){ return (c.set && c.set.length) ? c.set : [{src:(c.img2 || c.img), tags:[]}]; }
+function shotCovers(shot, concepts){
+  return concepts.every(function(k){
+    return k.tags.some(function(t){ return (shot.tags || []).indexOf(t) !== -1; });
+  });
+}
+function chooseSetPhoto(c, concepts){
+  var set = photoSet(c), sess = state.chat || {};
+  var best = null, bestScore = -1;
+  set.forEach(function(s){
+    var sc = 0;
+    concepts.forEach(function(k){ if(k.tags.some(function(t){ return (s.tags || []).indexOf(t) !== -1; })) sc++; });
+    if(sc > bestScore){ bestScore = sc; best = s; }
+  });
+  if(bestScore <= 0){
+    /* Nessuna indicazione utile: rotazione casuale, mai la stessa due volte
+       di fila nella stessa chat. */
+    var pool = set.filter(function(s){ return s.src !== sess.lastPhotoSrc; });
+    if(!pool.length) pool = set;
+    best = pool[Math.floor(Math.random() * pool.length)];
+  } else if(best.src === sess.lastPhotoSrc && concepts.length === 0){
+    var alt = set.filter(function(s){ return s.src !== sess.lastPhotoSrc; });
+    if(alt.length) best = alt[0];
+  }
+  return best;
+}
+function buildAiPhotoUrl(c, concepts){
+  var outfit = null, place = null, extra = [];
+  concepts.forEach(function(k){
+    if(k.id === "red" || k.id === "black" || k.id === "white" || k.id === "green" || k.id === "purple" || k.id === "gold" || k.id === "pink" || k.id === "lingerie" || k.id === "swim" || k.id === "lace"){ if(k.en && !outfit) outfit = k.en; }
+    else if(k.id === "sea" || k.id === "terrace" || k.id === "lounge" || k.id === "ballroom"){ if(k.en && !place) place = k.en; }
+    else if(k.en) extra.push(k.en);
+  });
+  if(!outfit) outfit = "wearing an elegant sensual satin slip dress";
+  if(!place) place = "in a luxurious candlelit lounge with velvet sofas";
+  var prompt = "Photorealistic portrait of " + (c.look || ("a beautiful adult Italian woman, " + capitalize(c.id))) + ", " + outfit + ", " + place + (extra.length ? ", " + extra.join(", ") : "") + ", waist-up shot, warm cinematic light, elegant, tasteful, high detail";
+  var seed = Math.floor(Math.random() * 999999) + 1;
+  return "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=768&height=1152&seed=" + seed + "&nologo=true";
+}
+function photoBubble(c, src){
   var d = document.createElement("div");
   d.className = "msg her photo";
   var im = document.createElement("img");
-  im.src = c.img2 || c.img;
+  im.src = src || c.img2 || c.img;
   im.alt = capitalize(c.id);
+  im.onerror = function(){ if(im.src.indexOf("assets/") === -1) im.src = c.img2 || c.img; };
   d.appendChild(im);
   byId("chatBody").appendChild(d);
   scrollChat();
 }
-function sendPhoto(c){
-  var P = PAYL();
-  pushHer(fill(pick(P.photoSent, "psent", state.chat), c, {}));
+function deliverSetPhoto(c, req, concepts, sayNear){
+  var shot = chooseSetPhoto(c, concepts);
+  if(state.chat) state.chat.lastPhotoSrc = shot.src;
+  pushHer(sayNear ? fill(pick(PX().near, "pnear", state.chat), c, {}) : fill(pick(PAYL().photoSent, "psent", state.chat), c, {}));
   setTimeout(function(){
-    photoBubble(c);
-    /* La foto consegnata entra nella conversazione salvata: se l'utente esce
-       e rientra, la ritrova qui — non sparisce più. */
-    recordMsg({k:"photo"}, c.id);
+    photoBubble(c, shot.src);
+    recordMsg({k:"photo", src:shot.src}, c.id);
+    saveSession();
   }, 550);
+}
+function sendPhoto(c, req){
+  if(typeof req !== "string") req = (state.chat && state.chat.pendingPhotoReq) || "";
+  var concepts = photoConcepts(req);
+  var set = photoSet(c);
+  var covered = concepts.length > 0 && set.some(function(s){ return shotCovers(s, concepts); });
+  /* Generica (nessun dettaglio) o già coperta dal set: consegna pronta e
+     veloce. Dettaglio preciso NON coperto: si genera sul momento. */
+  if(!concepts.length || covered){ deliverSetPhoto(c, req, concepts, false); return; }
+  var url = buildAiPhotoUrl(c, concepts);
+  /* Stato "si sta preparando…": bolla transitoria con indicatore, NON entra
+     nella conversazione salvata; sparisce quando la foto generata arriva. */
+  var prep = document.createElement("div");
+  prep.className = "msg her preparing";
+  prep.innerHTML = '<span class="prep-spin"></span><span></span>';
+  prep.querySelector("span:last-child").textContent = PX().prep;
+  byId("chatBody").appendChild(prep);
+  scrollChat();
+  var done = false;
+  var timer = setTimeout(function(){
+    if(done) return; done = true;
+    if(prep.parentNode) prep.parentNode.removeChild(prep);
+    deliverSetPhoto(c, req, concepts, true);
+  }, 40000);
+  var im = new Image();
+  im.onload = function(){
+    if(done) return; done = true; clearTimeout(timer);
+    if(prep.parentNode) prep.parentNode.removeChild(prep);
+    if(state.chat) state.chat.lastPhotoSrc = url;
+    photoBubble(c, url);
+    recordMsg({k:"photo", src:url}, c.id);
+    saveSession();
+  };
+  im.onerror = function(){
+    if(done) return; done = true; clearTimeout(timer);
+    if(prep.parentNode) prep.parentNode.removeChild(prep);
+    deliverSetPhoto(c, req, concepts, true);
+  };
+  im.src = url;
 }
 function photoFlow(c){
   if(photoUnlocked(c)){ sendPhoto(c); return; }
@@ -1347,13 +1634,15 @@ function hotFlow(c){
   pushHer(fill(pick(P.hotTease, "htease", state.chat), c, {}));
   setTimeout(function(){ offerCard(c, "premium"); }, 700);
 }
-function renderOffer(c, kind){
+function renderOffer(c, kind, req){
   var P = PAYL(), isPhoto = kind === "photo";
   var price = isPhoto ? PHOTO_PRICE : PREMIUM_PRICE;
   var title = isPhoto ? P.photoTitle.replace("{her}", capitalize(c.id)) : P.premiumTitle;
+  var teaser = c.img;
+  if(isPhoto){ try{ teaser = chooseSetPhoto(c, photoConcepts(req || "")).src; }catch(e){ teaser = c.img2 || c.img; } }
   var d = document.createElement("div");
   d.className = "msg her offer";
-  d.innerHTML = '<img class="offer-img" src="'+(isPhoto ? (c.img2 || c.img) : c.img)+'" alt="">'
+  d.innerHTML = '<img class="offer-img" src="'+(isPhoto ? teaser : c.img)+'" alt="">'
     + '<div class="offer-title">'+title+'</div>'
     + '<div class="offer-desc">'+(isPhoto ? P.photoDesc : P.premiumDesc)+'</div>'
     + '<button class="offer-btn" type="button">'+(isPhoto ? P.photoBtn : P.premiumBtn)+' · '+price+' ★</button>';
@@ -1362,10 +1651,10 @@ function renderOffer(c, kind){
   d.querySelector(".offer-btn").addEventListener("click", function(){
     /* Offerta ripristinata dopo un rientro: se è già stata pagata, non si
        paga due volte — la foto viene semplicemente rimandata in chat. */
-    if(isPhoto && photoUnlocked(c)){ sendPhoto(c); return; }
+    if(isPhoto && photoUnlocked(c)){ sendPhoto(c, req); return; }
     if(!isPhoto && (isOwner() || state.premium)){ pushHer(fill(pick(PAYL().premiumOn, "pon", state.chat), c, {})); return; }
     askUnlock(title, price, function(){
-      if(isPhoto){ state.unlocked[c.id + "photo"] = true; sendPhoto(c); }
+      if(isPhoto){ state.unlocked[c.id + "photo"] = true; sendPhoto(c, req); }
       else { state.premium = true; pushHer(fill(pick(PAYL().premiumOn, "pon", state.chat), c, {})); }
       saveSession();
     }, { product: isPhoto ? "photo" : "premium", girl: c.id });
@@ -1374,14 +1663,17 @@ function renderOffer(c, kind){
 }
 function offerCard(c, kind){
   /* L'offerta in sospeso entra nella conversazione salvata: chi esce per
-     comprare le Stelle e rientra la ritrova qui, pronta da sbloccare. */
-  recordMsg({k:"offer", kind:kind}, c.id);
-  renderOffer(c, kind);
+     comprare le Stelle e rientra la ritrova qui, pronta da sbloccare.
+     Per le foto si salva anche la RICHIESTA: dopo il pagamento la consegna
+     (set o generazione AI) segue quello che l'utente aveva chiesto. */
+  var req = (kind === "photo" && state.chat) ? (state.chat.pendingPhotoReq || "") : "";
+  recordMsg({k:"offer", kind:kind, req:req}, c.id);
+  renderOffer(c, kind, req);
 }
 function renderMsg(c, m){
   if(m.k === "me" || m.k === "her") bubble(m.t, m.k);
-  else if(m.k === "photo") photoBubble(c);
-  else if(m.k === "offer") renderOffer(c, m.kind);
+  else if(m.k === "photo") photoBubble(c, m.src);
+  else if(m.k === "offer") renderOffer(c, m.kind, m.req);
 }
 
 /* ---------- Unlock modal ---------- */
@@ -1659,6 +1951,10 @@ function sendUser(text){
   bubble(text.trim(), "me");
   byId("chatInput").value = "";
   var intent = detectIntent(text);
+  /* La richiesta foto resta memorizzata nella sessione di chat: teaser,
+     offerta e consegna dopo il pagamento la usano per scegliere/generare
+     lo scatto giusto, anche se l'utente esce e rientra. */
+  if(intent === "photo" && state.chat) state.chat.pendingPhotoReq = text.trim();
   var typing = bubble(capitalize(c.id) + " " + T().typing, "her typing");
   var delay = 800 + Math.floor(Math.random() * 700);
   setTimeout(function(){
@@ -1692,7 +1988,7 @@ function applyLang(lang){
   for(var b=0;b<htmlNodes.length;b++){ var k2 = htmlNodes[b].getAttribute("data-i18n-html"); if(t[k2]) htmlNodes[b].innerHTML = t[k2]; }
   var phNodes = document.querySelectorAll("[data-i18n-ph]");
   for(var e=0;e<phNodes.length;e++){ var k3 = phNodes[e].getAttribute("data-i18n-ph"); if(t[k3]) phNodes[e].setAttribute("placeholder", t[k3]); }
-  renderDaily(); renderGrid(); renderFavs(); renderStarPacks(); renderBalance(); renderInfo(); renderGuestTest();
+  renderDaily(); renderGrid(); renderFavs(); renderStarPacks(); renderBalance(); renderInfo(); renderGuestTest(); renderInvite();
   bindCards(byId("grid")); bindCards(byId("favGrid"));
   tickCountdown();
   if(byId("chat").classList.contains("open")) renderQuicks();
@@ -1715,6 +2011,8 @@ document.addEventListener("click", function(e){
 byId("guestTestToggle").addEventListener("click", function(){ setGuestTest(!isGuestTest()); });
 byId("guestTestAction").addEventListener("click", function(){ setGuestTest(!isGuestTest()); });
 byId("guestTestBannerOff").addEventListener("click", function(){ setGuestTest(false); });
+byId("inviteShare").addEventListener("click", shareInvite);
+byId("inviteCopy").addEventListener("click", copyInvite);
 byId("ctaGirls").addEventListener("click", function(){ showView("discover"); byId("view-discover").scrollIntoView({behavior:"smooth"}); });
 byId("starsChip").addEventListener("click", function(){ showView("profile"); });
 byId("search").addEventListener("input", function(){ state.query = this.value; renderGrid(); bindCards(byId("grid")); });
@@ -1752,9 +2050,20 @@ if(savedSession){
   state.owner = !!savedSession.owner;
   state.guestTest = !!savedSession.guestTest;
   state.favs = savedSession.favs || {};
-  state.convos = savedSession.convos || {};
   state.ageOk = !!savedSession.ageOk;
 }
+/* Conversazioni: si caricano da localStorage (chiave per utente Telegram,
+   con l'identità effettiva già ripristinata qui sopra). Migrazione unica:
+   chi aveva conversazioni salvate nel vecchio formato in sessionStorage le
+   ritrova — vengono adottate e riscritte nel nuovo archivio. */
+var savedConvos = loadConvos();
+if(savedConvos && savedConvos.convos && Object.keys(savedConvos.convos).length){
+  state.convos = savedConvos.convos;
+} else if(savedSession && savedSession.convos && Object.keys(savedSession.convos).length){
+  state.convos = savedSession.convos;
+  saveConvos();
+}
+var savedOpenChat = (savedConvos && savedConvos.openChat) || (savedSession && savedSession.openChat) || null;
 /* Dentro Telegram: dichiara la Mini App pronta, allargala e sincronizza
    subito i diritti veri dal cassiere (proprietario / Premium / foto pagate).
    Il proprietario (ID 7780175131) viene riconosciuto dal server: gratis. */
@@ -1763,6 +2072,7 @@ if(inTelegram()){
   var wa0 = tgWebApp();
   try{ if(wa0){ if(wa0.ready) wa0.ready(); if(wa0.expand) wa0.expand(); } }catch(e){}
   syncEntitlement(function(){ renderBalance(); renderStarPacks(); renderInfo(); });
+  registerReferral(); /* se è entrato dal link di un amico, l'invito si registra ora (una sola volta) */
 }
 applyLang(savedSession && savedSession.lang ? savedSession.lang : "it");
 if(state.ageOk){
@@ -1771,11 +2081,11 @@ if(state.ageOk){
   byId("gate").classList.add("hidden");
   byId("app").setAttribute("aria-hidden", "false");
 }
-if(state.ageOk && savedSession && savedSession.openChat && state.convos[savedSession.openChat]){
+if(state.ageOk && savedOpenChat && state.convos[savedOpenChat]){
   /* La pagina si era chiusa (o ricaricata) con una chat aperta — per esempio
      mentre l'utente comprava le Stelle: si rientra dritti in quella
      conversazione, con foto e offerta al loro posto. */
-  openChat(savedSession.openChat);
+  openChat(savedOpenChat);
 }
 </script>
 <script>document.querySelectorAll("img[data-imgkey]").forEach(function(im){im.src=window.__VA[im.getAttribute("data-imgkey")];});</script>
