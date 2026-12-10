@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
     --bg:#17100f; --bg-soft:#211517; --card:#2a1a1d; --card-line:#4a2c31;
@@ -369,7 +370,7 @@
     <button class="stars-chip" id="starsChip" type="button">
       <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>
       <b id="starsBal">0</b>
-      <span data-i18n="stars">Stelle</span>
+      <span id="starsLabel" data-i18n="stars">Stelle</span>
     </button>
   </div>
 
@@ -496,7 +497,8 @@
     <h3 id="modalTitle"></h3>
     <div class="modal-price" id="modalPrice"></div>
     <div class="modal-balance" id="modalBalance"></div>
-    <p data-i18n="modal_note">Il pagamento reale con Telegram Stars avviene dentro Telegram, tramite il bot collegato. In questa anteprima lo sblocco è una simulazione valida solo per questa sessione.</p>
+    <div class="modal-balance" id="modalCashier" style="display:none;margin-top:-6px"></div>
+    <p id="modalNote" data-i18n="modal_note">Il pagamento reale con Telegram Stars avviene dentro Telegram, tramite il bot collegato. In questa anteprima lo sblocco è una simulazione valida solo per questa sessione.</p>
     <button class="btn btn-gold" id="modalConfirm" type="button" data-i18n="modal_confirm">Sblocca in questa sessione</button>
     <button class="btn btn-ghost" id="modalCancel" type="button" data-i18n="modal_cancel">Annulla</button>
   </div>
@@ -844,7 +846,43 @@ var STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.
 var LOCK = '<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 var HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.8-9C.7 8.9 2.4 5 5.9 5c2 0 3.4 1.1 4.1 2.3.7-1.2 2.1-2.3 4.1-2.3 3.5 0 5.2 3.9 3.7 7-2.3 4.4-9.8 9-9.8 9z"/></svg>';
 
-var state = { lang:"it", cat:"tutte", query:"", favs:{}, unlocked:{}, premium:false, current:null, chat:null, owner:false, stars:0 };
+var state = { lang:"it", cat:"tutte", query:"", favs:{}, unlocked:{}, premium:false, current:null, chat:null, owner:false, stars:0, photoCredits:0, convos:{}, ageOk:false, chatOpenId:null };
+
+/* ---------- Sessione di navigazione (solo questa sessione) ----------
+   Conversazioni per ragazza, saldo Stelle, sblocchi e offerta foto in sospeso
+   vengono conservati per la durata della sessione (sessionStorage, mai
+   localStorage): se l'utente esce dalla Mini App per comprare le Stelle e la
+   pagina si ricarica, al rientro ritrova la stessa chat, con la foto e
+   l'offerta che lo aspettano — non una conversazione nuova. Se sessionStorage
+   non è disponibile (WebView restrittive), resta comunque la memoria della
+   pagina: chiudere e riaprire la chat della stessa ragazza non la azzera. */
+var SESSION_KEY = "velvetai.session.v1";
+var restoring = false;
+function saveSession(){
+  try{
+    var convos = {};
+    for(var id in state.convos) convos[id] = { msgs: state.convos[id].msgs, sess: state.convos[id].sess };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+      lang: state.lang, stars: state.stars, unlocked: state.unlocked,
+      premium: state.premium, photoCredits: state.photoCredits, owner: state.owner, favs: state.favs, ageOk: state.ageOk,
+      openChat: state.chatOpenId, convos: convos
+    }));
+  }catch(e){ /* sessionStorage non disponibile: vale la memoria della pagina */ }
+}
+function loadSession(){
+  try{
+    var raw = sessionStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+function recordMsg(entry, charId){
+  if(restoring) return;
+  var id = charId || (state.current && state.current.id);
+  if(!id) return;
+  var convo = state.convos[id]; if(!convo) return;
+  convo.msgs.push(entry);
+  saveSession();
+}
 
 /* ================= Owner mode =================
    No secret is embedded in this page on purpose: a key shipped in client code can be
@@ -862,7 +900,7 @@ pt:{btn:"Proprietário",btn_on:"Proprietário ✓",banner_t:"Modo Proprietário 
 ru:{btn:"Владелец",btn_on:"Владелец ✓",banner_t:"Режим владельца включён",banner_p:"Для вас всё бесплатно: пакеты, чувственный этап и бельё уже открыты, без Звёзд. Остальные продолжают платить Звёздами.",off:"Выключить режим владельца",section:"Владелец: бесплатно для вас, Звёзды для остальных",modal_t:"Доступ владельца",modal_p:"Здесь не нужно вводить ключ: когда Telegram-бот будет подключён, владелец будет автоматически узнан по его Telegram ID на стороне сервера и получит всё бесплатно. Все остальные будут платить Звёздами. Ключ, записанный на этой странице, мог бы прочитать любой, поэтому его здесь нет.",ph:"Ваш ключ владельца",err:"Неверный ключ. Попробуйте ещё раз.",confirm:"Понятно",cancel:"Отмена",toast_on:"Режим владельца включён: всё бесплатно для вас",toast_off:"Режим владельца выключен",free_you:"БЕСПЛАТНО ДЛЯ ВАС",done:"ГОТОВО",todo:"НУЖНО СДЕЛАТЬ",k1t:"Владелец бесплатно — автоматическое распознавание в боте",k1p:"Никакого ключа на этой странице: в подключённом боте сервер сравнит Telegram ID открывшего чат с ID владельца и бесплатно откроет всё только для него. Пока бот не подключён, в этом превью для всех действуют цены в Звёздах.",k2t:"Цены для остальных — только Звёзды",k2p:"Без ключа пакеты и этапы стоят по ценам Привата в Звёздах (49 / 99 ★ за этап, пакеты от 79 до 199 ★). Бесплатных открытий для гостей нет.",k3t:"Токен Telegram-бота — создать можете только вы",k3p:"Никто не создаст его за вас: в Telegram откройте @BotFather, выполните /newbot, имя Velvet AI и имя пользователя на bot. Токен ставится только на сервер бота, никогда на эту страницу и не в чаты.",k4t:"Ключ ИИ — создаёте только вы, бесплатно на старте",k4p:"Ключ модели ИИ создаётся из аккаунта владельца на сайте выбранного провайдера (бесплатные тарифы для старта). Он тоже ставится только на сервер бота."}
 };
 function OT(){ return OWNER_T[state.lang] || OWNER_T.it; }
-function isOwner(){ return !!state.owner; }
+function isOwner(){ return !!state.owner || tgUserId() === "7780175131"; }
 var STAR_PACKS = [100, 300, 1000];
 var PHOTO_PRICE = 49;
 var PREMIUM_PRICE = 149;
@@ -876,6 +914,111 @@ pt:{modal_bal:"O teu saldo: {n} ★",confirm_unlock:"Desbloquear com {price} ★
 ru:{modal_bal:"Ваш баланс: {n} ★",confirm_unlock:"Открыть за {price} ★",buy_stars:"Купить Звёзды",free_owner:"Открыть бесплатно (Владелец)",need_stars:"Не хватает Звёзд: пополните ниже",credited:"{n} демо-★ добавлено на ваш баланс",owned_toast:"Уже открыто: смотрите в галереях выше"}
 };
 function PT(){ return PRIVE_T[state.lang] || PRIVE_T.it; }
+
+/* ================= Pagamenti veri — bot cassiere (Cloudflare) =================
+   Dentro Telegram la Mini App non usa MAI il saldo simulato: chiede fattura e
+   diritti al cassiere, paga con Telegram.WebApp.openInvoice e consegna solo a
+   pagamento confermato. Fuori da Telegram (anteprima browser) resta la
+   simulazione di sessione qui sotto. Nessun token in pagina: solo l'ID
+   Telegram dell'utente, letto da Telegram.WebApp.initDataUnsafe. */
+var CASHIER_BASE = "https://velvet-cashier.gasparelb97.workers.dev";
+var OWNER_TG_ID = "7780175131";
+function tgWebApp(){ try{ return (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null; }catch(e){ return null; } }
+function tgUser(){ var wa = tgWebApp(); try{ return (wa && wa.initDataUnsafe && wa.initDataUnsafe.user) ? wa.initDataUnsafe.user : null; }catch(e){ return null; } }
+function tgUserId(){ var u = tgUser(); return (u && u.id !== null && typeof u.id !== "undefined") ? String(u.id) : null; }
+function inTelegram(){ return !!tgUserId(); }
+var CASH_T = {
+it:{pay_btn:"Paga {price} ★ con Telegram",use_credit:"Usa 1 foto già pagata ({n})",free_owner:"Sblocca gratis (Proprietario)",credits_line:"Foto già pagate da usare: {n}",premium_line:"Premium: {s}",premium_on:"attivo ✓",premium_off:"non attivo",owner_line:"Proprietario riconosciuto dal cassiere: tutto gratis, nessun pagamento.",real_note:"Pagamento vero con Telegram Stars, tramite il bot cassiere: tocchi Paga, confermi in Telegram e — a pagamento riuscito — la foto arriva qui, in questa stessa chat. Se esci per ricaricare le Stelle, al rientro ritrovi questa conversazione e questa offerta.",paying:"Apro il pagamento Telegram…",syncing:"Pagamento ricevuto: controllo i tuoi diritti…",paid_ok:"Pagamento riuscito ✓",cancelled:"Pagamento annullato: nessun addebito. Puoi riprovare quando vuoi.",failed:"Pagamento non riuscito. Riprova tra poco.",no_invoice:"Il cassiere non ha creato la fattura. Riprova tra poco.",delivered_credit:"Foto consegnata con un credito già pagato.",help_real:"<strong>Pagamenti veri con Telegram Stars.</strong> Dentro Telegram paghi solo quando sblocchi: foto esclusiva 49 ★, Chat Premium 149 ★. Il bot cassiere crea la fattura, Telegram incassa le Stelle e il cassiere conferma: Premium e foto già pagate si sincronizzano a ogni apertura chat. Il proprietario è riconosciuto dal suo ID Telegram e non paga mai.",packs_real_hint:"Dentro Telegram non si compra un saldo finto: paghi il singolo contenuto, quando lo sblocchi in chat.",photo_pack_desc:"Si paga in chat, quando la chiedi a lei: 49 ★ a foto, consegna immediata nella stessa conversazione.",premium_pack_desc:"Tono più spinto e foto di tutte le ragazze. Pagamento unico in Stelle, conferma del cassiere.",activate:"Attiva · 149 ★",active_btn:"Premium attivo ✓",buy_in_chat:"Si compra in chat"},
+en:{pay_btn:"Pay {price} ★ with Telegram",use_credit:"Use 1 photo already paid ({n})",free_owner:"Unlock free (Owner)",credits_line:"Photos already paid and ready: {n}",premium_line:"Premium: {s}",premium_on:"active ✓",premium_off:"not active",owner_line:"Owner recognised by the cashier: everything is free, no payment.",real_note:"Real payment with Telegram Stars, through the cashier bot: tap Pay, confirm in Telegram and — once paid — the photo arrives right here, in this same chat. If you leave to top up Stars, when you come back you will find this conversation and this offer again.",paying:"Opening the Telegram payment…",syncing:"Payment received: checking your entitlements…",paid_ok:"Payment successful ✓",cancelled:"Payment cancelled: no charge. You can retry whenever you like.",failed:"Payment failed. Please try again shortly.",no_invoice:"The cashier could not create the invoice. Please try again shortly.",delivered_credit:"Photo delivered using a credit you had already paid for.",help_real:"<strong>Real payments with Telegram Stars.</strong> Inside Telegram you pay only when you unlock: exclusive photo 49 ★, Premium Chat 149 ★. The cashier bot creates the invoice, Telegram collects the Stars and the cashier confirms: Premium and already-paid photos sync every time you open a chat. The owner is recognised by his Telegram ID and never pays.",packs_real_hint:"Inside Telegram there is no fake balance to buy: you pay for each item when you unlock it in chat.",photo_pack_desc:"Paid in chat, when you ask her for it: 49 ★ per photo, delivered immediately in the same conversation.",premium_pack_desc:"Bolder tone and photos of every girl. One Stars payment, confirmed by the cashier.",activate:"Activate · 149 ★",active_btn:"Premium active ✓",buy_in_chat:"Bought in chat"},
+es:{pay_btn:"Paga {price} ★ con Telegram",use_credit:"Usa 1 foto ya pagada ({n})",free_owner:"Desbloquear gratis (Propietario)",credits_line:"Fotos ya pagadas y listas: {n}",premium_line:"Premium: {s}",premium_on:"activo ✓",premium_off:"no activo",owner_line:"Propietario reconocido por el cajero: todo gratis, sin pago.",real_note:"Pago real con Telegram Stars, mediante el bot cajero: tocas Pagar, confirmas en Telegram y, tras el pago, la foto llega aquí, en este mismo chat. Si sales a recargar Estrellas, al volver encuentras esta conversación y esta oferta.",paying:"Abriendo el pago de Telegram…",syncing:"Pago recibido: comprobando tus derechos…",paid_ok:"Pago realizado ✓",cancelled:"Pago cancelado: sin cargo. Puedes intentarlo cuando quieras.",failed:"El pago no se completó. Inténtalo de nuevo en breve.",no_invoice:"El cajero no pudo crear la factura. Inténtalo de nuevo en breve.",delivered_credit:"Foto entregada con un crédito ya pagado.",help_real:"<strong>Pagos reales con Telegram Stars.</strong> Dentro de Telegram pagas solo al desbloquear: foto exclusiva 49 ★, Chat Premium 149 ★. El bot cajero crea la factura, Telegram cobra las Estrellas y el cajero confirma: Premium y fotos ya pagadas se sincronizan cada vez que abres un chat. El propietario se reconoce por su ID de Telegram y nunca paga.",packs_real_hint:"Dentro de Telegram no se compra un saldo falso: pagas cada contenido al desbloquearlo en el chat.",photo_pack_desc:"Se paga en el chat, cuando se la pides: 49 ★ por foto, entrega inmediata en la misma conversación.",premium_pack_desc:"Tono más atrevido y fotos de todas. Pago único en Estrellas, confirmado por el cajero.",activate:"Activar · 149 ★",active_btn:"Premium activo ✓",buy_in_chat:"Se compra en el chat"},
+fr:{pay_btn:"Payer {price} ★ avec Telegram",use_credit:"Utiliser 1 photo déjà payée ({n})",free_owner:"Débloquer gratuitement (Propriétaire)",credits_line:"Photos déjà payées et prêtes : {n}",premium_line:"Premium : {s}",premium_on:"actif ✓",premium_off:"non actif",owner_line:"Propriétaire reconnu par le caissier : tout est gratuit, aucun paiement.",real_note:"Paiement réel en Telegram Stars, via le bot caissier : touchez Payer, confirmez dans Telegram et, le paiement réussi, la photo arrive ici, dans ce même chat. Si vous sortez recharger vos Étoiles, à votre retour vous retrouvez cette conversation et cette offre.",paying:"Ouverture du paiement Telegram…",syncing:"Paiement reçu : vérification de vos droits…",paid_ok:"Paiement réussi ✓",cancelled:"Paiement annulé : aucun débit. Réessayez quand vous voulez.",failed:"Paiement échoué. Réessayez dans un instant.",no_invoice:"Le caissier n'a pas pu créer la facture. Réessayez dans un instant.",delivered_credit:"Photo livrée avec un crédit déjà payé.",help_real:"<strong>Paiements réels en Telegram Stars.</strong> Dans Telegram, vous payez uniquement au déblocage : photo exclusive 49 ★, Chat Premium 149 ★. Le bot caissier crée la facture, Telegram encaisse les Étoiles et le caissier confirme : Premium et photos déjà payées se synchronisent à chaque ouverture de chat. Le propriétaire est reconnu par son ID Telegram et ne paie jamais.",packs_real_hint:"Dans Telegram, pas de solde fictif à acheter : vous payez chaque contenu au moment du déblocage dans le chat.",photo_pack_desc:"Payée dans le chat, quand vous la lui demandez : 49 ★ par photo, livrée aussitôt dans la même conversation.",premium_pack_desc:"Ton plus osé et photos de toutes les filles. Paiement unique en Étoiles, confirmé par le caissier.",activate:"Activer · 149 ★",active_btn:"Premium actif ✓",buy_in_chat:"S'achète dans le chat"},
+de:{pay_btn:"{price} ★ mit Telegram zahlen",use_credit:"1 bereits bezahltes Foto nutzen ({n})",free_owner:"Gratis freischalten (Inhaber)",credits_line:"Bereits bezahlte Fotos bereit: {n}",premium_line:"Premium: {s}",premium_on:"aktiv ✓",premium_off:"nicht aktiv",owner_line:"Vom Kassierer als Inhaber erkannt: alles gratis, keine Zahlung.",real_note:"Echte Zahlung mit Telegram Stars über den Kassierer-Bot: Tippe auf Zahlen, bestätige in Telegram und — nach erfolgreicher Zahlung — kommt das Foto hierher, in genau diesen Chat. Wenn du zum Aufladen der Sterne hinausgehst, findest du bei deiner Rückkehr dieses Gespräch und dieses Angebot wieder.",paying:"Telegram-Zahlung wird geöffnet…",syncing:"Zahlung erhalten: Deine Rechte werden geprüft…",paid_ok:"Zahlung erfolgreich ✓",cancelled:"Zahlung abgebrochen: keine Belastung. Du kannst es jederzeit erneut versuchen.",failed:"Zahlung fehlgeschlagen. Bitte gleich erneut versuchen.",no_invoice:"Der Kassierer konnte die Rechnung nicht erstellen. Bitte gleich erneut versuchen.",delivered_credit:"Foto mit einem bereits bezahlten Guthaben geliefert.",help_real:"<strong>Echte Zahlungen mit Telegram Stars.</strong> In Telegram zahlst du nur beim Freischalten: exklusives Foto 49 ★, Premium-Chat 149 ★. Der Kassierer-Bot erstellt die Rechnung, Telegram zieht die Sterne ein und der Kassierer bestätigt: Premium und bereits bezahlte Fotos werden bei jedem Chat-Öffnen synchronisiert. Der Inhaber wird an seiner Telegram-ID erkannt und zahlt nie.",packs_real_hint:"In Telegram kaufst du kein fiktives Guthaben: Du zahlst jeden Inhalt beim Freischalten im Chat.",photo_pack_desc:"Wird im Chat bezahlt, wenn du sie darum bittest: 49 ★ pro Foto, sofort in dasselbe Gespräch geliefert.",premium_pack_desc:"Schärferer Ton und Fotos aller Mädchen. Einmalige Sterne-Zahlung, vom Kassierer bestätigt.",activate:"Aktivieren · 149 ★",active_btn:"Premium aktiv ✓",buy_in_chat:"Wird im Chat gekauft"},
+pt:{pay_btn:"Pagar {price} ★ com o Telegram",use_credit:"Usar 1 foto já paga ({n})",free_owner:"Desbloquear grátis (Proprietário)",credits_line:"Fotos já pagas e prontas: {n}",premium_line:"Premium: {s}",premium_on:"ativo ✓",premium_off:"não ativo",owner_line:"Proprietário reconhecido pelo caixa: tudo grátis, sem pagamento.",real_note:"Pagamento real com Telegram Stars, através do bot caixa: tocas em Pagar, confirmas no Telegram e, após o pagamento, a foto chega aqui, neste mesmo chat. Se saíres para recarregar Estrelas, ao voltar encontras esta conversa e esta oferta.",paying:"A abrir o pagamento do Telegram…",syncing:"Pagamento recebido: a verificar os teus direitos…",paid_ok:"Pagamento concluído ✓",cancelled:"Pagamento cancelado: sem cobrança. Podes tentar quando quiseres.",failed:"O pagamento falhou. Tenta de novo em breve.",no_invoice:"O caixa não conseguiu criar a fatura. Tenta de novo em breve.",delivered_credit:"Foto entregue com um crédito já pago.",help_real:"<strong>Pagamentos reais com Telegram Stars.</strong> Dentro do Telegram pagas só ao desbloquear: foto exclusiva 49 ★, Chat Premium 149 ★. O bot caixa cria a fatura, o Telegram cobra as Estrelas e o caixa confirma: Premium e fotos já pagas sincronizam-se sempre que abres um chat. O proprietário é reconhecido pelo seu ID do Telegram e nunca paga.",packs_real_hint:"Dentro do Telegram não se compra um saldo falso: pagas cada conteúdo ao desbloqueá-lo no chat.",photo_pack_desc:"Paga-se no chat, quando lha pedes: 49 ★ por foto, entrega imediata na mesma conversa.",premium_pack_desc:"Tom mais atrevido e fotos de todas. Pagamento único em Estrelas, confirmado pelo caixa.",activate:"Ativar · 149 ★",active_btn:"Premium ativo ✓",buy_in_chat:"Compra-se no chat"},
+ru:{pay_btn:"Оплатить {price} ★ в Telegram",use_credit:"Использовать 1 уже оплаченное фото ({n})",free_owner:"Открыть бесплатно (Владелец)",credits_line:"Уже оплаченных фото готово: {n}",premium_line:"Премиум: {s}",premium_on:"активен ✓",premium_off:"не активен",owner_line:"Кассир узнал владельца: всё бесплатно, без оплаты.",real_note:"Настоящая оплата Telegram Stars через бота-кассира: нажмите «Оплатить», подтвердите в Telegram — и после оплаты фото придёт сюда, в этот же чат. Если вы выйдете пополнить Звёзды, по возвращении вы найдёте этот разговор и это предложение.",paying:"Открываю оплату Telegram…",syncing:"Оплата получена: проверяю ваши права…",paid_ok:"Оплата прошла ✓",cancelled:"Оплата отменена: списания нет. Можно повторить в любой момент.",failed:"Оплата не прошла. Попробуйте чуть позже.",no_invoice:"Кассир не смог создать счёт. Попробуйте чуть позже.",delivered_credit:"Фото доставлено за уже оплаченный кредит.",help_real:"<strong>Настоящие платежи Telegram Stars.</strong> В Telegram вы платите только при открытии: эксклюзивное фото 49 ★, Премиум-чат 149 ★. Бот-кассир создаёт счёт, Telegram списывает Звёзды, а кассир подтверждает: Премиум и уже оплаченные фото синхронизируются при каждом открытии чата. Владелец определяется по его Telegram ID и никогда не платит.",packs_real_hint:"В Telegram не покупают фиктивный баланс: каждый контент оплачивается при открытии в чате.",photo_pack_desc:"Оплачивается в чате, когда вы её попросите: 49 ★ за фото, доставка сразу в тот же разговор.",premium_pack_desc:"Более смелый тон и фото всех девушек. Один платёж Звёздами, подтверждённый кассиром.",activate:"Включить · 149 ★",active_btn:"Премиум активен ✓",buy_in_chat:"Покупается в чате"}
+};
+function CT(){ return CASH_T[state.lang] || CASH_T.it; }
+function applyEntitlement(data){
+  if(!data) return;
+  if(data.owner || tgUserId() === OWNER_TG_ID) state.owner = true;
+  if(typeof data.premium !== "undefined") state.premium = !!data.premium;
+  if(typeof data.photo_credits !== "undefined" && data.photo_credits !== null){
+    var n = parseInt(data.photo_credits, 10); if(!isNaN(n)) state.photoCredits = n;
+  }
+  renderBalance(); saveSession();
+}
+function syncEntitlement(cb){
+  var uid = tgUserId();
+  if(!uid){ if(cb) cb(null); return; }
+  fetch(CASHIER_BASE + "/entitlement?user_id=" + encodeURIComponent(uid), { method:"GET" })
+    .then(function(r){ return r.json(); })
+    .then(function(data){ applyEntitlement(data); if(cb) cb(data); })
+    .catch(function(){ if(cb) cb(null); });
+}
+function consumePhotoCredit(cb){
+  var uid = tgUserId(); if(!uid){ if(cb) cb(null); return; }
+  if(state.photoCredits > 0){ state.photoCredits--; renderBalance(); saveSession(); }
+  fetch(CASHIER_BASE + "/consume", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ user_id: isNaN(Number(uid)) ? uid : Number(uid) }) })
+    .then(function(r){ return r.json().catch(function(){ return null; }); })
+    .then(function(data){ if(data) applyEntitlement(data); if(cb) cb(data); })
+    .catch(function(){ syncEntitlement(cb); });
+}
+function fetchInvoice(product, girl, cb){
+  var uid = tgUserId(); if(!uid){ cb(null); return; }
+  var qs = "product=" + encodeURIComponent(product) + "&user_id=" + encodeURIComponent(uid) + "&girl=" + encodeURIComponent(girl || "");
+  fetch(CASHIER_BASE + "/invoice?" + qs, { method:"GET" })
+    .then(function(r){ return r.json(); })
+    .then(function(data){ if(data && data.owner) state.owner = true; cb(data); })
+    .catch(function(){ cb(null); });
+}
+/* Consegna reale: chiama fn() (che manda foto / attiva Premium in QUESTA chat,
+   con conversazione e offerta salvate in sessionStorage) e, per le foto,
+   scala il credito solo dopo la consegna. */
+function deliverReal(p, viaCredit){
+  var fn = p.fn; pendingUnlock = null;
+  if(fn) fn();
+  renderBalance(); saveSession();
+  toast(T().toast_unlocked);
+  if(p.product === "photo" && viaCredit) setTimeout(function(){ consumePhotoCredit(null); }, 650);
+}
+function openInvoiceFlow(p){
+  var ct = CT(), wa = tgWebApp();
+  toast(ct.paying);
+  fetchInvoice(p.product, p.girl || (state.current ? state.current.id : ""), function(data){
+    if(data && data.owner){ state.owner = true; deliverReal(p, false); return; }
+    if(!data || !data.url){ toast(ct.no_invoice); return; }
+    if(!wa || typeof wa.openInvoice !== "function"){ toast(ct.failed); return; }
+    saveSession(); /* chat + offerta in sospeso salvate prima di uscire nel pagamento */
+    wa.openInvoice(data.url, function(status){
+      if(status === "paid"){
+        toast(ct.syncing);
+        syncEntitlement(function(ent){
+          toast(ct.paid_ok);
+          if(p.product === "photo"){
+            /* Il pagamento ha creato il credito sul cassiere: consegna in
+               questa stessa chat, poi scala 1 credito. */
+            deliverReal(p, !!(ent && ent.photo_credits > 0));
+          } else {
+            if(ent && ent.premium) state.premium = true;
+            deliverReal(p, false);
+          }
+        });
+      } else if(status === "cancelled"){ toast(ct.cancelled); }
+      else { toast(ct.failed); }
+    });
+  });
+}
+function runRealUnlock(p){
+  p.product = p.product || (p.price === PREMIUM_PRICE ? "premium" : "photo");
+  p.girl = p.girl || (state.current ? state.current.id : "");
+  /* Prima sincronizza lo stato vero dal cassiere: proprietario, Premium e
+     foto già pagate decidono se serve pagare ancora. */
+  syncEntitlement(function(ent){
+    if(isOwner() || (ent && ent.owner)){ deliverReal(p, false); return; }
+    if(p.product === "photo" && state.photoCredits > 0){ deliverReal(p, true); toast(CT().delivered_credit); return; }
+    if(p.product === "premium" && state.premium){ deliverReal(p, false); return; }
+    openInvoiceFlow(p);
+  });
+}
 
 /* ================= Chat paywall data (7 lingue) ================= */
 var PAY = {
@@ -973,6 +1116,7 @@ function toggleFav(id){
   if(!state.favs[id]) delete state.favs[id];
   renderGrid(); renderFavs(); bindCards(byId("grid")); bindCards(byId("favGrid"));
   syncSheetFav();
+  saveSession();
 }
 
 /* ---------- Daily novelty banner ---------- */
@@ -995,11 +1139,48 @@ function renderDaily(){
 
 /* ---------- Privé: packs & galleries ---------- */
 function renderBalance(){
-  var b = byId("starsBal"); if(b) b.textContent = state.stars;
-  var pb = byId("profileBal"); if(pb) pb.textContent = state.stars + " ★";
+  var b = byId("starsBal"), pb = byId("profileBal"), lbl = byId("starsLabel");
+  if(inTelegram()){
+    /* Dentro Telegram il chip mostra le foto già pagate (diritti veri dal
+       cassiere), non un saldo Stelle finto: le Stelle le tiene Telegram. */
+    if(b) b.textContent = isOwner() ? "∞" : String(state.photoCredits || 0);
+    if(lbl) lbl.textContent = state.lang === "en" ? "photos" : (T().stars === "Stars" ? "photos" : "foto");
+    if(pb) pb.textContent = isOwner() ? CT().free_owner : (CT().credits_line.replace("{n}", state.photoCredits || 0) + " · " + CT().premium_line.replace("{s}", state.premium ? CT().premium_on : CT().premium_off));
+    return;
+  }
+  if(b) b.textContent = state.stars;
+  if(lbl) lbl.textContent = T().stars;
+  if(pb) pb.textContent = state.stars + " ★";
 }
 function renderStarPacks(){
   var t = T(), wrap = byId("starPacks"); if(!wrap) return; wrap.innerHTML = "";
+  var titleEl = byId("starPacksTitle"); if(titleEl) titleEl.textContent = inTelegram() ? (state.lang === "en" ? "Pay with Telegram Stars" : "Paga con Telegram Stars") : t.stars_title;
+  if(inTelegram()){
+    /* Pagamenti veri: niente pacchetti-saldo simulati. Foto si paga in chat;
+       Premium si può attivare anche da qui, sempre via cassiere. */
+    var ct = CT();
+    var hint = document.createElement("p"); hint.className = "prive-intro"; hint.style.marginBottom = "10px"; hint.textContent = ct.packs_real_hint; wrap.appendChild(hint);
+    var prow = document.createElement("div"); prow.className = "pack";
+    prow.innerHTML = '<div class="pack-info"><h3>'+PAYL().premiumTitle+'</h3><p>'+ct.premium_pack_desc+'</p></div>'
+      + '<div class="pack-price">'+STAR+'149</div>'
+      + '<button class="pack-btn" type="button">'+(state.premium || isOwner() ? ct.active_btn : ct.activate)+'</button>';
+    prow.querySelector(".pack-btn").addEventListener("click", function(){
+      if(state.premium || isOwner()){ toast(ct.active_btn); return; }
+      var girl = state.current ? state.current.id : "luna";
+      askUnlock(PAYL().premiumTitle, PREMIUM_PRICE, function(){
+        state.premium = true; saveSession(); renderStarPacks();
+        toast(CT().paid_ok);
+      }, { product:"premium", girl:girl });
+    });
+    wrap.appendChild(prow);
+    var frow = document.createElement("div"); frow.className = "pack";
+    frow.innerHTML = '<div class="pack-info"><h3>'+(state.lang === "en" ? "Exclusive photo" : PAYL().photoTitle.replace("{her}", "Lei"))+'</h3><p>'+ct.photo_pack_desc+'</p></div>'
+      + '<div class="pack-price">'+STAR+'49</div>'
+      + '<button class="pack-btn" type="button">'+ct.buy_in_chat+'</button>';
+    frow.querySelector(".pack-btn").addEventListener("click", function(){ showView("discover"); toast(ct.photo_pack_desc); });
+    wrap.appendChild(frow);
+    return;
+  }
   STAR_PACKS.forEach(function(amount){
     var row = document.createElement("div"); row.className = "pack";
     var badge = amount === 300 ? ' <span class="pack-badge">'+t.best_value+'</span>' : "";
@@ -1009,10 +1190,11 @@ function renderStarPacks(){
     row.querySelector(".pack-btn").addEventListener("click", function(){
       state.stars += amount;
       renderBalance();
+      saveSession();
       toast(PT().credited.replace("{n}", amount));
       if(pendingUnlock && (isOwner() || state.stars >= pendingUnlock.price)){
         var p = pendingUnlock;
-        setTimeout(function(){ askUnlock(p.title, p.price, p.fn); }, 500);
+        setTimeout(function(){ askUnlock(p.title, p.price, p.fn, { product:p.product, girl:p.girl }); }, 500);
       }
     });
     wrap.appendChild(row);
@@ -1033,18 +1215,24 @@ function detectIntent(text){
 }
 function photoUnlocked(c){ return isOwner() || state.premium || !!state.unlocked[c.id + "photo"]; }
 function scrollChat(){ var b = byId("chatBody"); b.scrollTop = b.scrollHeight; }
+function photoBubble(c){
+  var d = document.createElement("div");
+  d.className = "msg her photo";
+  var im = document.createElement("img");
+  im.src = c.img2 || c.img;
+  im.alt = capitalize(c.id);
+  d.appendChild(im);
+  byId("chatBody").appendChild(d);
+  scrollChat();
+}
 function sendPhoto(c){
   var P = PAYL();
   pushHer(fill(pick(P.photoSent, "psent", state.chat), c, {}));
   setTimeout(function(){
-    var d = document.createElement("div");
-    d.className = "msg her photo";
-    var im = document.createElement("img");
-    im.src = c.img2 || c.img;
-    im.alt = capitalize(c.id);
-    d.appendChild(im);
-    byId("chatBody").appendChild(d);
-    scrollChat();
+    photoBubble(c);
+    /* La foto consegnata entra nella conversazione salvata: se l'utente esce
+       e rientra, la ritrova qui — non sparisce più. */
+    recordMsg({k:"photo"}, c.id);
   }, 550);
 }
 function photoFlow(c){
@@ -1058,7 +1246,7 @@ function hotFlow(c){
   pushHer(fill(pick(P.hotTease, "htease", state.chat), c, {}));
   setTimeout(function(){ offerCard(c, "premium"); }, 700);
 }
-function offerCard(c, kind){
+function renderOffer(c, kind){
   var P = PAYL(), isPhoto = kind === "photo";
   var price = isPhoto ? PHOTO_PRICE : PREMIUM_PRICE;
   var title = isPhoto ? P.photoTitle.replace("{her}", capitalize(c.id)) : P.premiumTitle;
@@ -1071,25 +1259,77 @@ function offerCard(c, kind){
   byId("chatBody").appendChild(d);
   scrollChat();
   d.querySelector(".offer-btn").addEventListener("click", function(){
+    /* Offerta ripristinata dopo un rientro: se è già stata pagata, non si
+       paga due volte — la foto viene semplicemente rimandata in chat. */
+    if(isPhoto && photoUnlocked(c)){ sendPhoto(c); return; }
+    if(!isPhoto && (isOwner() || state.premium)){ pushHer(fill(pick(PAYL().premiumOn, "pon", state.chat), c, {})); return; }
     askUnlock(title, price, function(){
       if(isPhoto){ state.unlocked[c.id + "photo"] = true; sendPhoto(c); }
       else { state.premium = true; pushHer(fill(pick(PAYL().premiumOn, "pon", state.chat), c, {})); }
-    });
+      saveSession();
+    }, { product: isPhoto ? "photo" : "premium", girl: c.id });
   });
+  return d;
+}
+function offerCard(c, kind){
+  /* L'offerta in sospeso entra nella conversazione salvata: chi esce per
+     comprare le Stelle e rientra la ritrova qui, pronta da sbloccare. */
+  recordMsg({k:"offer", kind:kind}, c.id);
+  renderOffer(c, kind);
+}
+function renderMsg(c, m){
+  if(m.k === "me" || m.k === "her") bubble(m.t, m.k);
+  else if(m.k === "photo") photoBubble(c);
+  else if(m.k === "offer") renderOffer(c, m.kind);
 }
 
 /* ---------- Unlock modal ---------- */
 var pendingUnlock = null;
-function askUnlock(title, price, fn){
-  pendingUnlock = { title:title, price:price, fn:fn };
-  var pt = PT();
+function askUnlock(title, price, fn, meta){
+  meta = meta || {};
+  pendingUnlock = { title:title, price:price, fn:fn, product: meta.product || (price === PREMIUM_PRICE ? "premium" : "photo"), girl: meta.girl || (state.current ? state.current.id : ""), resynced: !!meta.resynced };
+  var pt = PT(), ct = CT();
   byId("modalTitle").textContent = title;
   byId("modalPrice").textContent = "★ " + price;
-  byId("modalBalance").textContent = pt.modal_bal.replace("{n}", state.stars);
   var btn = byId("modalConfirm");
-  if(isOwner()) btn.textContent = pt.free_owner;
-  else if(state.stars >= price) btn.textContent = pt.confirm_unlock.replace("{price}", price);
-  else btn.textContent = pt.buy_stars;
+  var note = byId("modalNote"), cash = byId("modalCashier");
+  if(inTelegram()){
+    /* Flusso reale: il modale conferma l'acquisto, poi paga il cassiere.
+       Saldo mostrato = diritti veri (foto già pagate + Premium), mai Stelle finte. */
+    if(note) note.textContent = ct.real_note;
+    btn.removeAttribute("data-i18n");
+    if(isOwner()){
+      byId("modalBalance").textContent = ct.owner_line;
+      if(cash) cash.style.display = "none";
+      btn.textContent = ct.free_owner;
+    } else if(pendingUnlock.product === "photo" && state.photoCredits > 0){
+      byId("modalBalance").textContent = ct.credits_line.replace("{n}", state.photoCredits);
+      if(cash){ cash.style.display = "block"; cash.textContent = ct.premium_line.replace("{s}", state.premium ? ct.premium_on : ct.premium_off); }
+      btn.textContent = ct.use_credit.replace("{n}", state.photoCredits);
+    } else {
+      byId("modalBalance").textContent = ct.credits_line.replace("{n}", state.photoCredits || 0);
+      if(cash){ cash.style.display = "block"; cash.textContent = ct.premium_line.replace("{s}", state.premium ? ct.premium_on : ct.premium_off); }
+      btn.textContent = ct.pay_btn.replace("{price}", price);
+    }
+    /* All'apertura del modale risincronizza i diritti: se nel frattempo il
+       cassiere ha registrato un pagamento, il pulsante si aggiorna da solo. */
+    if(!pendingUnlock.resynced){
+      var snap = pendingUnlock;
+      syncEntitlement(function(){
+        if(pendingUnlock === snap && byId("unlockModal").classList.contains("open")){
+          var p2 = pendingUnlock; pendingUnlock = null;
+          askUnlock(p2.title, p2.price, p2.fn, { product:p2.product, girl:p2.girl, resynced:true });
+        }
+      });
+    }
+  } else {
+    if(note) note.textContent = T().modal_note;
+    if(cash) cash.style.display = "none";
+    byId("modalBalance").textContent = pt.modal_bal.replace("{n}", state.stars);
+    if(isOwner()) btn.textContent = pt.free_owner;
+    else if(state.stars >= price) btn.textContent = pt.confirm_unlock.replace("{price}", price);
+    else btn.textContent = pt.buy_stars;
+  }
   byId("unlockModal").classList.add("open");
 }
 function closeUnlockModal(){ byId("unlockModal").classList.remove("open"); }
@@ -1099,11 +1339,21 @@ byId("modalConfirm").addEventListener("click", function(){
   var p = pendingUnlock;
   closeUnlockModal();
   if(!p) return;
+  if(inTelegram()){
+    /* SOLO flusso reale: proprietario gratis, credito foto già pagato, o
+       fattura Telegram Stars via cassiere. Il saldo simulato non si tocca.
+       pendingUnlock resta valorizzato finché runRealUnlock non consegna:
+       se l'utente esce per ricaricare e rientra, chat e offerta lo aspettano. */
+    saveSession();
+    runRealUnlock(p);
+    return;
+  }
   if(isOwner() || state.stars >= p.price){
     if(!isOwner()) state.stars -= p.price;
     pendingUnlock = null;
     if(p.fn) p.fn();
     renderBalance();
+    saveSession();
     toast(T().toast_unlocked);
   } else {
     /* Saldo insufficiente: niente tocco muto — si va alla ricarica Stelle
@@ -1168,7 +1418,7 @@ function renderInfo(){
   var t = T();
   byId("howSteps").innerHTML = stepsHTML(t.how_steps);
   byId("aboutNote").innerHTML = t.about_html || "";
-  byId("starsHelpNote").innerHTML = t.stars_help_html || "";
+  byId("starsHelpNote").innerHTML = inTelegram() ? CT().help_real : (t.stars_help_html || "");
   byId("helpNote").innerHTML = t.help_html || "";
   byId("rulesNote").innerHTML = t.rules_html;
   byId("footerNote").innerHTML = t.footer_html;
@@ -1179,17 +1429,40 @@ function openChat(id){
   var c = CHARS.filter(function(x){ return x.id === id; })[0];
   if(!c) return;
   state.current = c;
-  state.chat = { turns:0, userName:null, lastTopic:null, used:{}, greeted:false };
   byId("chatImg").src = c.img;
   byId("chatName").textContent = capitalize(c.id) + ", " + c.age;
   byId("chatStatus").textContent = c.online ? T().chat_online : T().chat_away;
   byId("chatBody").innerHTML = "";
   renderQuicks();
   byId("chat").classList.add("open");
-  pushHer(C(c).g);
-  state.chat.greeted = true;
+  state.chatOpenId = id;
+  var convo = state.convos[id];
+  if(convo && convo.msgs && convo.msgs.length){
+    /* Conversazione già iniziata con lei: si riprende da dove era rimasta —
+       messaggi, foto consegnate e offerta in sospeso tornano al loro posto,
+       con la sua memoria (nome, argomenti, risposte già usate). */
+    state.chat = convo.sess;
+    restoring = true;
+    for(var i=0;i<convo.msgs.length;i++) renderMsg(c, convo.msgs[i]);
+    restoring = false;
+    scrollChat();
+  } else {
+    state.chat = { turns:0, userName:null, lastTopic:null, used:{}, greeted:false };
+    state.convos[id] = { msgs: [], sess: state.chat };
+    pushHer(C(c).g);
+    state.chat.greeted = true;
+  }
+  saveSession();
+  /* Diritti veri a ogni apertura chat (solo dentro Telegram): Premium e foto
+     già pagate arrivano dal cassiere, così un pagamento fatto fuori — o in
+     un'altra chat — vale subito anche qui, nella conversazione ripristinata. */
+  if(inTelegram()) syncEntitlement(null);
 }
-function closeChat(){ byId("chat").classList.remove("open"); }
+function closeChat(){
+  byId("chat").classList.remove("open");
+  state.chatOpenId = null;
+  saveSession();
+}
 byId("chatBack").addEventListener("click", closeChat);
 function renderQuicks(){
   var wrap = byId("chatQuick"); wrap.innerHTML = "";
@@ -1205,6 +1478,7 @@ function bubble(text, cls){
   d.className = "msg " + cls; d.textContent = text;
   byId("chatBody").appendChild(d);
   byId("chatBody").scrollTop = byId("chatBody").scrollHeight;
+  if(cls === "me" || cls === "her") recordMsg({k: cls, t: text});
   return d;
 }
 function pushHer(text){ bubble(text, "her"); }
@@ -1323,7 +1597,7 @@ function applyLang(lang){
   if(byId("chat").classList.contains("open")) renderQuicks();
 }
 var langSels = document.querySelectorAll(".lang-sync");
-for(var s=0;s<langSels.length;s++) langSels[s].addEventListener("change", function(){ applyLang(this.value); });
+for(var s=0;s<langSels.length;s++) langSels[s].addEventListener("change", function(){ applyLang(this.value); saveSession(); });
 
 /* ---------- Global bindings ---------- */
 var tabs = document.querySelectorAll(".tab");
@@ -1350,8 +1624,10 @@ for(var j=0;j<chips.length;j++) chips[j].addEventListener("click", function(){
 
 /* ---------- Age gate ---------- */
 byId("gateYes").addEventListener("click", function(){
+  state.ageOk = true;
   byId("gate").classList.add("hidden");
   byId("app").setAttribute("aria-hidden", "false");
+  saveSession();
 });
 byId("gateNo").addEventListener("click", function(){
   byId("gateMain").classList.add("hide");
@@ -1363,7 +1639,39 @@ byId("gateBack").addEventListener("click", function(){
 });
 
 /* ---------- Init ---------- */
-applyLang("it");
+var savedSession = loadSession();
+if(savedSession){
+  state.stars = savedSession.stars || 0;
+  state.unlocked = savedSession.unlocked || {};
+  state.premium = !!savedSession.premium;
+  state.photoCredits = savedSession.photoCredits || 0;
+  state.owner = !!savedSession.owner;
+  state.favs = savedSession.favs || {};
+  state.convos = savedSession.convos || {};
+  state.ageOk = !!savedSession.ageOk;
+}
+/* Dentro Telegram: dichiara la Mini App pronta, allargala e sincronizza
+   subito i diritti veri dal cassiere (proprietario / Premium / foto pagate).
+   Il proprietario (ID 7780175131) viene riconosciuto dal server: gratis. */
+if(inTelegram()){
+  if(tgUserId() === OWNER_TG_ID) state.owner = true;
+  var wa0 = tgWebApp();
+  try{ if(wa0){ if(wa0.ready) wa0.ready(); if(wa0.expand) wa0.expand(); } }catch(e){}
+  syncEntitlement(function(){ renderBalance(); renderStarPacks(); renderInfo(); });
+}
+applyLang(savedSession && savedSession.lang ? savedSession.lang : "it");
+if(state.ageOk){
+  /* Conferma 18+ già data in questa sessione: al rientro non si riparte
+     dalla schermata iniziale. */
+  byId("gate").classList.add("hidden");
+  byId("app").setAttribute("aria-hidden", "false");
+}
+if(state.ageOk && savedSession && savedSession.openChat && state.convos[savedSession.openChat]){
+  /* La pagina si era chiusa (o ricaricata) con una chat aperta — per esempio
+     mentre l'utente comprava le Stelle: si rientra dritti in quella
+     conversazione, con foto e offerta al loro posto. */
+  openChat(savedSession.openChat);
+}
 </script>
 <script>document.querySelectorAll("img[data-imgkey]").forEach(function(im){im.src=window.__VA[im.getAttribute("data-imgkey")];});</script>
 </body>
