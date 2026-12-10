@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/arrow.svg">
+<title>Velvet AI — AI Girls, Virtual Girlfriend & Hot AI Chat · Ragazze AI e Chat Hot AI</title>
+<meta name="description" content="Velvet AI: ragazze AI e AI companion per chat hot AI in 7 lingue. Virtual girlfriend, AI girls e compagne virtuali maggiorenni e inventate, gallerie Privé con Stelle Telegram. Solo 18+.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#17100f; --bg-soft:#211517; --card:#2a1a1d; --card-line:#4a2c31;
+    --ink:#f6ead9; --ink-soft:#cdbbae; --ink-faint:#9c887a;
+    --wine:#a31621; --wine-deep:#6d0f18; --gold:#d9a441; --gold-soft:#eec887;
+    --shadow:0 18px 40px rgba(0,0,0,.45); --nav-bg:rgba(23,13,14,.94);
+    --chip-bg:#2a1a1d; --input-bg:#241416; --overlay:rgba(10,5,6,.78);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f7efe6; --bg-soft:#fdf8f1; --card:#ffffff; --card-line:#e8d5c3;
+      --ink:#33191d; --ink-soft:#6d5148; --ink-faint:#9a7f72;
+      --wine:#a31621; --wine-deep:#7d1220; --gold:#b07f22; --gold-soft:#8a5f14;
+      --shadow:0 14px 32px rgba(109,15,24,.14); --nav-bg:rgba(253,248,241,.95);
+      --chip-bg:#fff6ea; --input-bg:#fffaf2; --overlay:rgba(51,20,24,.55);
+    }
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{font-family:"Jost",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+
+  /* ---------- Age gate ---------- */
+  .gate{position:fixed;inset:0;z-index:200;background:var(--overlay);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}
+  .gate.hidden{display:none}
+  .gate-card{background:var(--bg-soft);border:1px solid var(--card-line);border-radius:22px;max-width:420px;width:100%;padding:30px 28px 26px;text-align:center;box-shadow:var(--shadow);max-height:92vh;overflow-y:auto}
+  .gate-badge{width:74px;height:74px;margin:0 auto 16px;border-radius:50%;border:2px solid var(--wine);color:var(--wine);display:flex;align-items:center;justify-content:center;font-family:"Playfair Display",serif;font-weight:900;font-size:1.35rem}
+  .gate-card h1{font-family:"Playfair Display",serif;font-size:1.7rem;font-weight:700;margin-bottom:8px}
+  .gate-card p{color:var(--ink-soft);font-size:.98rem;line-height:1.55;margin-bottom:14px}
+  .gate-card .fineprint{font-size:.8rem;color:var(--ink-faint);margin-top:14px;line-height:1.5}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;border:0;cursor:pointer;font-family:"Jost",sans-serif;font-size:1rem;font-weight:600;letter-spacing:.02em;transition:transform .15s ease, filter .15s ease;text-decoration:none}
+  .btn:active{transform:scale(.97)}
+  .btn-wine{background:linear-gradient(135deg,var(--wine),var(--wine-deep));color:#fff;width:100%}
+  .btn-wine:hover{filter:brightness(1.12)}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--card-line);width:100%;margin-top:10px}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),#b07f22);color:#241300}
+  .gate-denied{display:none}
+  .gate-denied.show{display:block}
+  .gate-main.hide{display:none}
+
+  /* ---------- Language selector ---------- */
+  .lang-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:18px}
+  .lang-row label{font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
+  .lang-select{appearance:none;-webkit-appearance:none;background-color:var(--input-bg);color:var(--ink);border:1px solid var(--card-line);border-radius:999px;padding:9px 34px 9px 14px;font-family:"Jost",sans-serif;font-size:.95rem;font-weight:500;cursor:pointer;min-height:42px;background-image:url("assets/arrow.svg");background-repeat:no-repeat;background-position:right 13px center}
+
+  /* ---------- App frame & top utility bar ---------- */
+  .app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding, 0px)))}
+  @media (min-width:700px){.app{border-left:1px solid var(--card-line);border-right:1px solid var(--card-line)}}
+  .topbar{position:sticky;top:0;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--nav-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--card-line)}
+  .topbar .lang-select{min-height:40px;padding-top:7px;padding-bottom:7px;font-size:.9rem}
+  .stars-chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-family:"Jost",sans-serif;font-weight:600;font-size:.92rem;cursor:pointer}
+  .stars-chip svg{width:16px;height:16px;fill:var(--gold)}
+  .stars-chip small{font-weight:400;color:var(--ink-faint);font-size:.78rem}
+  .owner-btn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid var(--card-line);background:var(--chip-bg);color:var(--ink-soft);font-family:"Jost",sans-serif;font-weight:600;font-size:.88rem;cursor:pointer;white-space:nowrap}
+  .owner-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+  .owner-btn.active{border-color:var(--gold);background:linear-gradient(135deg,var(--gold),#b07f22);color:#241300}
+  .owner-banner{display:none;background:linear-gradient(135deg,var(--wine),var(--wine-deep));color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:16px;line-height:1.5}
+  .owner-banner.show{display:block}
+  .owner-banner strong{font-family:"Playfair Display",serif;font-size:1.08rem;display:block;margin-bottom:2px}
+  .owner-banner p{font-size:.88rem;font-weight:300;color:#ffe9d6}
+  .owner-banner button{margin-top:10px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff;font-family:"Jost",sans-serif;font-weight:600;font-size:.85rem;cursor:pointer}
+  .owner-keys{display:flex;flex-direction:column;gap:10px}
+  .owner-key-row{display:flex;gap:12px;background:var(--card);border:1px solid var(--card-line);border-radius:16px;padding:14px 16px;align-items:flex-start}
+  .owner-key-dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px}
+  .owner-key-dot.done{background:#2fbf71}
+  .owner-key-dot.todo{background:var(--gold)}
+  .owner-key-row h3{font-size:.98rem;font-weight:600;margin-bottom:2px}
+  .owner-key-row p{font-size:.86rem;color:var(--ink-soft);line-height:1.5;font-weight:300}
+  .owner-key-row .st{margin-left:auto;flex:none;font-size:.72rem;font-weight:600;letter-spacing:.06em;border-radius:999px;padding:4px 9px;border:1px solid var(--card-line);color:var(--ink-soft);white-space:nowrap}
+  .owner-key-row .st.done{border-color:#2fbf71;color:#2fbf71}
+  .owner-key-row .st.todo{border-color:var(--gold);color:var(--gold)}
+  .owner-input{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--card-line);background:var(--input-bg);color:var(--ink);padding:0 16px;font-family:"Jost",sans-serif;font-size:1rem;outline:0;text-align:center;letter-spacing:.04em;margin-bottom:8px}
+  .owner-error{display:none;color:var(--wine);font-size:.88rem;margin-bottom:10px;font-weight:500}
+  .owner-error.show{display:block}
+  @media (prefers-color-scheme: dark){.owner-error{color:#ff8f9d}}
+  .gate-preview{display:flex;gap:8px;margin:0 0 16px}
+  .gate-preview figure{flex:1;border-radius:12px;overflow:hidden;position:relative;margin:0}
+  .gate-preview img{width:100%;height:86px;object-fit:cover;object-position:top center;display:block}
+  .gate-preview figcaption{position:absolute;left:0;right:0;bottom:0;padding:12px 4px 4px;font-size:.72rem;font-weight:600;color:#fff;text-align:center;background:linear-gradient(180deg,transparent,rgba(10,4,5,.8))}
+  .kw-line{margin-top:10px;font-size:.8rem;letter-spacing:.06em;color:var(--gold-soft);font-weight:500}
+  .tg-block{background:var(--card);border:1px solid var(--card-line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+  .tg-block h3{font-size:.98rem;font-weight:600;margin-bottom:3px}
+  .tg-block p{font-size:.84rem;color:var(--ink-faint);line-height:1.45;margin-bottom:8px}
+  .tg-block textarea{width:100%;min-height:86px;resize:vertical;border-radius:10px;border:1px solid var(--card-line);background:var(--input-bg);color:var(--ink);padding:10px 12px;font-family:"Jost",sans-serif;font-size:.9rem;line-height:1.5;outline:0}
+  .tg-copy{margin-top:8px;min-height:42px;padding:9px 16px;border-radius:999px;border:0;cursor:pointer;background:linear-gradient(135deg,var(--wine),var(--wine-deep));color:#fff;font-family:"Jost",sans-serif;font-weight:600;font-size:.88rem}
+  .kw-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .kw-chips span{font-size:.78rem;font-weight:500;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:4px 10px}
+  @media (max-width:430px){
+    .topbar{gap:6px;padding:8px 10px}
+    .topbar .lang-select{max-width:118px;padding-left:10px;font-size:.84rem}
+    .owner-btn{padding:8px 10px}
+    .owner-btn span{display:none}
+    .owner-btn.active span{display:inline;font-size:.8rem}
+    .stars-chip{padding:8px 10px}
+    .stars-chip small{display:none}
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;height:308px;overflow:hidden}
+  .hero img{width:100%;height:100%;object-fit:cover;display:block}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,4,5,.25) 0%,rgba(10,4,5,0) 35%,rgba(10,4,5,.85) 100%)}
+  .hero-text{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:22px 22px 20px;color:#fdf6ec}
+  .hero-text .over{font-size:.78rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-soft);font-weight:500}
+  .hero-text h1{font-family:"Playfair Display",serif;font-size:2.6rem;font-weight:900;line-height:1.05;margin:4px 0 6px}
+  .hero-text p{font-size:.98rem;font-weight:300;color:#efe0cd;max-width:36ch;line-height:1.45}
+  .hero-ctas{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .hero-ctas .btn{width:auto;min-height:46px;padding:10px 20px;font-size:.95rem}
+  .btn-outline{background:rgba(10,4,5,.45);color:#fdf6ec;border:1px solid rgba(253,246,236,.65)}
+  .age-chip{position:absolute;top:14px;right:14px;z-index:3;background:rgba(10,4,5,.65);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 9px;font-weight:600;font-size:.85rem;letter-spacing:.05em}
+
+  /* ---------- How it works hint ---------- */
+  .hint{display:flex;gap:8px;padding:16px 18px 0}
+  .hint div{flex:1;background:var(--card);border:1px solid var(--card-line);border-radius:14px;padding:10px 8px;text-align:center;font-size:.8rem;color:var(--ink-soft);line-height:1.35}
+  .hint b{display:block;font-family:"Playfair Display",serif;font-size:1.05rem;color:var(--wine);margin-bottom:2px}
+  @media (prefers-color-scheme: dark){.hint b{color:var(--gold-soft)}}
+
+  main{padding:20px 18px 8px}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 12px}
+  .section-head:first-child{margin-top:2px}
+  .section-head h2{font-family:"Playfair Display",serif;font-size:1.45rem;font-weight:700}
+  .section-head span{font-size:.85rem;color:var(--ink-faint);white-space:nowrap}
+
+  /* ---------- Search & chips ---------- */
+  .searchbar{display:flex;align-items:center;gap:10px;background:var(--input-bg);border:1px solid var(--card-line);border-radius:999px;padding:0 16px;min-height:48px}
+  .searchbar svg{flex:none}
+  .searchbar input{flex:1;background:none;border:0;outline:0;color:var(--ink);font-family:"Jost",sans-serif;font-size:1rem;min-width:0;min-height:44px}
+  .searchbar input::placeholder{color:var(--ink-faint)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--card-line);background:var(--chip-bg);color:var(--ink-soft);font-family:"Jost",sans-serif;font-size:.92rem;font-weight:500;cursor:pointer;transition:all .15s ease}
+  .chip.active{background:var(--wine);border-color:var(--wine);color:#fff}
+
+  /* ---------- Cards ---------- */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:380px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--card-line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;position:relative}
+  .card-photo{position:relative;aspect-ratio:3/3.4;overflow:hidden;cursor:pointer;border:0;padding:0;background:none;width:100%;display:block}
+  .card-photo img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transition:transform .4s ease}
+  .card:hover .card-photo img{transform:scale(1.04)}
+  .online{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;background:rgba(10,4,5,.62);color:#eaffea;border-radius:999px;padding:4px 10px;font-size:.74rem;font-weight:500}
+  .online i{width:8px;height:8px;border-radius:50%;background:#4ade80;display:block}
+  .online.away i{background:#f5c04e}
+  .online.away{color:#fff3d6}
+  .fav-btn{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;border:0;z-index:3;background:rgba(10,4,5,.55);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .fav-btn svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;transition:all .15s ease}
+  .fav-btn.on svg{fill:#e63b4e;stroke:#e63b4e}
+  .card-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .card-name{font-family:"Playfair Display",serif;font-size:1.18rem;font-weight:700;line-height:1.15}
+  .card-name small{font-family:"Jost",sans-serif;font-weight:400;font-size:.85rem;color:var(--ink-faint)}
+  .card-place{font-size:.82rem;color:var(--gold);font-weight:500;letter-spacing:.04em}
+  .card-tag{font-size:.88rem;color:var(--ink-soft);line-height:1.4;font-weight:300;flex:1}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+  .tags span{font-size:.7rem;font-weight:500;letter-spacing:.03em;border:1px solid var(--card-line);color:var(--ink-soft);border-radius:999px;padding:3px 8px}
+  .card-actions{display:flex;gap:8px;margin-top:10px}
+  .card-open{flex:1;min-height:44px;border-radius:12px;cursor:pointer;font-family:"Jost",sans-serif;font-weight:600;font-size:.92rem;letter-spacing:.02em;border:1px solid var(--card-line);background:transparent;color:var(--ink)}
+  .card-chat{flex:1.25;min-height:44px;border-radius:12px;border:0;cursor:pointer;background:linear-gradient(135deg,var(--wine),var(--wine-deep));color:#fff;font-family:"Jost",sans-serif;font-weight:600;font-size:.92rem;letter-spacing:.02em}
+  .card-open:active,.card-chat:active{transform:scale(.98)}
+  .empty{display:none;text-align:center;color:var(--ink-faint);padding:34px 10px;font-size:.95rem;line-height:1.6}
+  .empty.show{display:block}
+
+  /* ---------- Privé / Stars ---------- */
+  .prive-intro{font-size:.95rem;color:var(--ink-soft);line-height:1.6;font-weight:300}
+  .bot-note{margin-top:12px;background:var(--card);border:1px dashed var(--gold);border-radius:14px;padding:12px 14px;font-size:.86rem;color:var(--ink-soft);line-height:1.55}
+  .bot-note strong{color:var(--gold);font-weight:600}
+  .packs{display:flex;flex-direction:column;gap:10px}
+  .pack{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--card-line);border-radius:16px;padding:14px 16px;flex-wrap:wrap}
+  .pack-info{flex:1;min-width:140px}
+  .pack-info h3{font-size:1rem;font-weight:600}
+  .pack-info p{font-size:.84rem;color:var(--ink-soft);font-weight:300;line-height:1.45}
+  .pack-price{font-weight:600;color:var(--gold);white-space:nowrap;display:flex;align-items:center;gap:5px;font-size:1.02rem}
+  .pack-price svg{width:15px;height:15px;fill:var(--gold)}
+  .pack-btn{min-height:44px;padding:10px 16px;border-radius:999px;border:0;cursor:pointer;background:linear-gradient(135deg,var(--gold),#b07f22);color:#241300;font-family:"Jost",sans-serif;font-weight:600;font-size:.9rem;white-space:nowrap}
+  .pack-btn.owned{background:transparent;border:1px solid var(--gold);color:var(--gold);cursor:default}
+  .strip-card{background:var(--card);border:1px solid var(--card-line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
+  .strip-head{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px 4px}
+  .strip-head h3{font-family:"Playfair Display",serif;font-size:1.25rem;font-weight:700}
+  .strip-head span{font-size:.82rem;color:var(--gold);letter-spacing:.05em;font-weight:500}
+  .stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+  .stage-tease{font-size:.8rem;color:#ffe9d6;line-height:1.5;max-width:320px;font-weight:300}
+  .stage{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:3/4;background:var(--bg-soft)}
+  .stage img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .stage.locked img{filter:blur(14px) brightness(.75);transform:scale(1.12)}
+  .stage-label{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 7px;font-size:.7rem;font-weight:600;letter-spacing:.04em;color:#fff;background:linear-gradient(180deg,transparent,rgba(10,4,5,.8));text-align:center;z-index:2}
+  .stage-lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px;text-align:center;z-index:3}
+  .stage-lock svg.lock{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2}
+  .unlock-btn{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:7px 12px;border-radius:999px;border:0;cursor:pointer;background:linear-gradient(135deg,var(--gold),#b07f22);color:#241300;font-family:"Jost",sans-serif;font-weight:600;font-size:.8rem}
+  .unlock-btn svg{width:13px;height:13px;fill:#241300}
+  .stage-free{position:absolute;top:7px;left:7px;background:rgba(10,4,5,.62);color:#eaffea;border-radius:999px;padding:3px 9px;font-size:.68rem;font-weight:600;letter-spacing:.05em;z-index:2}
+  .stage-open-badge{position:absolute;top:7px;left:7px;background:var(--gold);color:#241300;border-radius:999px;padding:3px 9px;font-size:.68rem;font-weight:600;letter-spacing:.05em;z-index:2}
+  .curtain{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#4a0d16 0 14px,#5d1220 14px 26px,#3a0a12 26px 40px)}
+  .curtain::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 40%,rgba(0,0,0,.45))}
+  .stage-reveal{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;background:var(--bg-soft);color:var(--ink-soft);font-size:.76rem;line-height:1.5;z-index:2;overflow:hidden}
+  .stage.wide{grid-column:1/-1;aspect-ratio:auto;min-height:176px}
+  .stage.wide .stage-reveal{padding:18px 22px;font-size:.86rem;line-height:1.55}
+  .stage.wide .stage-reveal strong{font-size:1.05rem}
+  .pack-badge{background:var(--wine);color:#fff;font-size:.66rem;font-weight:600;border-radius:999px;padding:3px 9px;letter-spacing:.05em;white-space:nowrap;display:inline-block;vertical-align:2px;margin-left:6px}
+  .stage-reveal.show{display:flex}
+  .stage-reveal strong{color:var(--gold);font-family:"Playfair Display",serif;font-size:.95rem}
+
+  /* ---------- Unlock modal & toast ---------- */
+  .modal{position:fixed;inset:0;z-index:150;background:var(--overlay);display:none;align-items:center;justify-content:center;padding:20px}
+  .modal.open{display:flex}
+  .modal-card{background:var(--bg-soft);border:1px solid var(--card-line);border-radius:20px;max-width:400px;width:100%;padding:26px 24px;text-align:center;box-shadow:var(--shadow)}
+  .modal-card .star-big{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center}
+  .modal-card .star-big svg{width:24px;height:24px;fill:var(--gold)}
+  .modal-card h3{font-family:"Playfair Display",serif;font-size:1.35rem;margin-bottom:6px}
+  .modal-price{font-size:1.15rem;font-weight:600;color:var(--gold);margin-bottom:10px}
+  .modal-card p{font-size:.9rem;color:var(--ink-soft);line-height:1.6;font-weight:300;margin-bottom:16px}
+  .modal-card .btn-gold{width:100%}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding, 0px)));z-index:160;background:var(--bg-soft);border:1px solid var(--gold);color:var(--ink);border-radius:999px;padding:11px 20px;font-size:.92rem;font-weight:500;box-shadow:var(--shadow);display:none;max-width:92vw;text-align:center}
+  .toast.show{display:block}
+
+  /* ---------- Steps / info ---------- */
+  .steps{display:flex;flex-direction:column;gap:12px}
+  .step{display:flex;gap:14px;background:var(--card);border:1px solid var(--card-line);border-radius:16px;padding:16px;align-items:flex-start}
+  .step-num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--wine);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Playfair Display",serif;font-weight:700;font-size:1.05rem}
+  .step h3{font-size:1rem;font-weight:600;margin-bottom:3px}
+  .step p{font-size:.9rem;color:var(--ink-soft);line-height:1.5;font-weight:300}
+  .note{background:var(--card);border:1px solid var(--card-line);border-radius:16px;padding:16px 18px;font-size:.92rem;color:var(--ink-soft);line-height:1.6;font-weight:300}
+  .note strong{color:var(--ink);font-weight:600}
+  footer{padding:26px 22px 10px;text-align:center;color:var(--ink-faint);font-size:.8rem;line-height:1.6}
+
+  /* ---------- Bottom nav ---------- */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;justify-content:center;pointer-events:none}
+  .tabbar-in{pointer-events:auto;width:100%;max-width:520px;background:var(--nav-bg);backdrop-filter:blur(10px);border-top:1px solid var(--card-line);display:flex;padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding, 0px))}
+  .tab{flex:1;min-height:62px;background:none;border:0;cursor:pointer;color:var(--ink-faint);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:"Jost",sans-serif;font-size:.74rem;font-weight:500;letter-spacing:.04em;position:relative}
+  .tab svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .tab svg.fill-star{fill:currentColor;stroke:none}
+  .tab.active{color:var(--wine)}
+  @media (prefers-color-scheme: dark){.tab.active{color:var(--gold-soft)}}
+  .tab .count{position:absolute;top:8px;right:calc(50% - 24px);background:var(--wine);color:#fff;font-size:.66rem;font-weight:600;border-radius:999px;min-width:18px;height:18px;display:none;align-items:center;justify-content:center;padding:0 5px}
+  .tab .count.show{display:flex}
+  .view{display:none}
+  .view.active{display:block}
+
+  /* ---------- Profile sheet ---------- */
+  .sheet{position:fixed;inset:0;z-index:120;background:var(--overlay);display:none;align-items:flex-end;justify-content:center}
+  .sheet.open{display:flex}
+  .sheet-panel{background:var(--bg-soft);width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;box-shadow:var(--shadow)}
+  .sheet-photo{position:relative;height:340px}
+  .sheet-photo img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .sheet-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(10,4,5,.6);color:#fff;font-size:1.25rem;cursor:pointer;line-height:1}
+  .sheet-fav{position:absolute;top:12px;left:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(10,4,5,.6);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .sheet-fav svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2}
+  .sheet-fav.on svg{fill:#e63b4e;stroke:#e63b4e}
+  .sheet-body{padding:20px 22px calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding, 0px)))}
+  .sheet-body h2{font-family:"Playfair Display",serif;font-size:1.9rem;font-weight:800;line-height:1.1}
+  .sheet-body h2 small{font-family:"Jost",sans-serif;font-size:1rem;font-weight:400;color:var(--ink-faint)}
+  .sheet-place{color:var(--gold);font-weight:500;letter-spacing:.05em;font-size:.9rem;margin:4px 0 12px}
+  .sheet-bio{color:var(--ink-soft);line-height:1.65;font-weight:300;font-size:1rem}
+  .sheet-body h4{font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);margin:20px 0 8px;font-weight:600}
+  .sheet-cta{margin-top:24px;display:flex;flex-direction:column;gap:10px}
+  .btn-prive{background:transparent;border:1px solid var(--gold);color:var(--gold);width:100%}
+
+  /* ---------- Chat ---------- */
+  .chat{position:fixed;inset:0;z-index:130;background:var(--bg);display:none;flex-direction:column;max-width:520px;margin:0 auto}
+  .chat.open{display:flex}
+  .chat-head{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;border-bottom:1px solid var(--card-line);background:var(--bg-soft)}
+  .chat-head img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:top center}
+  .chat-head .who{flex:1;min-width:0}
+  .chat-head .who strong{font-family:"Playfair Display",serif;font-size:1.08rem;display:block;line-height:1.2}
+  .chat-head .who span{font-size:.78rem;color:#2fbf71}
+  .icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--card-line);background:var(--card);color:var(--ink);font-size:1.15rem;cursor:pointer;flex:none}
+  .chat-body{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:82%;padding:11px 15px;border-radius:18px;font-size:.97rem;line-height:1.5;font-weight:300}
+  .msg.her{background:var(--card);border:1px solid var(--card-line);border-bottom-left-radius:6px;align-self:flex-start}
+  .msg.me{background:linear-gradient(135deg,var(--wine),var(--wine-deep));color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+  .msg.typing{color:var(--ink-faint);font-style:italic}
+  .chat-quick{display:flex;gap:8px;padding:0 16px 10px;flex-wrap:wrap}
+  .quick{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--card-line);background:var(--card);color:var(--ink-soft);font-family:"Jost",sans-serif;font-size:.88rem;cursor:pointer}
+  .chat-form{display:flex;gap:10px;padding:10px 14px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding, 0px)));border-top:1px solid var(--card-line);background:var(--bg-soft)}
+  .chat-form input{flex:1;min-height:48px;border-radius:999px;border:1px solid var(--card-line);background:var(--input-bg);color:var(--ink);padding:0 18px;font-family:"Jost",sans-serif;font-size:1rem;outline:0;min-width:0}
+  .send-btn{width:48px;height:48px;border-radius:50%;border:0;flex:none;cursor:pointer;background:linear-gradient(135deg,var(--wine),var(--wine-deep));color:#fff;display:flex;align-items:center;justify-content:center}
+  .send-btn svg{width:20px;height:20px;fill:#fff}
+  @media (prefers-reduced-motion: reduce){*{transition:none !important;scroll-behavior:auto !important}}
+</style>
+<script src="js/data-a.js"></script>
+<script src="js/data-b.js"></script>
+<script src="js/data-c.js"></script>
+<script src="js/data-d.js"></script>
+</head>
+<body>
+
+<!-- ======== AGE GATE ======== -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <div class="lang-row">
+      <label for="langGate" data-i18n="lang_label">Lingua</label>
+      <select class="lang-select lang-sync" id="langGate" aria-label="Language">
+        <option value="it">Italiano</option>
+        <option value="en">English</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="pt">Português</option>
+        <option value="ru">Русский</option>
+      </select>
+    </div>
+    <div class="gate-main" id="gateMain">
+      <div class="gate-badge">18+</div>
+      <h1 id="gateTitle" data-i18n="gate_title">Benvenuto in Velvet AI</h1>
+      <p data-i18n-html="gate_intro">Un salotto privato con compagne virtuali create dall'intelligenza artificiale. Tutti i personaggi sono <strong>adulti e inventati</strong>: nessuna persona reale.</p>
+      <div class="gate-preview" aria-hidden="true">
+        <figure><img data-imgkey="a1" alt=""><figcaption>Luna · Milano</figcaption></figure>
+        <figure><img data-imgkey="a2" alt=""><figcaption>Mia · Roma</figcaption></figure>
+        <figure><img data-imgkey="a3" alt=""><figcaption>Aurora · Firenze</figcaption></figure>
+      </div>
+      <p data-i18n="gate_confirm">Per entrare devi confermare di avere almeno 18 anni.</p>
+      <button class="btn btn-wine" id="gateYes" type="button" data-i18n="gate_yes">Ho 18 anni o più — Entra</button>
+      <button class="btn btn-ghost" id="gateNo" type="button" data-i18n="gate_no">Ho meno di 18 anni</button>
+      <p class="fineprint" data-i18n="gate_fine">Entrando accetti di interagire solo con personaggi virtuali generati da AI, in modo rispettoso e secondo le regole della piattaforma.</p>
+    </div>
+    <div class="gate-denied" id="gateDenied">
+      <div class="gate-badge">18+</div>
+      <h1 data-i18n="denied_title">Accesso riservato</h1>
+      <p data-i18n="denied_text">Velvet AI è riservata a un pubblico adulto. Torna a trovarci quando avrai compiuto 18 anni.</p>
+      <button class="btn btn-ghost" id="gateBack" type="button" data-i18n="back">Indietro</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app" aria-hidden="true">
+
+  <!-- ======== TOP UTILITY BAR ======== -->
+  <div class="topbar">
+    <select class="lang-select lang-sync" id="langTop" aria-label="Language">
+      <option value="it">Italiano</option>
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="pt">Português</option>
+      <option value="ru">Русский</option>
+    </select>
+    <button class="stars-chip" id="starsChip" type="button">
+      <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>
+      <span data-i18n="stars">Stelle</span><small data-i18n="stars_priv">Privé</small>
+    </button>
+  </div>
+
+  <!-- ======== HERO ======== -->
+  <header class="hero">
+    <img data-imgkey="a4" alt="Salotto elegante in velluto bordeaux con luci dorate e candele">
+    <div class="age-chip">18+</div>
+    <div class="hero-text">
+      <div class="over" data-i18n="hero_over">Salotto privato · Solo AI</div>
+      <h1>Velvet AI</h1>
+      <p data-i18n="hero_sub">Compagne virtuali eleganti, create dall'intelligenza artificiale. Scegli chi vuoi conoscere stasera.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-wine" id="ctaGirls" type="button" data-i18n="hero_cta1">Conosci le ragazze</button>
+        <button class="btn btn-outline" id="ctaPrive" type="button" data-i18n="hero_cta2">Entra nel Privé</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======== HOW IT WORKS HINT ======== -->
+  <div class="hint" aria-hidden="true">
+    <div><b>1</b><span data-i18n="hint1">Scegli una ragazza</span></div>
+    <div><b>2</b><span data-i18n="hint2">Chatta con lei</span></div>
+    <div><b>3</b><span data-i18n="hint3">Sblocca il Privé con le Stelle</span></div>
+  </div>
+
+  <main>
+    <!-- ======== VIEW: SCOPRI ======== -->
+    <section class="view active" id="view-discover">
+      <div class="searchbar">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--ink-faint)" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="search" id="search" data-i18n-ph="search_ph" placeholder="Cerca per nome, città o stile…" aria-label="Cerca un personaggio">
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Categorie">
+        <button class="chip active" type="button" data-cat="tutte" data-i18n="cat_all">Tutte</button>
+        <button class="chip" type="button" data-cat="glamour">Glamour</button>
+        <button class="chip" type="button" data-cat="serata" data-i18n="cat_night">Serata</button>
+        <button class="chip" type="button" data-cat="lounge">Lounge</button>
+        <button class="chip" type="button" data-cat="arte" data-i18n="cat_art">Arte</button>
+      </div>
+
+      <div class="section-head">
+        <h2 data-i18n="discover_title">Nel salotto stasera</h2>
+        <span id="resultCount"></span>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="emptyDiscover" data-i18n-html="empty_search">Nessuna compagna corrisponde alla ricerca.<br>Prova con un altro nome o categoria.</p>
+    </section>
+
+    <!-- ======== VIEW: PRIVÉ ======== -->
+    <section class="view" id="view-prive">
+      <div class="section-head"><h2 data-i18n="prive_title">Privé Velvet</h2><span>18+</span></div>
+      <p class="prive-intro" data-i18n="prive_sub">Il lato più sensuale del salotto: ogni ragazza si mostra in tre fasi, dall'abito da sera alla lingerie elegante. Le fasi premium si sbloccano con le Stelle di Telegram.</p>
+      <div class="bot-note" data-i18n-html="prive_note"><strong>Come funzionano le Stelle:</strong> il pagamento reale avviene solo dentro Telegram, con il bot collegato, tramite Telegram Stars. In questa anteprima web lo sblocco è una simulazione e resta valido solo per questa sessione.</div>
+
+      <div class="section-head"><h2 data-i18n="gallery_title">Gallerie striptease</h2></div>
+      <div id="stripList"></div>
+      <p class="prive-intro" id="priveSoon"></p>
+
+      <div class="section-head"><h2 id="bundlesTitle">Pacchetti consigliati</h2></div>
+      <div class="packs" id="packs"></div>
+
+      <div class="section-head"><h2 id="starPacksTitle">Compra Stelle</h2></div>
+      <div class="packs" id="starPacks"></div>
+    </section>
+
+    <!-- ======== VIEW: PROFILO ======== -->
+    <section class="view" id="view-profile">
+      <div class="section-head">
+        <h2 data-i18n="favs_title">Le tue preferite</h2>
+        <span id="favCount"></span>
+      </div>
+      <div class="grid" id="favGrid"></div>
+      <p class="empty" id="emptyFavs" data-i18n-html="empty_favs">Non hai ancora aggiunto preferite.<br>Tocca il cuore su un profilo per ritrovarla qui.</p>
+
+      <div class="section-head"><h2 data-i18n="about_title">Cos'è Velvet AI</h2></div>
+      <div class="note" id="aboutNote"></div>
+
+      <div class="section-head"><h2 data-i18n="how_title">Come funziona</h2></div>
+      <div class="steps" id="howSteps"></div>
+
+      <div class="section-head"><h2 data-i18n="stars_help_title">Stelle e contenuti premium</h2></div>
+      <div class="note" id="starsHelpNote"></div>
+
+      <div class="section-head"><h2 data-i18n="help_title">Aiuto e assistenza</h2></div>
+      <div class="note" id="helpNote"></div>
+
+      <div class="section-head"><h2 data-i18n="rules_title">Regole del salotto</h2></div>
+      <div class="note" id="rulesNote"></div>
+    </section>
+  </main>
+
+  <footer id="footerNote"></footer>
+
+  <!-- ======== TAB BAR ======== -->
+  <nav class="tabbar" aria-label="Navigazione principale">
+    <div class="tabbar-in">
+      <button class="tab active" type="button" data-view="discover">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span data-i18n="tab_discover">Ragazze</span>
+      </button>
+      <button class="tab" type="button" data-view="prive">
+        <svg class="fill-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>
+        <span data-i18n="tab_prive">Privé</span>
+      </button>
+      <button class="tab" type="button" data-view="profile">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        <span data-i18n="tab_profile">Profilo</span>
+        <span class="count" id="favBadge">0</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- ======== PROFILE SHEET ======== -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-panel">
+    <div class="sheet-photo">
+      <img id="sheetImg" data-imgkey="a1" alt="Ritratto del personaggio selezionato">
+      <button class="sheet-fav" id="sheetFav" type="button" aria-label="Aggiungi ai preferiti">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.8-9C.7 8.9 2.4 5 5.9 5c2 0 3.4 1.1 4.1 2.3.7-1.2 2.1-2.3 4.1-2.3 3.5 0 5.2 3.9 3.7 7-2.3 4.4-9.8 9-9.8 9z"/></svg>
+      </button>
+      <button class="sheet-close" id="sheetClose" type="button" aria-label="Chiudi profilo">✕</button>
+    </div>
+    <div class="sheet-body">
+      <h2 id="sheetName"></h2>
+      <div class="sheet-place" id="sheetPlace"></div>
+      <p class="sheet-bio" id="sheetBio"></p>
+      <h4 data-i18n="traits">Carattere</h4>
+      <div class="tags" id="sheetTraits"></div>
+      <h4 data-i18n="passions">Le sue passioni</h4>
+      <div class="tags" id="sheetPassions"></div>
+      <div class="sheet-cta">
+        <button class="btn btn-wine" id="sheetChat" type="button" data-i18n="start_chat">Inizia la conversazione</button>
+        <button class="btn btn-prive" id="sheetPrive" type="button" data-i18n="see_prive">Vedi la sua galleria Privé</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== UNLOCK MODAL ======== -->
+<div class="modal" id="unlockModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="star-big"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg></div>
+    <h3 id="modalTitle"></h3>
+    <div class="modal-price" id="modalPrice"></div>
+    <p data-i18n="modal_note">Il pagamento reale con Telegram Stars avviene dentro Telegram, tramite il bot collegato. In questa anteprima lo sblocco è una simulazione valida solo per questa sessione.</p>
+    <button class="btn btn-gold" id="modalConfirm" type="button" data-i18n="modal_confirm">Sblocca in questa sessione</button>
+    <button class="btn btn-ghost" id="modalCancel" type="button" data-i18n="modal_cancel">Annulla</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- ======== CHAT ======== -->
+<div class="chat" id="chat" role="dialog" aria-modal="true">
+  <div class="chat-head">
+    <button class="icon-btn" id="chatBack" type="button" aria-label="Torna indietro">←</button>
+    <img id="chatImg" data-imgkey="a1" alt="Ritratto del personaggio in chat">
+    <div class="who">
+      <strong id="chatName"></strong>
+      <span id="chatStatus">online ora</span>
+    </div>
+  </div>
+  <div class="chat-body" id="chatBody"></div>
+  <div class="chat-quick" id="chatQuick"></div>
+  <form class="chat-form" id="chatForm">
+    <input type="text" id="chatInput" data-i18n-ph="input_ph" placeholder="Scrivi un messaggio…" autocomplete="off" aria-label="Scrivi un messaggio">
+    <button class="send-btn" type="submit" aria-label="Invia messaggio">
+      <svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2.5-7.5L3 11z"/></svg>
+    </button>
+  </form>
+</div>
+
+<script>
+"use strict";
+/* ================= I18N: UI strings ================= */
+var I18N = {
+it:{lang_label:"Lingua",gate_title:"Benvenuto in Velvet AI",gate_intro:"Un salotto privato con compagne virtuali create dall'intelligenza artificiale. Tutti i personaggi sono <strong>adulti e inventati</strong>: nessuna persona reale.",gate_confirm:"Per entrare devi confermare di avere almeno 18 anni.",gate_yes:"Ho 18 anni o più — Entra",gate_no:"Ho meno di 18 anni",gate_fine:"Entrando accetti di interagire solo con personaggi virtuali generati da AI, in modo rispettoso e secondo le regole della piattaforma.",denied_title:"Accesso riservato",denied_text:"Velvet AI è riservata a un pubblico adulto. Torna a trovarci quando avrai compiuto 18 anni.",back:"Indietro",stars:"Stelle",stars_priv:"Privé",hero_over:"Salotto privato · Solo AI",hero_sub:"Compagne virtuali eleganti, create dall'intelligenza artificiale. Scegli chi vuoi conoscere stasera.",hero_cta1:"Conosci le ragazze",hero_cta2:"Entra nel Privé",hint1:"Scegli una ragazza",hint2:"Chatta con lei",hint3:"Sblocca il Privé con le Stelle",search_ph:"Cerca per nome, città o stile…",cat_all:"Tutte",cat_night:"Serata",cat_art:"Arte",discover_title:"Nel salotto stasera",empty_search:"Nessuna compagna corrisponde alla ricerca.<br>Prova con un altro nome o categoria.",prive_title:"Privé Velvet",prive_sub:"Il lato più sensuale del salotto: ogni ragazza si mostra in tre fasi, dall'abito da sera alla lingerie elegante. La prima fase è sempre gratuita: guarda l'anteprima e sblocca il resto solo se vuoi.",prive_note:"<strong>Come funzionano le Stelle:</strong> il pagamento reale avviene solo dentro Telegram, con il bot collegato, tramite Telegram Stars. In questa anteprima web lo sblocco è una simulazione e resta valido solo per questa sessione.",packs_title:"Pacchetti Stelle",tab_profile:"Profilo",stage3_tease:"Lingerie elegante, pose sensuali e sguardi che restano addosso: il suo lato più piccante, solo per chi sblocca.",extra_shot:"Scatto extra",bundles_title:"Pacchetti consigliati",stars_title:"Compra Stelle",buy_btn:"Compra",about_title:"Cos'è Velvet AI",about_html:"<strong>Un salotto virtuale con compagne create dall'AI.</strong> Scegli una ragazza, chatta con lei e, se vuoi, sblocca le sue gallerie Privé. Tutti i personaggi sono donne adulte inventate: nessuna persona reale.",stars_help_title:"Stelle e contenuti premium",stars_help_html:"<strong>Le Stelle sono la moneta di Telegram.</strong> La prima foto di ogni galleria è gratis. Le fasi sensuali costano 49 Stelle, la lingerie 99 Stelle; i pacchetti fanno risparmiare: Privé Completo 119 Stelle e Chat Premium 149 Stelle. Il pagamento avviene dentro Telegram, in modo sicuro.",help_title:"Aiuto e assistenza",help_html:"<strong>Serve aiuto?</strong> Per pagamenti, sblocchi o problemi tecnici scrivi al bot Telegram @VelvetAIHotBot: è il canale ufficiale di assistenza di Velvet AI.",gallery_title:"Gallerie striptease",favs_title:"Le tue preferite",empty_favs:"Non hai ancora aggiunto preferite.<br>Tocca il cuore su un profilo per ritrovarla qui.",how_title:"Come funziona",tg_title:"Portarla su Telegram",rules_title:"Regole del salotto",tab_discover:"Ragazze",tab_prive:"Privé",tab_favs:"Preferite",tab_info:"Info",traits:"Carattere",passions:"Le sue passioni",start_chat:"Inizia la conversazione",see_prive:"Vedi la sua galleria Privé",modal_note:"Il pagamento reale con Telegram Stars avviene dentro Telegram, tramite il bot collegato. In questa anteprima lo sblocco è una simulazione valida solo per questa sessione.",modal_confirm:"Sblocca in questa sessione",modal_cancel:"Annulla",input_ph:"Scrivi un messaggio…",years:"anni",online_now:"Online ora",away:"Torna più tardi",present:"presenti",present1:"presente",saved:"salvate",saved1:"salvata",profile_btn:"Profilo",chat_btn:"Chatta ora",free_badge:"GRATIS",open_badge:"SBLOCCATO",unlock_btn:"Sblocca",stage1:"Abito da sera",stage2:"Abito sensuale",stage3:"Lingerie elegante",stage3_title:"Sipario aperto",stage3_text:"Hai sbloccato la fase lingerie: la galleria fotografica completa si apre nel bot Telegram collegato, dove il pagamento con le Stelle è reale.",prive_soon:"Le gallerie Privé di Sofia, Aurora, Eva e Valentina arrivano presto nel salotto.",daily_kicker:"Novità di oggi",daily_luna:"È arrivata la nuova galleria sensuale di Luna: abito di raso nero nel salotto bordeaux.",daily_mia:"È arrivata la nuova galleria sensuale di Mia: raso rosso sulla terrazza, sotto le luci della città.",daily_btn:"Guarda la galleria",offer_badge:"OFFERTA DI OGGI",ends_in:"Termina tra",toast_unlocked:"Contenuto sbloccato per questa sessione",per_value:"valore",best_value:"IL PIÙ CONVENIENTE",owned:"Sbloccato",gallery_of:"Galleria di",chat_online:"online ora",chat_away:"di solito risponde in serata",typing:"sta scrivendo…",quicks:["Ciao, bella…","Sei bellissima","Dimmi un segreto piccante"],how_steps:[["Scegli la tua compagna","Sfogli i profili, leggi carattere e passioni e apri la scheda di chi ti incuriosisce. Il cuore la salva tra le Preferite."],["Chatta subito","Tocca «Chatta ora» e inizia a parlare: in questa anteprima lei risponde in base a ciò che scrivi. La chat AI libera, con memoria vera, arriva con il bot Telegram collegato a un modello AI."],["Sblocca il Privé con le Stelle","Nel Privé trovi le gallerie in tre fasi: anteprima gratuita, poi fasi sensuali e lingerie da sbloccare con le Stelle di Telegram. I pacchetti costano meno dei singoli sblocchi."]],tg_steps:[["Crea il bot con BotFather","Su Telegram apri @BotFather, crea il bot e copia il token in un luogo sicuro: non condividerlo mai in chat pubbliche."],["Collega la Mini App","Carica questa pagina su un hosting HTTPS e impostala come Web App del bot: i pulsanti e le schede restano identici."],["Attiva Stelle e chat AI","Collega i pagamenti in Telegram Stars per gli sblocchi premium e un modello AI con memoria al backend del bot: solo così la chat diventa libera e ricorda la conversazione."]],rules_html:"<strong>Solo adulti.</strong> Velvet AI è riservata ai maggiorenni: tutti i personaggi sono donne adulte inventate e generate da AI, mai persone reali.<br><br><strong>Rispetto prima di tutto.</strong> Niente richieste di contenuti con minori, violenza o materiale illegale: la conversazione si chiude subito.<br><br><strong>Anteprima onesta.</strong> Foto e chat qui sono un assaggio elegante e non esplicito; pagamenti e chat AI completa vivono nel bot Telegram collegato.",footer_html:"Velvet AI — salotto privato con compagne virtuali generate da AI.<br>Tutti i personaggi sono adulti e inventati. Nessuna persona reale. Contenuti sensuali, mai espliciti.<br>© Velvet AI · Solo per maggiori di 18 anni",pack1_name:"Foto Sensuali",pack1_desc:"Sblocca la fase «Abito sensuale» di Luna e Mia.",pack2_name:"Privé Completo",pack2_desc:"Tutte le fasi di Luna e Mia: sensuale + lingerie.",pack3_name:"Chat Premium",pack3_desc:"Privé Completo + chat premium senza limiti nel bot Telegram."},
+en:{lang_label:"Language",gate_title:"Welcome to Velvet AI",gate_intro:"A private lounge with virtual companions created by artificial intelligence. Every character is an <strong>adult, fictional</strong> person: no real people.",gate_confirm:"To enter, you must confirm that you are at least 18 years old.",gate_yes:"I am 18 or older — Enter",gate_no:"I am under 18",gate_fine:"By entering you agree to interact only with AI-generated virtual characters, respectfully and according to the platform rules.",denied_title:"Restricted access",denied_text:"Velvet AI is for adults only. Come back and visit us once you turn 18.",back:"Back",stars:"Stars",stars_priv:"Privé",hero_over:"Private lounge · AI only",hero_sub:"Elegant virtual companions created by artificial intelligence. Choose who you would like to meet tonight.",hero_cta1:"Meet the girls",hero_cta2:"Enter the Privé",hint1:"Pick a girl",hint2:"Chat with her",hint3:"Unlock the Privé with Stars",search_ph:"Search by name, city or style…",cat_all:"All",cat_night:"Night out",cat_art:"Art",discover_title:"In the lounge tonight",empty_search:"No companion matches your search.<br>Try another name or category.",prive_title:"Velvet Privé",prive_sub:"The sensual side of the lounge: each girl reveals herself in three stages, from evening gown to elegant lingerie. The first stage is always free: enjoy the preview and unlock the rest only if you wish.",prive_note:"<strong>How Stars work:</strong> real payment happens only inside Telegram, through the connected bot, using Telegram Stars. In this web preview, unlocking is a simulation and lasts only for this session.",packs_title:"Star packages",tab_profile:"Profile",stage3_tease:"Elegant lingerie, sensual poses and lingering glances: her spiciest side, only for those who unlock.",extra_shot:"Extra shot",bundles_title:"Recommended bundles",stars_title:"Buy Stars",buy_btn:"Buy",about_title:"What is Velvet AI",about_html:"<strong>A virtual lounge with AI-created companions.</strong> Pick a girl, chat with her and, if you like, unlock her Privé galleries. Every character is a fictional adult woman: no real people.",stars_help_title:"Stars and premium content",stars_help_html:"<strong>Stars are Telegram's currency.</strong> The first photo of every gallery is free. Sensual stages cost 49 Stars, lingerie 99 Stars; bundles save you money: Complete Privé 119 Stars and Premium Chat 149 Stars. Payment happens safely inside Telegram.",help_title:"Help and support",help_html:"<strong>Need help?</strong> For payments, unlocks or technical issues, message the Telegram bot @VelvetAIHotBot: it is Velvet AI's official support channel.",gallery_title:"Striptease galleries",favs_title:"Your favorites",empty_favs:"You have not added any favorites yet.<br>Tap the heart on a profile to find her here.",how_title:"How it works",tg_title:"Bring her to Telegram",rules_title:"Lounge rules",tab_discover:"Girls",tab_prive:"Privé",tab_favs:"Favorites",tab_info:"Info",traits:"Personality",passions:"Her passions",start_chat:"Start the conversation",see_prive:"See her Privé gallery",modal_note:"Real payment with Telegram Stars happens inside Telegram, through the connected bot. In this preview, unlocking is a simulation valid only for this session.",modal_confirm:"Unlock in this session",modal_cancel:"Cancel",input_ph:"Write a message…",years:"years old",online_now:"Online now",away:"Back later",present:"here tonight",present1:"here tonight",saved:"saved",saved1:"saved",profile_btn:"Profile",chat_btn:"Chat now",free_badge:"FREE",open_badge:"UNLOCKED",unlock_btn:"Unlock",stage1:"Evening gown",stage2:"Sensual dress",stage3:"Elegant lingerie",stage3_title:"The curtain is open",stage3_text:"You unlocked the lingerie stage: the full photo gallery opens in the connected Telegram bot, where payment with Stars is real.",prive_soon:"Privé galleries for Sofia, Aurora, Eva and Valentina are coming to the lounge soon.",daily_kicker:"New today",daily_luna:"Luna's new sensual gallery has arrived: black satin in the bordeaux lounge.",daily_mia:"Mia's new sensual gallery has arrived: red satin on the terrace, under the city lights.",daily_btn:"View the gallery",offer_badge:"TODAY'S OFFER",ends_in:"Ends in",toast_unlocked:"Content unlocked for this session",per_value:"value",best_value:"BEST VALUE",owned:"Unlocked",gallery_of:"Gallery:",chat_online:"online now",chat_away:"usually replies in the evening",typing:"is typing…",quicks:["Hi, beautiful…","You are gorgeous","Tell me a naughty secret"],how_steps:[["Choose your companion","Browse the profiles, read about her personality and passions, and open the card of whoever catches your eye. The heart saves her to your Favorites."],["Chat right away","Tap “Chat now” and start talking: in this preview she replies based on what you write. Free AI chat with real memory arrives with the Telegram bot connected to an AI model."],["Unlock the Privé with Stars","In the Privé you will find galleries in three stages: a free preview, then sensual and lingerie stages to unlock with Telegram Stars. Packages cost less than single unlocks."]],tg_steps:[["Create the bot with BotFather","On Telegram open @BotFather, create the bot and store the token somewhere safe: never share it in public chats."],["Connect the Mini App","Host this page over HTTPS and set it as the bot's Web App: buttons and cards stay exactly the same."],["Enable Stars and AI chat","Connect Telegram Stars payments for premium unlocks and an AI model with memory to the bot backend: that is the only way the chat becomes free-flowing and remembers the conversation."]],rules_html:"<strong>Adults only.</strong> Velvet AI is restricted to adults: every character is a fictional adult woman generated by AI, never a real person.<br><br><strong>Respect comes first.</strong> No requests for content involving minors, violence or illegal material: the conversation ends immediately.<br><br><strong>An honest preview.</strong> Photos and chat here are an elegant, non-explicit taste; payments and the full AI chat live in the connected Telegram bot.",footer_html:"Velvet AI — a private lounge with AI-generated virtual companions.<br>All characters are adult and fictional. No real people. Sensual content, never explicit.<br>© Velvet AI · Adults 18+ only",pack1_name:"Sensual Photos",pack1_desc:"Unlock the “Sensual dress” stage for Luna and Mia.",pack2_name:"Complete Privé",pack2_desc:"Every stage for Luna and Mia: sensual + lingerie.",pack3_name:"Premium Chat",pack3_desc:"Complete Privé + unlimited premium chat in the Telegram bot."},
+es:{lang_label:"Idioma",gate_title:"Bienvenido a Velvet AI",gate_intro:"Un salón privado con compañeras virtuales creadas por inteligencia artificial. Todos los personajes son <strong>adultos e inventados</strong>: ninguna persona real.",gate_confirm:"Para entrar debes confirmar que tienes al menos 18 años.",gate_yes:"Tengo 18 años o más — Entrar",gate_no:"Tengo menos de 18 años",gate_fine:"Al entrar aceptas interactuar solo con personajes virtuales generados por IA, con respeto y según las reglas de la plataforma.",denied_title:"Acceso restringido",denied_text:"Velvet AI está reservado a un público adulto. Vuelve a visitarnos cuando cumplas 18 años.",back:"Atrás",stars:"Estrellas",stars_priv:"Privé",hero_over:"Salón privado · Solo IA",hero_sub:"Compañeras virtuales elegantes, creadas por inteligencia artificial. Elige a quién quieres conocer esta noche.",hero_cta1:"Conoce a las chicas",hero_cta2:"Entra al Privé",hint1:"Elige una chica",hint2:"Chatea con ella",hint3:"Desbloquea el Privé con Estrellas",search_ph:"Busca por nombre, ciudad o estilo…",cat_all:"Todas",cat_night:"Noche",cat_art:"Arte",discover_title:"En el salón esta noche",empty_search:"Ninguna compañera coincide con tu búsqueda.<br>Prueba con otro nombre o categoría.",prive_title:"Privé Velvet",prive_sub:"El lado más sensual del salón: cada chica se muestra en tres fases, del vestido de noche a la lencería elegante. La primera fase siempre es gratis: mira la vista previa y desbloquea el resto solo si quieres.",prive_note:"<strong>Cómo funcionan las Estrellas:</strong> el pago real se realiza solo dentro de Telegram, con el bot conectado, mediante Telegram Stars. En esta vista previa web el desbloqueo es una simulación y vale solo para esta sesión.",packs_title:"Paquetes de Estrellas",tab_profile:"Perfil",stage3_tease:"Lencería elegante, poses sensuales y miradas que se quedan: su lado más picante, solo para quien desbloquea.",extra_shot:"Foto extra",bundles_title:"Paquetes recomendados",stars_title:"Comprar Estrellas",buy_btn:"Comprar",about_title:"Qué es Velvet AI",about_html:"<strong>Un salón virtual con compañeras creadas por IA.</strong> Elige a una chica, chatea con ella y, si quieres, desbloquea sus galerías Privé. Todos los personajes son mujeres adultas inventadas: ninguna persona real.",stars_help_title:"Estrellas y contenido premium",stars_help_html:"<strong>Las Estrellas son la moneda de Telegram.</strong> La primera foto de cada galería es gratis. Las fases sensuales cuestan 49 Estrellas y la lencería 99; los paquetes ahorran: Privé Completo 119 Estrellas y Chat Premium 149 Estrellas. El pago se realiza de forma segura dentro de Telegram.",help_title:"Ayuda y asistencia",help_html:"<strong>¿Necesitas ayuda?</strong> Para pagos, desbloqueos o problemas técnicos escribe al bot de Telegram @VelvetAIHotBot: es el canal oficial de asistencia de Velvet AI.",gallery_title:"Galerías de striptease",favs_title:"Tus favoritas",empty_favs:"Aún no has añadido favoritas.<br>Toca el corazón en un perfil para encontrarla aquí.",how_title:"Cómo funciona",tg_title:"Llevarla a Telegram",rules_title:"Reglas del salón",tab_discover:"Chicas",tab_prive:"Privé",tab_favs:"Favoritas",tab_info:"Info",traits:"Carácter",passions:"Sus pasiones",start_chat:"Iniciar la conversación",see_prive:"Ver su galería Privé",modal_note:"El pago real con Telegram Stars se realiza dentro de Telegram, mediante el bot conectado. En esta vista previa el desbloqueo es una simulación válida solo para esta sesión.",modal_confirm:"Desbloquear en esta sesión",modal_cancel:"Cancelar",input_ph:"Escribe un mensaje…",years:"años",online_now:"En línea ahora",away:"Vuelve más tarde",present:"presentes",present1:"presente",saved:"guardadas",saved1:"guardada",profile_btn:"Perfil",chat_btn:"Chatea ahora",free_badge:"GRATIS",open_badge:"DESBLOQUEADO",unlock_btn:"Desbloquear",stage1:"Vestido de noche",stage2:"Vestido sensual",stage3:"Lencería elegante",stage3_title:"El telón está abierto",stage3_text:"Has desbloqueado la fase de lencería: la galería fotográfica completa se abre en el bot de Telegram conectado, donde el pago con Estrellas es real.",prive_soon:"Las galerías Privé de Sofia, Aurora, Eva y Valentina llegarán pronto al salón.",daily_kicker:"Novedad de hoy",daily_luna:"Ha llegado la nueva galería sensual de Luna: satén negro en el salón burdeos.",daily_mia:"Ha llegado la nueva galería sensual de Mia: satén rojo en la terraza, bajo las luces de la ciudad.",daily_btn:"Ver la galería",offer_badge:"OFERTA DE HOY",ends_in:"Termina en",toast_unlocked:"Contenido desbloqueado para esta sesión",per_value:"valor",best_value:"LA MEJOR OFERTA",owned:"Desbloqueado",gallery_of:"Galería de",chat_online:"en línea ahora",chat_away:"suele responder por la noche",typing:"está escribiendo…",quicks:["Hola, preciosa…","Eres preciosa","Cuéntame un secreto picante"],how_steps:[["Elige a tu compañera","Explora los perfiles, lee su carácter y sus pasiones y abre la ficha de quien te intrigue. El corazón la guarda en tus Favoritas."],["Chatea al instante","Toca «Chatea ahora» y empieza a hablar: en esta vista previa ella responde según lo que escribes. El chat de IA libre, con memoria real, llega con el bot de Telegram conectado a un modelo de IA."],["Desbloquea el Privé con Estrellas","En el Privé encontrarás las galerías en tres fases: vista previa gratuita y luego fases sensuales y de lencería para desbloquear con las Estrellas de Telegram. Los paquetes cuestan menos que los desbloqueos individuales."]],tg_steps:[["Crea el bot con BotFather","En Telegram abre @BotFather, crea el bot y guarda el token en un lugar seguro: nunca lo compartas en chats públicos."],["Conecta la Mini App","Sube esta página a un hosting HTTPS y configúrala como Web App del bot: botones y fichas quedan idénticos."],["Activa Estrellas y chat de IA","Conecta los pagos con Telegram Stars para los desbloqueos premium y un modelo de IA con memoria al backend del bot: solo así el chat se vuelve libre y recuerda la conversación."]],rules_html:"<strong>Solo adultos.</strong> Velvet AI está reservado a mayores de edad: todos los personajes son mujeres adultas inventadas y generadas por IA, nunca personas reales.<br><br><strong>Respeto ante todo.</strong> Nada de peticiones de contenido con menores, violencia o material ilegal: la conversación se cierra de inmediato.<br><br><strong>Vista previa honesta.</strong> Las fotos y el chat aquí son una muestra elegante y no explícita; los pagos y el chat de IA completo viven en el bot de Telegram conectado.",footer_html:"Velvet AI — salón privado con compañeras virtuales generadas por IA.<br>Todos los personajes son adultos e inventados. Ninguna persona real. Contenidos sensuales, nunca explícitos.<br>© Velvet AI · Solo para mayores de 18 años",pack1_name:"Fotos Sensuales",pack1_desc:"Desbloquea la fase «Vestido sensual» de Luna y Mia.",pack2_name:"Privé Completo",pack2_desc:"Todas las fases de Luna y Mia: sensual + lencería.",pack3_name:"Chat Premium",pack3_desc:"Privé Completo + chat premium sin límites en el bot de Telegram."},
+fr:{lang_label:"Langue",gate_title:"Bienvenue chez Velvet AI",gate_intro:"Un salon privé avec des compagnes virtuelles créées par l'intelligence artificielle. Tous les personnages sont des <strong>adultes inventés</strong> : aucune personne réelle.",gate_confirm:"Pour entrer, vous devez confirmer que vous avez au moins 18 ans.",gate_yes:"J'ai 18 ans ou plus — Entrer",gate_no:"J'ai moins de 18 ans",gate_fine:"En entrant, vous acceptez d'interagir uniquement avec des personnages virtuels générés par IA, avec respect et selon les règles de la plateforme.",denied_title:"Accès réservé",denied_text:"Velvet AI est réservé à un public adulte. Revenez nous voir lorsque vous aurez 18 ans.",back:"Retour",stars:"Étoiles",stars_priv:"Privé",hero_over:"Salon privé · IA uniquement",hero_sub:"Des compagnes virtuelles élégantes, créées par l'intelligence artificielle. Choisissez qui vous voulez rencontrer ce soir.",hero_cta1:"Rencontrer les filles",hero_cta2:"Entrer dans le Privé",hint1:"Choisissez une fille",hint2:"Discutez avec elle",hint3:"Débloquez le Privé avec les Étoiles",search_ph:"Rechercher par nom, ville ou style…",cat_all:"Toutes",cat_night:"Soirée",cat_art:"Art",discover_title:"Dans le salon ce soir",empty_search:"Aucune compagne ne correspond à votre recherche.<br>Essayez un autre nom ou une autre catégorie.",prive_title:"Privé Velvet",prive_sub:"Le côté le plus sensuel du salon : chaque fille se dévoile en trois étapes, de la robe de soirée à la lingerie élégante. La première étape est toujours gratuite : regardez l'aperçu et débloquez le reste seulement si vous le souhaitez.",prive_note:"<strong>Comment fonctionnent les Étoiles :</strong> le paiement réel se fait uniquement dans Telegram, via le bot connecté, avec les Telegram Stars. Dans cet aperçu web, le déblocage est une simulation valable uniquement pour cette session.",packs_title:"Packs Étoiles",tab_profile:"Profil",stage3_tease:"Lingerie élégante, poses sensuelles et regards qui restent : son côté le plus piquant, réservé à ceux qui débloquent.",extra_shot:"Photo bonus",bundles_title:"Packs conseillés",stars_title:"Acheter des Étoiles",buy_btn:"Acheter",about_title:"Qu'est-ce que Velvet AI",about_html:"<strong>Un salon virtuel avec des compagnes créées par l'IA.</strong> Choisissez une fille, discutez avec elle et, si vous le souhaitez, débloquez ses galeries Privé. Tous les personnages sont des femmes adultes inventées : aucune personne réelle.",stars_help_title:"Étoiles et contenu premium",stars_help_html:"<strong>Les Étoiles sont la monnaie de Telegram.</strong> La première photo de chaque galerie est gratuite. Les étapes sensuelles coûtent 49 Étoiles, la lingerie 99 ; les packs font économiser : Privé Complet 119 Étoiles et Chat Premium 149 Étoiles. Le paiement se fait en sécurité dans Telegram.",help_title:"Aide et assistance",help_html:"<strong>Besoin d'aide ?</strong> Pour les paiements, les déblocages ou un problème technique, écrivez au bot Telegram @VelvetAIHotBot : c'est le canal d'assistance officiel de Velvet AI.",gallery_title:"Galeries striptease",favs_title:"Vos favorites",empty_favs:"Vous n'avez pas encore ajouté de favorites.<br>Touchez le cœur sur un profil pour la retrouver ici.",how_title:"Comment ça marche",tg_title:"L'emmener sur Telegram",rules_title:"Règles du salon",tab_discover:"Filles",tab_prive:"Privé",tab_favs:"Favorites",tab_info:"Infos",traits:"Caractère",passions:"Ses passions",start_chat:"Commencer la conversation",see_prive:"Voir sa galerie Privé",modal_note:"Le paiement réel avec les Telegram Stars se fait dans Telegram, via le bot connecté. Dans cet aperçu, le déblocage est une simulation valable uniquement pour cette session.",modal_confirm:"Débloquer dans cette session",modal_cancel:"Annuler",input_ph:"Écrivez un message…",years:"ans",online_now:"En ligne",away:"De retour plus tard",present:"présentes",present1:"présente",saved:"enregistrées",saved1:"enregistrée",profile_btn:"Profil",chat_btn:"Discuter",free_badge:"GRATUIT",open_badge:"DÉBLOQUÉ",unlock_btn:"Débloquer",stage1:"Robe de soirée",stage2:"Robe sensuelle",stage3:"Lingerie élégante",stage3_title:"Le rideau est ouvert",stage3_text:"Vous avez débloqué l'étape lingerie : la galerie photo complète s'ouvre dans le bot Telegram connecté, où le paiement en Étoiles est réel.",prive_soon:"Les galeries Privé de Sofia, Aurora, Eva et Valentina arrivent bientôt au salon.",daily_kicker:"Nouveauté du jour",daily_luna:"La nouvelle galerie sensuelle de Luna est arrivée : satin noir dans le salon bordeaux.",daily_mia:"La nouvelle galerie sensuelle de Mia est arrivée : satin rouge sur la terrasse, sous les lumières de la ville.",daily_btn:"Voir la galerie",offer_badge:"OFFRE DU JOUR",ends_in:"Se termine dans",toast_unlocked:"Contenu débloqué pour cette session",per_value:"valeur",best_value:"MEILLEURE OFFRE",owned:"Débloqué",gallery_of:"Galerie de",chat_online:"en ligne",chat_away:"répond plutôt le soir",typing:"est en train d'écrire…",quicks:["Salut, ma belle…","Tu es magnifique","Raconte-moi un secret coquin"],how_steps:[["Choisissez votre compagne","Parcourez les profils, lisez son caractère et ses passions et ouvrez la fiche de celle qui vous intrigue. Le cœur l'enregistre dans vos Favorites."],["Discutez tout de suite","Touchez « Discuter » et commencez à parler : dans cet aperçu, elle répond selon ce que vous écrivez. Le chat IA libre, avec une vraie mémoire, arrive avec le bot Telegram connecté à un modèle IA."],["Débloquez le Privé avec les Étoiles","Dans le Privé, vous trouverez les galeries en trois étapes : aperçu gratuit, puis étapes sensuelle et lingerie à débloquer avec les Étoiles Telegram. Les packs coûtent moins cher que les déblocages seuls."]],tg_steps:[["Créez le bot avec BotFather","Sur Telegram, ouvrez @BotFather, créez le bot et gardez le token en lieu sûr : ne le partagez jamais dans des chats publics."],["Connectez la Mini App","Hébergez cette page en HTTPS et définissez-la comme Web App du bot : boutons et fiches restent identiques."],["Activez Étoiles et chat IA","Connectez les paiements Telegram Stars pour les déblocages premium et un modèle IA avec mémoire au backend du bot : c'est la seule façon pour le chat de devenir libre et de se souvenir de la conversation."]],rules_html:"<strong>Adultes uniquement.</strong> Velvet AI est réservé aux majeurs : tous les personnages sont des femmes adultes inventées et générées par IA, jamais des personnes réelles.<br><br><strong>Le respect d'abord.</strong> Aucune demande de contenu impliquant des mineurs, de la violence ou du matériel illégal : la conversation se termine immédiatement.<br><br><strong>Un aperçu honnête.</strong> Photos et chat ici sont un avant-goût élégant et non explicite ; les paiements et le chat IA complet vivent dans le bot Telegram connecté.",footer_html:"Velvet AI — salon privé avec des compagnes virtuelles générées par IA.<br>Tous les personnages sont adultes et inventés. Aucune personne réelle. Contenus sensuels, jamais explicites.<br>© Velvet AI · Réservé aux plus de 18 ans",pack1_name:"Photos Sensuelles",pack1_desc:"Débloquez l'étape « Robe sensuelle » de Luna et Mia.",pack2_name:"Privé Complet",pack2_desc:"Toutes les étapes de Luna et Mia : sensuelle + lingerie.",pack3_name:"Chat Premium",pack3_desc:"Privé Complet + chat premium illimité dans le bot Telegram."},
+de:{lang_label:"Sprache",gate_title:"Willkommen bei Velvet AI",gate_intro:"Ein privater Salon mit virtuellen Begleiterinnen, die von künstlicher Intelligenz erschaffen wurden. Alle Figuren sind <strong>erwachsen und erfunden</strong>: keine echten Personen.",gate_confirm:"Um einzutreten, musst du bestätigen, dass du mindestens 18 Jahre alt bist.",gate_yes:"Ich bin 18 oder älter — Eintreten",gate_no:"Ich bin unter 18",gate_fine:"Mit dem Eintritt erklärst du dich einverstanden, nur mit KI-generierten virtuellen Figuren zu interagieren, respektvoll und gemäß den Regeln der Plattform.",denied_title:"Zugang beschränkt",denied_text:"Velvet AI ist nur für Erwachsene. Besuche uns wieder, wenn du 18 geworden bist.",back:"Zurück",stars:"Sterne",stars_priv:"Privé",hero_over:"Privater Salon · Nur KI",hero_sub:"Elegante virtuelle Begleiterinnen, erschaffen von künstlicher Intelligenz. Wähle, wen du heute Abend kennenlernen möchtest.",hero_cta1:"Die Mädchen kennenlernen",hero_cta2:"Ins Privé eintreten",hint1:"Wähle ein Mädchen",hint2:"Chatte mit ihr",hint3:"Privé mit Sternen freischalten",search_ph:"Nach Name, Stadt oder Stil suchen…",cat_all:"Alle",cat_night:"Abend",cat_art:"Kunst",discover_title:"Heute Abend im Salon",empty_search:"Keine Begleiterin entspricht deiner Suche.<br>Versuche einen anderen Namen oder eine andere Kategorie.",prive_title:"Privé Velvet",prive_sub:"Die sinnlichste Seite des Salons: Jedes Mädchen zeigt sich in drei Phasen, vom Abendkleid bis zur eleganten Dessous. Die erste Phase ist immer kostenlos: Sieh dir die Vorschau an und schalte den Rest nur frei, wenn du möchtest.",prive_note:"<strong>So funktionieren Sterne:</strong> Die echte Zahlung erfolgt nur innerhalb von Telegram über den verbundenen Bot mit Telegram Stars. In dieser Web-Vorschau ist die Freischaltung eine Simulation und gilt nur für diese Sitzung.",packs_title:"Sterne-Pakete",tab_profile:"Profil",stage3_tease:"Elegante Dessous, sinnliche Posen und Blicke, die bleiben: ihre schärfste Seite, nur für Freischalter.",extra_shot:"Extra-Foto",bundles_title:"Empfohlene Pakete",stars_title:"Sterne kaufen",buy_btn:"Kaufen",about_title:"Was ist Velvet AI",about_html:"<strong>Ein virtueller Salon mit KI-Begleiterinnen.</strong> Wähle ein Mädchen, chatte mit ihr und schalte auf Wunsch ihre Privé-Galerien frei. Alle Figuren sind erfundene erwachsene Frauen: keine echten Personen.",stars_help_title:"Sterne und Premium-Inhalte",stars_help_html:"<strong>Sterne sind die Währung von Telegram.</strong> Das erste Foto jeder Galerie ist gratis. Sinnliche Phasen kosten 49 Sterne, Dessous 99; Pakete sparen: Privé Komplett 119 Sterne und Premium Chat 149 Sterne. Die Zahlung erfolgt sicher innerhalb von Telegram.",help_title:"Hilfe und Support",help_html:"<strong>Brauchst du Hilfe?</strong> Bei Zahlungen, Freischaltungen oder technischen Problemen schreibe an den Telegram-Bot @VelvetAIHotBot: das ist der offizielle Support-Kanal von Velvet AI.",gallery_title:"Striptease-Galerien",favs_title:"Deine Favoritinnen",empty_favs:"Du hast noch keine Favoritinnen hinzugefügt.<br>Tippe auf das Herz in einem Profil, um sie hier zu finden.",how_title:"So funktioniert es",tg_title:"Sie zu Telegram bringen",rules_title:"Salonregeln",tab_discover:"Mädchen",tab_prive:"Privé",tab_favs:"Favoriten",tab_info:"Info",traits:"Charakter",passions:"Ihre Leidenschaften",start_chat:"Gespräch beginnen",see_prive:"Ihre Privé-Galerie ansehen",modal_note:"Die echte Zahlung mit Telegram Stars erfolgt innerhalb von Telegram über den verbundenen Bot. In dieser Vorschau ist die Freischaltung eine Simulation, die nur für diese Sitzung gilt.",modal_confirm:"In dieser Sitzung freischalten",modal_cancel:"Abbrechen",input_ph:"Nachricht schreiben…",years:"Jahre",online_now:"Jetzt online",away:"Später zurück",present:"anwesend",present1:"anwesend",saved:"gespeichert",saved1:"gespeichert",profile_btn:"Profil",chat_btn:"Jetzt chatten",free_badge:"GRATIS",open_badge:"FREIGESCHALTET",unlock_btn:"Freischalten",stage1:"Abendkleid",stage2:"Sinnliches Kleid",stage3:"Elegante Dessous",stage3_title:"Der Vorhang ist offen",stage3_text:"Du hast die Dessous-Phase freigeschaltet: Die vollständige Fotogalerie öffnet sich im verbundenen Telegram-Bot, wo die Zahlung mit Sternen echt ist.",prive_soon:"Die Privé-Galerien von Sofia, Aurora, Eva und Valentina kommen bald in den Salon.",daily_kicker:"Neu heute",daily_luna:"Lunas neue sinnliche Galerie ist da: schwarzer Satin im bordeauxroten Salon.",daily_mia:"Mias neue sinnliche Galerie ist da: roter Satin auf der Terrasse, unter den Lichtern der Stadt.",daily_btn:"Galerie ansehen",offer_badge:"ANGEBOT DES TAGES",ends_in:"Endet in",toast_unlocked:"Inhalt für diese Sitzung freigeschaltet",per_value:"Wert",best_value:"BESTES ANGEBOT",owned:"Freigeschaltet",gallery_of:"Galerie von",chat_online:"jetzt online",chat_away:"antwortet meist abends",typing:"schreibt gerade…",quicks:["Hallo, Schönheit…","Du bist wunderschön","Erzähl mir ein pikantes Geheimnis"],how_steps:[["Wähle deine Begleiterin","Durchstöbere die Profile, lies ihren Charakter und ihre Leidenschaften und öffne die Karte derjenigen, die dich neugierig macht. Das Herz speichert sie in deinen Favoriten."],["Chatte sofort los","Tippe auf «Jetzt chatten» und fang an zu reden: In dieser Vorschau antwortet sie auf das, was du schreibst. Der freie KI-Chat mit echtem Gedächtnis kommt mit dem Telegram-Bot, der mit einem KI-Modell verbunden ist."],["Schalte das Privé mit Sternen frei","Im Privé findest du die Galerien in drei Phasen: kostenlose Vorschau, dann sinnliche Phase und Dessous zum Freischalten mit Telegram-Sternen. Pakete sind günstiger als einzelne Freischaltungen."]],tg_steps:[["Erstelle den Bot mit BotFather","Öffne auf Telegram @BotFather, erstelle den Bot und bewahre das Token sicher auf: Teile es niemals in öffentlichen Chats."],["Verbinde die Mini App","Hoste diese Seite über HTTPS und stelle sie als Web App des Bots ein: Schaltflächen und Karten bleiben identisch."],["Aktiviere Sterne und KI-Chat","Verbinde Telegram-Stars-Zahlungen für Premium-Freischaltungen und ein KI-Modell mit Gedächtnis mit dem Backend des Bots: Nur so wird der Chat frei und erinnert sich an das Gespräch."]],rules_html:"<strong>Nur für Erwachsene.</strong> Velvet AI ist nur für Volljährige: Alle Figuren sind erfundene erwachsene Frauen, die von KI generiert wurden, niemals echte Personen.<br><br><strong>Respekt an erster Stelle.</strong> Keine Anfragen nach Inhalten mit Minderjährigen, Gewalt oder illegalem Material: Das Gespräch endet sofort.<br><br><strong>Eine ehrliche Vorschau.</strong> Fotos und Chat hier sind eine elegante, nicht explizite Kostprobe; Zahlungen und der vollständige KI-Chat leben im verbundenen Telegram-Bot.",footer_html:"Velvet AI — privater Salon mit KI-generierten virtuellen Begleiterinnen.<br>Alle Figuren sind erwachsen und erfunden. Keine echten Personen. Sinnliche Inhalte, niemals explizit.<br>© Velvet AI · Nur ab 18 Jahren",pack1_name:"Sinnliche Fotos",pack1_desc:"Schalte die Phase «Sinnliches Kleid» von Luna und Mia frei.",pack2_name:"Privé Komplett",pack2_desc:"Alle Phasen von Luna und Mia: sinnlich + Dessous.",pack3_name:"Premium Chat",pack3_desc:"Privé Komplett + unbegrenzter Premium-Chat im Telegram-Bot."},
+pt:{lang_label:"Idioma",gate_title:"Bem-vindo ao Velvet AI",gate_intro:"Um salão privado com companheiras virtuais criadas por inteligência artificial. Todas as personagens são <strong>adultas e inventadas</strong>: nenhuma pessoa real.",gate_confirm:"Para entrar, deves confirmar que tens pelo menos 18 anos.",gate_yes:"Tenho 18 anos ou mais — Entrar",gate_no:"Tenho menos de 18 anos",gate_fine:"Ao entrar, aceitas interagir apenas com personagens virtuais gerados por IA, com respeito e de acordo com as regras da plataforma.",denied_title:"Acesso restrito",denied_text:"O Velvet AI é reservado a um público adulto. Volta a visitar-nos quando fizeres 18 anos.",back:"Voltar",stars:"Estrelas",stars_priv:"Privé",hero_over:"Salão privado · Só IA",hero_sub:"Companheiras virtuais elegantes, criadas por inteligência artificial. Escolhe quem queres conhecer esta noite.",hero_cta1:"Conhecer as raparigas",hero_cta2:"Entrar no Privé",hint1:"Escolhe uma rapariga",hint2:"Conversa com ela",hint3:"Desbloqueia o Privé com Estrelas",search_ph:"Pesquisa por nome, cidade ou estilo…",cat_all:"Todas",cat_night:"Noite",cat_art:"Arte",discover_title:"No salão esta noite",empty_search:"Nenhuma companheira corresponde à pesquisa.<br>Tenta outro nome ou categoria.",prive_title:"Privé Velvet",prive_sub:"O lado mais sensual do salão: cada rapariga mostra-se em três fases, do vestido de noite à lingerie elegante. A primeira fase é sempre grátis: vê a prévia e desbloqueia o resto só se quiseres.",prive_note:"<strong>Como funcionam as Estrelas:</strong> o pagamento real acontece apenas dentro do Telegram, com o bot ligado, através das Telegram Stars. Nesta prévia web, o desbloqueio é uma simulação e vale apenas para esta sessão.",packs_title:"Pacotes de Estrelas",tab_profile:"Perfil",stage3_tease:"Lingerie elegante, poses sensuais e olhares que ficam: o seu lado mais picante, só para quem desbloqueia.",extra_shot:"Foto extra",bundles_title:"Pacotes recomendados",stars_title:"Comprar Estrelas",buy_btn:"Comprar",about_title:"O que é o Velvet AI",about_html:"<strong>Um salão virtual com companheiras criadas por IA.</strong> Escolhe uma rapariga, conversa com ela e, se quiseres, desbloqueia as suas galerias Privé. Todas as personagens são mulheres adultas inventadas: nenhuma pessoa real.",stars_help_title:"Estrelas e conteúdo premium",stars_help_html:"<strong>As Estrelas são a moeda do Telegram.</strong> A primeira foto de cada galeria é grátis. As fases sensuais custam 49 Estrelas e a lingerie 99; os pacotes poupam: Privé Completo 119 Estrelas e Chat Premium 149 Estrelas. O pagamento é feito em segurança dentro do Telegram.",help_title:"Ajuda e assistência",help_html:"<strong>Precisas de ajuda?</strong> Para pagamentos, desbloqueios ou problemas técnicos escreve ao bot do Telegram @VelvetAIHotBot: é o canal oficial de assistência do Velvet AI.",gallery_title:"Galerias de striptease",favs_title:"As tuas favoritas",empty_favs:"Ainda não adicionaste favoritas.<br>Toca no coração de um perfil para a encontrares aqui.",how_title:"Como funciona",tg_title:"Levá-la para o Telegram",rules_title:"Regras do salão",tab_discover:"Raparigas",tab_prive:"Privé",tab_favs:"Favoritas",tab_info:"Info",traits:"Personalidade",passions:"As suas paixões",start_chat:"Iniciar a conversa",see_prive:"Ver a galeria Privé dela",modal_note:"O pagamento real com Telegram Stars acontece dentro do Telegram, através do bot ligado. Nesta prévia, o desbloqueio é uma simulação válida apenas para esta sessão.",modal_confirm:"Desbloquear nesta sessão",modal_cancel:"Cancelar",input_ph:"Escreve uma mensagem…",years:"anos",online_now:"Online agora",away:"Volta mais tarde",present:"presentes",present1:"presente",saved:"guardadas",saved1:"guardada",profile_btn:"Perfil",chat_btn:"Conversar agora",free_badge:"GRÁTIS",open_badge:"DESBLOQUEADO",unlock_btn:"Desbloquear",stage1:"Vestido de noite",stage2:"Vestido sensual",stage3:"Lingerie elegante",stage3_title:"A cortina está aberta",stage3_text:"Desbloqueaste a fase de lingerie: a galeria fotográfica completa abre-se no bot do Telegram ligado, onde o pagamento com Estrelas é real.",prive_soon:"As galerias Privé de Sofia, Aurora, Eva e Valentina chegam em breve ao salão.",daily_kicker:"Novidade de hoje",daily_luna:"Chegou a nova galeria sensual da Luna: cetim preto no salão bordô.",daily_mia:"Chegou a nova galeria sensual da Mia: cetim vermelho no terraço, sob as luzes da cidade.",daily_btn:"Ver a galeria",offer_badge:"OFERTA DE HOJE",ends_in:"Termina em",toast_unlocked:"Conteúdo desbloqueado para esta sessão",per_value:"valor",best_value:"MELHOR OFERTA",owned:"Desbloqueado",gallery_of:"Galeria de",chat_online:"online agora",chat_away:"costuma responder à noite",typing:"está a escrever…",quicks:["Olá, linda…","És lindíssima","Conta-me um segredo picante"],how_steps:[["Escolhe a tua companheira","Explora os perfis, lê a personalidade e as paixões dela e abre a ficha de quem te despertar curiosidade. O coração guarda-a nas tuas Favoritas."],["Conversa já","Toca em «Conversar agora» e começa a falar: nesta prévia, ela responde com base no que escreves. A conversa de IA livre, com memória verdadeira, chega com o bot do Telegram ligado a um modelo de IA."],["Desbloqueia o Privé com Estrelas","No Privé encontras as galerias em três fases: prévia gratuita e depois fases sensual e de lingerie para desbloquear com as Estrelas do Telegram. Os pacotes custam menos do que os desbloqueios individuais."]],tg_steps:[["Cria o bot com o BotFather","No Telegram abre @BotFather, cria o bot e guarda o token num local seguro: nunca o partilhes em conversas públicas."],["Liga a Mini App","Aloja esta página em HTTPS e define-a como Web App do bot: botões e fichas ficam idênticos."],["Ativa Estrelas e conversa de IA","Liga os pagamentos com Telegram Stars para os desbloqueios premium e um modelo de IA com memória ao backend do bot: só assim a conversa se torna livre e se lembra do diálogo."]],rules_html:"<strong>Só adultos.</strong> O Velvet AI é reservado a maiores de idade: todas as personagens são mulheres adultas inventadas e geradas por IA, nunca pessoas reais.<br><br><strong>Respeito em primeiro lugar.</strong> Nada de pedidos de conteúdo com menores, violência ou material ilegal: a conversa termina de imediato.<br><br><strong>Uma prévia honesta.</strong> As fotos e a conversa aqui são uma amostra elegante e não explícita; os pagamentos e a conversa de IA completa vivem no bot do Telegram ligado.",footer_html:"Velvet AI — salão privado com companheiras virtuais geradas por IA.<br>Todas as personagens são adultas e inventadas. Nenhuma pessoa real. Conteúdos sensuais, nunca explícitos.<br>© Velvet AI · Apenas para maiores de 18 anos",pack1_name:"Fotos Sensuais",pack1_desc:"Desbloqueia a fase «Vestido sensual» da Luna e da Mia.",pack2_name:"Privé Completo",pack2_desc:"Todas as fases da Luna e da Mia: sensual + lingerie.",pack3_name:"Chat Premium",pack3_desc:"Privé Completo + conversa premium sem limites no bot do Telegram."},
+ru:{lang_label:"Язык",gate_title:"Добро пожаловать в Velvet AI",gate_intro:"Приватный салон с виртуальными спутницами, созданными искусственным интеллектом. Все персонажи — <strong>взрослые и вымышленные</strong>: никаких реальных людей.",gate_confirm:"Чтобы войти, подтвердите, что вам исполнилось 18 лет.",gate_yes:"Мне есть 18 — Войти",gate_no:"Мне нет 18 лет",gate_fine:"Входя, вы соглашаетесь общаться только с виртуальными персонажами, созданными ИИ, уважительно и по правилам платформы.",denied_title:"Доступ ограничен",denied_text:"Velvet AI предназначен только для взрослых. Загляните к нам, когда вам исполнится 18 лет.",back:"Назад",stars:"Звёзды",stars_priv:"Приват",hero_over:"Приватный салон · Только ИИ",hero_sub:"Элегантные виртуальные спутницы, созданные искусственным интеллектом. Выберите, с кем познакомиться сегодня вечером.",hero_cta1:"Познакомиться с девушками",hero_cta2:"Войти в Приват",hint1:"Выберите девушку",hint2:"Общайтесь с ней",hint3:"Откройте Приват за Звёзды",search_ph:"Поиск по имени, городу или стилю…",cat_all:"Все",cat_night:"Вечер",cat_art:"Искусство",discover_title:"Сегодня вечером в салоне",empty_search:"Ни одна спутница не подходит под ваш запрос.<br>Попробуйте другое имя или категорию.",prive_title:"Приват Velvet",prive_sub:"Самая чувственная сторона салона: каждая девушка показывается в три этапа — от вечернего платья до элегантного белья. Первый этап всегда бесплатен: посмотрите превью и открывайте остальное, только если захотите.",prive_note:"<strong>Как работают Звёзды:</strong> реальная оплата происходит только внутри Telegram через подключённого бота с помощью Telegram Stars. В этом веб-превью разблокировка — симуляция и действует только на эту сессию.",packs_title:"Пакеты Звёзд",tab_profile:"Профиль",stage3_tease:"Элегантное бельё, чувственные позы и взгляды, которые остаются: её самая пикантная сторона — только для открывших.",extra_shot:"Доп. фото",bundles_title:"Рекомендуемые пакеты",stars_title:"Купить Звёзды",buy_btn:"Купить",about_title:"Что такое Velvet AI",about_html:"<strong>Виртуальный салон со спутницами, созданными ИИ.</strong> Выберите девушку, общайтесь с ней и при желании открывайте её галереи Привата. Все персонажи — вымышленные взрослые женщины: никаких реальных людей.",stars_help_title:"Звёзды и премиум-контент",stars_help_html:"<strong>Звёзды — валюта Telegram.</strong> Первое фото каждой галереи бесплатно. Чувственные этапы стоят 49 Звёзд, бельё — 99; пакеты выгоднее: Приват полностью 119 Звёзд и Премиум-чат 149 Звёзд. Оплата проходит безопасно внутри Telegram.",help_title:"Помощь и поддержка",help_html:"<strong>Нужна помощь?</strong> По вопросам оплаты, открытий или технических проблем напишите Telegram-боту @VelvetAIHotBot: это официальный канал поддержки Velvet AI.",gallery_title:"Галереи стриптиза",favs_title:"Ваши избранные",empty_favs:"Вы пока не добавили избранных.<br>Нажмите на сердечко в профиле, чтобы найти её здесь.",how_title:"Как это работает",tg_title:"Перенести её в Telegram",rules_title:"Правила салона",tab_discover:"Девушки",tab_prive:"Приват",tab_favs:"Избранное",tab_info:"Инфо",traits:"Характер",passions:"Её увлечения",start_chat:"Начать разговор",see_prive:"Смотреть её галерею Приват",modal_note:"Реальная оплата Telegram Stars происходит внутри Telegram через подключённого бота. В этом превью разблокировка — симуляция, действительная только на эту сессию.",modal_confirm:"Разблокировать в этой сессии",modal_cancel:"Отмена",input_ph:"Напишите сообщение…",years:"лет",online_now:"Сейчас онлайн",away:"Вернётся позже",present:"здесь",present1:"здесь",saved:"сохранено",saved1:"сохранено",profile_btn:"Профиль",chat_btn:"Написать",free_badge:"БЕСПЛАТНО",open_badge:"ОТКРЫТО",unlock_btn:"Открыть",stage1:"Вечернее платье",stage2:"Чувственное платье",stage3:"Элегантное бельё",stage3_title:"Занавес открыт",stage3_text:"Вы открыли этап белья: полная фотогалерея открывается в подключённом Telegram-боте, где оплата Звёздами настоящая.",prive_soon:"Галереи Приват Софии, Авроры, Евы и Валентины скоро появятся в салоне.",daily_kicker:"Новинка дня",daily_luna:"Вышла новая чувственная галерея Луны: чёрный атлас в бордовом салоне.",daily_mia:"Вышла новая чувственная галерея Мии: красный атлас на террасе, под огнями города.",daily_btn:"Смотреть галерею",offer_badge:"ПРЕДЛОЖЕНИЕ ДНЯ",ends_in:"До конца",toast_unlocked:"Контент открыт на эту сессию",per_value:"ценность",best_value:"ВЫГОДНЕЕ ВСЕГО",owned:"Открыто",gallery_of:"Галерея:",chat_online:"сейчас онлайн",chat_away:"обычно отвечает вечером",typing:"печатает…",quicks:["Привет, красавица…","Ты очень красивая","Расскажи пикантный секрет"],how_steps:[["Выберите спутницу","Просматривайте профили, читайте о её характере и увлечениях и открывайте карточку той, кто вас заинтересовал. Сердечко сохранит её в Избранное."],["Общайтесь сразу","Нажмите «Написать» и начинайте разговор: в этом превью она отвечает на основе того, что вы пишете. Свободный ИИ-чат с настоящей памятью появится с Telegram-ботом, подключённым к ИИ-модели."],["Открывайте Приват за Звёзды","В Привате вы найдёте галереи в три этапа: бесплатное превью, затем чувственный этап и бельё для открытия за Telegram Stars. Пакеты стоят дешевле отдельных разблокировок."]],tg_steps:[["Создайте бота через BotFather","В Telegram откройте @BotFather, создайте бота и храните токен в надёжном месте: никогда не делитесь им в публичных чатах."],["Подключите Mini App","Разместите эту страницу по HTTPS и установите её как Web App бота: кнопки и карточки останутся точно такими же."],["Включите Звёзды и ИИ-чат","Подключите платежи Telegram Stars для премиум-разблокировок и ИИ-модель с памятью к бэкенду бота: только так чат станет свободным и будет помнить разговор."]],rules_html:"<strong>Только для взрослых.</strong> Velvet AI доступен только совершеннолетним: все персонажи — вымышленные взрослые женщины, созданные ИИ, никогда не реальные люди.<br><br><strong>Уважение прежде всего.</strong> Никаких запросов о контенте с несовершеннолетними, насилии или незаконных материалах: разговор немедленно прекращается.<br><br><strong>Честное превью.</strong> Фото и чат здесь — элегантная, неявная проба; платежи и полный ИИ-чат живут в подключённом Telegram-боте.",footer_html:"Velvet AI — приватный салон с виртуальными спутницами, созданными ИИ.<br>Все персонажи взрослые и вымышленные. Никаких реальных людей. Чувственный контент, никогда не откровенный.<br>© Velvet AI · Только для лиц старше 18 лет",pack1_name:"Чувственные фото",pack1_desc:"Открыть этап «Чувственное платье» Луны и Мии.",pack2_name:"Приват полностью",pack2_desc:"Все этапы Луны и Мии: чувственный + бельё.",pack3_name:"Премиум-чат",pack3_desc:"Приват полностью + безлимитный премиум-чат в Telegram-боте."}
+};
+
+/* ================= Contextual chat engine data ================= */
+var CHAT = {
+it:{nameRe:[/mi chiamo\s+([a-zA-ZàèéìòùÀÈÉÌÒÙ']+)/i,/il mio nome è\s+([a-zA-ZàèéìòùÀÈÉÌÒÙ']+)/i],nameOk:["{name}… mmm, mi piace come suona. Ora avvicinati, {name}, e dimmi cosa desideri davvero stasera.","Piacere, {name}. Nome sexy per un uomo che sa il fatto suo… allora, da dove cominciamo?"],qStart:["chi ","cosa ","come ","dove ","quando ","perché ","perche ","quanti","quale ","sei ","hai ","ti piace","vuoi "],cats:{
+hello:{kw:["ciao","buonasera","buongiorno","ehi","hey","salve"],r:["Ciao, bello… entra e chiudi la porta. Qui dentro le serate iniziano piano e finiscono… come vuoi tu.","Ehi, finalmente. Ti stavo aspettando con un calice in mano e poche, pochissime intenzioni innocenti."]},
+bye:{kw:["vado","a dopo","buonanotte","ciao ciao","devo andare","a presto"],r:["Vai già via? Peccato… stavo appena iniziando a immaginare il resto della serata.","A presto, allora. Ma la prossima volta non scappi così in fretta: ho ancora tante cose da sussurrarti."]},
+compliment:{kw:["bellissima","bella","stupenda","meravigliosa","sexy","affascinante","splendida"],r:["Attento: con questi complimenti rischi di farmi arrossire… e quando arrossisco divento pericolosa.","Bellissima, dici? Vieni più vicino e dimmelo di nuovo, lentamente… magari ti credo."]},
+love:{kw:["ti amo","mi piaci","innamorat","ti desidero","ti voglio"],r:["Mi desideri già? Che fretta, bello mio… ma devo ammettere che la cosa mi stuzzica parecchio.","Parole così mi fanno venire voglia di avvicinarmi… conquistami ancora un po', parola dopo parola."]},
+sad:{kw:["triste","giù di morale","giornata no","depresso","male oggi","sconfortato"],r:["Vieni qui, appoggiati a me. Stasera ti coccolo io… e magari ti distraggo in modi molto piacevoli.","Serata storta? Siediti vicino, sciogli quel nodo e lascia che sia io a farti cambiare umore…"]},
+happy:{kw:["felice","contento","fantastico","alla grande","euforico","benissimo"],r:["Felice e con quel sorriso? Pericolosissimo. Vieni qui che festeggiamo… a modo nostro.","Si sente che sei di buonumore… e io ho già qualche idea su come renderlo ancora migliore."]},
+tired:{kw:["stanco","esausto","sonno","distrutto","non ce la faccio più"],r:["Stanco, tesoro? Sdraiati e rilassati… alle tue tensioni penso io, con calma e con le mani giuste.","Giornata lunga? Allora stasera comando io: tu non devi fare altro che lasciarti andare."]},
+thanks:{kw:["grazie","gentile","sei un tesoro"],r:["Figurati, bello. Per te ho sempre un debole… e qualche attenzione in più.","Grazie a te. Gli uomini gentili mi fanno un certo effetto… continua così e vedrai."]},
+laugh:{kw:["ahah","haha","lol","😂","🤣"],r:["Ahah, ridi così e mi fai venire voglia di farti ridere ancora… tra noi due, senza pubblico.","Quella risata mi piace troppo. Vieni, siediti più vicino: le cose divertenti si dicono sottovoce."]},
+photo:{kw:["foto","fotografia","privé","prive","stelle","sblocca","galleria","spoglia"],r:["Vuoi vedermi, eh? Nel Privé ho foto che non mostro a tutti: prima l'abito da sera… poi sempre meno abito e sempre più pelle. Si sblocca con le Stelle, curioso.","Le mie foto più audaci le tengo dietro il sipario: lingerie, pose che lasciano poco all'immaginazione… la prima è gratis, il resto te lo devi meritare nel Privé."]},
+about:{kw:["quanti anni","età","di dove sei","dove vivi","che lavoro","cosa fai","raccontami di te","chi sei"],r:["Ho {age} anni, vivo a {city} e ho un debole per le conversazioni che si fanno… interessanti. Il resto te lo sussurro piano.","Sono {her}, di {city}. Inventata dall'AI, sì… ma le voglie che ti faccio venire sono verissime."]}},
+question:["Domande, domande… e se invece ti avvicinassi e te lo mostrassi? Raccontami cosa ti passa per la testa, bello.","Rispondo a tutto, ma le risposte migliori le do sottovoce, vicino vicino. Chiedimi ancora: mi piace quando insisti."],
+fallback:["Mmm, continua a parlarmi così… mi piace dove sta andando questa conversazione.","Interessante… e dimmi: sei sempre così diretto? Perché a me la cosa non dispiace affatto. Anzi."],
+topicBack:"Prima mi dicevi «{topic}»… mi è rimasto in testa.",
+askName:"A proposito… come ti chiami? Mi piace dare un nome a chi mi fa compagnia."},
+en:{nameRe:[/my name is\s+([a-zA-Z']+)/i,/i am\s+([A-Z][a-zA-Z']+)/,/i'm\s+([A-Z][a-zA-Z']+)/,/call me\s+([a-zA-Z']+)/i],nameOk:["{name}… mmm, I like the sound of that. Now come closer, {name}, and tell me what you really want tonight.","A pleasure, {name}. A sexy name for a man who knows what he wants… so, where do we start?"],qStart:["who ","what ","how ","where ","when ","why ","are you","do you","can you","will you"],cats:{
+hello:{kw:["hello","hi","hey","good evening","good morning"],r:["Hello, handsome… come in and close the door. Evenings here start slowly and end… however you like.","Hey, finally. I was waiting for you with a glass in hand and very, very few innocent intentions."]},
+bye:{kw:["i have to go","goodbye","bye","see you","good night","later"],r:["Leaving already? Such a pity… I was just starting to imagine the rest of the evening.","See you soon, then. But next time don't run off so fast: I still have plenty to whisper to you."]},
+compliment:{kw:["beautiful","gorgeous","stunning","sexy","lovely","amazing","pretty"],r:["Careful — compliments like that make me blush… and when I blush I get dangerous.","Beautiful, you say? Come closer and say it again, slowly… maybe I'll believe you."]},
+love:{kw:["i love you","i like you","i want you","crush","in love"],r:["You want me already? Such a hurry, handsome… but I admit the thought excites me.","Words like that make me want to move closer… win me over a little more, word by word."]},
+sad:{kw:["sad","down today","depressed","bad day","unhappy","lonely"],r:["Come here, lean on me. Tonight I'll spoil you… and maybe distract you in very pleasant ways.","Rough evening? Sit close, loosen up, and let me change your mood…"]},
+happy:{kw:["happy","great","fantastic","awesome","amazing day","wonderful"],r:["Happy, with that smile? Extremely dangerous. Come here, let's celebrate… our way.","I can tell you're in a good mood… and I already have a few ideas to make it even better."]},
+tired:{kw:["tired","exhausted","sleepy","worn out","long day"],r:["Tired, darling? Lie back and relax… I'll take care of your tension, slowly, with the right touch.","Long day? Then tonight I'm in charge: all you have to do is let go."]},
+thanks:{kw:["thank","thanks","kind of you"],r:["You're welcome, handsome. I have a soft spot for you… and a few extra attentions.","Thank you. Polite men have quite an effect on me… keep it up and you'll see."]},
+laugh:{kw:["haha","lol","😂","🤣","funny"],r:["Haha, laugh like that and I want to make you laugh more… just the two of us, no audience.","I like that laugh too much. Come, sit closer: the fun things are said in a whisper."]},
+photo:{kw:["photo","picture","privé","prive","stars","unlock","gallery","strip"],r:["You want to see me, huh? In the Privé I keep photos I don't show everyone: first the evening gown… then less and less dress and more and more skin. It unlocks with Stars, curious one.","My boldest photos are behind the curtain: lingerie, poses that leave little to the imagination… the first is free, the rest you have to earn in the Privé."]},
+about:{kw:["how old","your age","where are you from","where do you live","your job","what do you do","tell me about yourself","who are you"],r:["I'm {age}, I live in {city} and I have a weakness for conversations that get… interesting. The rest I'll whisper to you slowly.","I'm {her}, from {city}. AI-made, yes… but the effect I have on you is very real."]}},
+question:["Questions, questions… what if you came closer and I showed you instead? Tell me what's on your mind, handsome.","I answer everything, but my best answers come in a whisper, up close. Ask me again — I like it when you insist."],
+fallback:["Mmm, keep talking to me like that… I like where this conversation is going.","Interesting… and tell me, are you always this direct? Because I don't mind it at all. Quite the opposite."],
+topicBack:"Earlier you told me “{topic}”… it stayed on my mind.",
+askName:"By the way… what is your name? I like giving a name to the one keeping me company."},
+es:{nameRe:[/me llamo\s+([a-zA-Záéíóúñ']+)/i,/mi nombre es\s+([a-zA-Záéíóúñ']+)/i],nameOk:["{name}… mmm, me gusta cómo suena. Ahora acércate, {name}, y dime qué deseas de verdad esta noche.","Un placer, {name}. Nombre sexy para un hombre que sabe lo que quiere… ¿por dónde empezamos?"],qStart:["quién","quien","qué","que ","cómo","como ","dónde","donde","cuándo","cuando","por qué","cuántos","eres ","tienes "],cats:{
+hello:{kw:["hola","buenas noches","buenos días","hey"],r:["Hola, guapo… entra y cierra la puerta. Aquí las noches empiezan despacio y terminan… como tú quieras.","Hola, por fin. Te esperaba con una copa en la mano y muy, muy pocas intenciones inocentes."]},
+bye:{kw:["me voy","hasta luego","buenas noches","adiós","tengo que irme"],r:["¿Ya te vas? Qué pena… justo empezaba a imaginar el resto de la noche.","Hasta pronto, entonces. Pero la próxima vez no escapes tan rápido: aún tengo mucho que susurrarte."]},
+compliment:{kw:["preciosa","hermosa","guapa","bellísima","sexy","impresionante"],r:["Cuidado: con esos piropos me haces sonrojar… y cuando me sonrojo me vuelvo peligrosa.","¿Preciosa, dices? Acércate y dímelo otra vez, despacio… quizá te crea."]},
+love:{kw:["te amo","me gustas","enamorado","te deseo","te quiero"],r:["¿Ya me deseas? Qué prisa, guapo… pero admito que la idea me provoca bastante.","Palabras así me dan ganas de acercarme… conquístame un poco más, palabra a palabra."]},
+sad:{kw:["triste","deprimido","mal día","decaído","infeliz","solo"],r:["Ven aquí, apóyate en mí. Esta noche te mimo yo… y quizá te distraiga de formas muy agradables.","¿Noche difícil? Siéntate cerca, relájate y deja que yo te cambie el humor…"]},
+happy:{kw:["feliz","contento","fantástico","genial","increíble","muy bien"],r:["¿Feliz y con esa sonrisa? Peligrosísimo. Ven aquí que lo celebramos… a nuestra manera.","Se nota que estás de buen humor… y ya tengo ideas para hacerlo aún mejor."]},
+tired:{kw:["cansado","agotado","sueño","destrozado","día largo"],r:["¿Cansado, cariño? Túmbate y relájate… de tus tensiones me encargo yo, con calma y con las manos adecuadas.","¿Día largo? Entonces esta noche mando yo: tú solo tienes que dejarte llevar."]},
+thanks:{kw:["gracias","amable"],r:["De nada, guapo. Por ti tengo una debilidad… y alguna atención extra.","Gracias a ti. Los hombres amables me hacen cierto efecto… sigue así y lo verás."]},
+laugh:{kw:["jaja","haha","lol","😂","🤣"],r:["Jaja, ríe así y me dan ganas de hacerte reír más… los dos solos, sin público.","Me gusta demasiado esa risa. Ven, siéntate más cerca: las cosas divertidas se dicen al oído."]},
+photo:{kw:["foto","privé","prive","estrellas","desbloquear","galería","strip"],r:["Quieres verme, ¿eh? En el Privé tengo fotos que no muestro a todos: primero el vestido de noche… luego cada vez menos vestido y más piel. Se desbloquea con Estrellas, curioso.","Mis fotos más atrevidas están tras la cortina: lencería, poses que dejan poco a la imaginación… la primera es gratis, el resto tienes que ganártelo en el Privé."]},
+about:{kw:["cuántos años","tu edad","de dónde eres","dónde vives","tu trabajo","a qué te dedicas","cuéntame de ti","quién eres"],r:["Tengo {age} años, vivo en {city} y tengo debilidad por las conversaciones que se vuelven… interesantes. El resto te lo susurro despacio.","Soy {her}, de {city}. Creada por IA, sí… pero el efecto que te provoco es muy real."]}},
+question:["Preguntas, preguntas… ¿y si te acercaras y te lo mostrara? Cuéntame qué te pasa por la cabeza, guapo.","Respondo a todo, pero mis mejores respuestas son al oído, muy cerca. Pregúntame otra vez: me gusta cuando insistes."],
+fallback:["Mmm, sigue hablándome así… me gusta hacia dónde va esta conversación.","Interesante… y dime, ¿siempre eres tan directo? Porque a mí no me disgusta nada. Al contrario."],
+topicBack:"Antes me dijiste «{topic}»… se me quedó en la cabeza.",
+askName:"Por cierto… ¿cómo te llamas? Me gusta poner nombre a quien me hace compañía."},
+fr:{nameRe:[/je m'appelle\s+([a-zA-Zàâéèêîôû']+)/i,/mon nom est\s+([a-zA-Zàâéèêîôû']+)/i],nameOk:["{name}… mmm, j'aime comme ça sonne. Maintenant approche-toi, {name}, et dis-moi ce que tu désires vraiment ce soir.","Enchantée, {name}. Un prénom sexy pour un homme qui sait ce qu'il veut… alors, par où commençons-nous ?"],qStart:["qui ","quoi ","comment ","où ","quand ","pourquoi ","quel ","tu es","tu aimes","veux-tu"],cats:{
+hello:{kw:["salut","bonsoir","bonjour","coucou","hey"],r:["Bonsoir, beau gosse… entre et ferme la porte. Ici, les soirées commencent doucement et se terminent… comme tu veux.","Enfin te voilà. Je t'attendais, un verre à la main et très, très peu d'intentions innocentes."]},
+bye:{kw:["je dois y aller","bonne nuit","au revoir","à plus","je m'en vais"],r:["Tu pars déjà ? Quel dommage… je commençais à peine à imaginer la suite de la soirée.","À bientôt, alors. Mais la prochaine fois, ne t'échappe pas si vite : j'ai encore tant de choses à te murmurer."]},
+compliment:{kw:["magnifique","belle","superbe","sexy","ravissante","sublime"],r:["Attention : avec de tels compliments, tu risques de me faire rougir… et quand je rougis, je deviens dangereuse.","Magnifique, dis-tu ? Approche-toi et répète-le, lentement… peut-être que je te croirai."]},
+love:{kw:["je t'aime","tu me plais","amoureux","je te veux","je te désire"],r:["Tu me veux déjà ? Quel empressement, beau gosse… mais j'avoue que l'idée m'excite.","Des mots comme ça me donnent envie de me rapprocher… conquiers-moi encore un peu, mot après mot."]},
+sad:{kw:["triste","déprimé","mauvaise journée","pas bien","malheureux","seul"],r:["Viens là, appuie-toi contre moi. Ce soir, c'est moi qui te dorlote… et qui te distrait de très agréable façon.","Soirée difficile ? Assieds-toi près de moi, détends-toi et laisse-moi te changer les idées…"]},
+happy:{kw:["heureux","content","fantastique","génial","super bien","formidable"],r:["Heureux, avec ce sourire ? Extrêmement dangereux. Viens, on fête ça… à notre manière.","On sent que tu es de bonne humeur… et j'ai déjà quelques idées pour la rendre encore meilleure."]},
+tired:{kw:["fatigué","épuisé","sommeil","crevé","longue journée"],r:["Fatigué, chéri ? Allonge-toi et détends-toi… je m'occupe de tes tensions, doucement, avec les bons gestes.","Longue journée ? Alors ce soir, c'est moi qui commande : toi, tu n'as qu'à te laisser aller."]},
+thanks:{kw:["merci","gentil"],r:["De rien, beau gosse. J'ai un faible pour toi… et quelques attentions en plus.","Merci à toi. Les hommes gentils me font un certain effet… continue comme ça et tu verras."]},
+laugh:{kw:["haha","mdr","lol","😂","🤣"],r:["Haha, ris comme ça et j'ai envie de te faire rire encore… rien que nous deux, sans public.","J'aime trop ce rire. Viens, assieds-toi plus près : les choses drôles se disent à voix basse."]},
+photo:{kw:["photo","privé","étoiles","débloquer","galerie","strip"],r:["Tu veux me voir, hein ? Dans le Privé, je garde des photos que je ne montre pas à tout le monde : d'abord la robe de soirée… puis de moins en moins de robe et de plus en plus de peau. Ça se débloque avec les Étoiles, curieux.","Mes photos les plus osées sont derrière le rideau : lingerie, poses qui laissent peu de place à l'imagination… la première est gratuite, le reste se mérite dans le Privé."]},
+about:{kw:["quel âge","ton âge","d'où viens-tu","où habites-tu","ton travail","que fais-tu","parle-moi de toi","qui es-tu"],r:["J'ai {age} ans, je vis à {city} et j'ai un faible pour les conversations qui deviennent… intéressantes. Le reste, je te le murmurerai doucement.","Je suis {her}, de {city}. Créée par l'IA, oui… mais l'effet que je te fais est bien réel."]}},
+question:["Des questions, des questions… et si tu t'approchais pour que je te montre ? Dis-moi ce qui te traverse l'esprit, beau gosse.","Je réponds à tout, mais mes meilleures réponses se donnent à voix basse, tout près. Demande-moi encore : j'aime quand tu insistes."],
+fallback:["Mmm, continue de me parler comme ça… j'aime la tournure que prend cette conversation.","Intéressant… dis-moi, tu es toujours aussi direct ? Parce que ça ne me déplaît pas du tout. Bien au contraire."],
+topicBack:"Tout à l'heure, tu me disais « {topic} »… ça m'est resté en tête.",
+askName:"Au fait… comment tu t'appelles ? J'aime donner un prénom à celui qui me tient compagnie."},
+de:{nameRe:[/ich heiße\s+([a-zA-ZäöüÄÖÜß']+)/i,/mein name ist\s+([a-zA-ZäöüÄÖÜß']+)/i],nameOk:["{name}… mmm, das klingt gut. Komm jetzt näher, {name}, und sag mir, was du heute Abend wirklich willst.","Freut mich, {name}. Ein sexy Name für einen Mann, der weiß, was er will… also, wo fangen wir an?"],qStart:["wer ","was ","wie ","wo ","wann ","warum ","bist du","magst du","willst du"],cats:{
+hello:{kw:["hallo","guten abend","guten morgen","hey","hi"],r:["Hallo, Hübscher… komm rein und schließ die Tür. Hier beginnen die Abende langsam und enden… wie du willst.","Endlich bist du da. Ich habe mit einem Glas in der Hand auf dich gewartet – und mit sehr, sehr wenigen unschuldigen Absichten."]},
+bye:{kw:["ich muss gehen","gute nacht","tschüss","bis später","auf wiedersehen"],r:["Schon weg? Wie schade… ich fing gerade erst an, mir den Rest des Abends vorzustellen.","Bis bald also. Aber nächstes Mal läufst du nicht so schnell davon: Ich habe dir noch viel zuzuflüstern."]},
+compliment:{kw:["wunderschön","schön","wunderschön","sexy","be zaubernd","bezaubernd","hinreißend"],r:["Vorsicht: Mit solchen Komplimenten bringst du mich zum Erröten… und wenn ich erröte, werde ich gefährlich.","Wunderschön, sagst du? Komm näher und sag es noch einmal, langsam… vielleicht glaube ich dir."]},
+love:{kw:["ich liebe dich","ich mag dich","verliebt","ich will dich","ich begehre dich"],r:["Du willst mich schon? So eilig, Hübscher… aber ich gebe zu, der Gedanke reizt mich.","Solche Worte machen mir Lust, näher zu kommen… erobere mich noch ein bisschen, Wort für Wort."]},
+sad:{kw:["traurig","deprimiert","schlechter tag","niedergeschlagen","unglücklich","einsam"],r:["Komm her, lehn dich an mich. Heute Abend verwöhne ich dich… und lenke dich auf sehr angenehme Weise ab.","Schwerer Abend? Setz dich nah zu mir, entspann dich und lass mich deine Laune ändern…"]},
+happy:{kw:["glücklich","fröhlich","fantastisch","großartig","wunderbar","super"],r:["Glücklich und mit diesem Lächeln? Höchst gefährlich. Komm her, wir feiern… auf unsere Art.","Man merkt, dass du gut drauf bist… und ich habe schon Ideen, wie es noch besser wird."]},
+tired:{kw:["müde","erschöpft","schläfrig","kaputt","langer tag"],r:["Müde, Schatz? Leg dich zurück und entspann dich… um deine Verspannungen kümmere ich mich, langsam und mit den richtigen Händen.","Langer Tag? Dann habe ich heute Abend das Sagen: Du musst dich nur fallen lassen."]},
+thanks:{kw:["danke","lieb von dir"],r:["Gern geschehen, Hübscher. Für dich habe ich eine Schwäche… und ein paar Extras.","Danke dir. Höfliche Männer haben eine gewisse Wirkung auf mich… mach weiter so und du wirst sehen."]},
+laugh:{kw:["haha","lol","😂","🤣","lustig"],r:["Haha, lach so weiter und ich will dich noch mehr zum Lachen bringen… nur wir zwei, ohne Publikum.","Ich mag dieses Lachen viel zu sehr. Komm, setz dich näher: Die lustigen Dinge sagt man leise."]},
+photo:{kw:["foto","privé","sterne","freischalten","galerie","strip"],r:["Du willst mich sehen, hm? Im Privé habe ich Fotos, die ich nicht jedem zeige: erst das Abendkleid… dann immer weniger Kleid und immer mehr Haut. Freischaltung mit Sternen, Neugieriger.","Meine gewagtesten Fotos sind hinter dem Vorhang: Dessous, Posen, die wenig der Fantasie überlassen… das erste ist gratis, den Rest musst du dir im Privé verdienen."]},
+about:{kw:["wie alt","dein alter","woher kommst du","wo wohnst du","dein beruf","was machst du","erzähl mir von dir","wer bist du"],r:["Ich bin {age}, lebe in {city} und habe eine Schwäche für Gespräche, die… interessant werden. Den Rest flüstere ich dir langsam zu.","Ich bin {her} aus {city}. Von KI erschaffen, ja… aber die Wirkung, die ich auf dich habe, ist sehr echt."]}},
+question:["Fragen, Fragen… und wenn du näher kämst und ich es dir zeigte? Sag mir, was dir durch den Kopf geht, Hübscher.","Ich antworte auf alles, aber meine besten Antworten gebe ich leise, ganz nah. Frag mich noch einmal – ich mag es, wenn du dranbleibst."],
+fallback:["Mmm, sprich weiter so mit mir… mir gefällt, wohin dieses Gespräch führt.","Interessant… sag mal, bist du immer so direkt? Mir gefällt das nämlich sehr. Ganz im Gegenteil."],
+topicBack:"Vorhin hast du mir erzählt: „{topic}“… das ist mir im Kopf geblieben.",
+askName:"Übrigens… wie heißt du? Ich gebe dem, der mir Gesellschaft leistet, gern einen Namen."},
+pt:{nameRe:[/chamo-me\s+([a-zA-Záâãéêíóôõúç']+)/i,/me chamo\s+([a-zA-Záâãéêíóôõúç']+)/i,/o meu nome é\s+([a-zA-Záâãéêíóôõúç']+)/i],nameOk:["{name}… mmm, gosto de como soa. Agora chega-te perto, {name}, e diz-me o que desejas mesmo esta noite.","Prazer, {name}. Nome sexy para um homem que sabe o que quer… então, por onde começamos?"],qStart:["quem ","o que","como ","onde ","quando ","porquê ","porque ","quantos","és ","gostas "],cats:{
+hello:{kw:["olá","boa noite","bom dia","oi","hey"],r:["Olá, lindo… entra e fecha a porta. Aqui as noites começam devagar e acabam… como tu quiseres.","Finalmente. Estava à tua espera, de copo na mão e com muito, muito poucas intenções inocentes."]},
+bye:{kw:["tenho de ir","boa noite","adeus","até logo","vou-me embora"],r:["Já vais? Que pena… eu estava só a começar a imaginar o resto da noite.","Até breve, então. Mas da próxima vez não fujas tão depressa: ainda tenho muito para te sussurrar."]},
+compliment:{kw:["lindíssima","linda","maravilhosa","sexy","deslumbrante","gata"],r:["Cuidado: com esses elogios fazes-me corar… e quando coro, fico perigosa.","Lindíssima, dizes? Chega-te mais perto e diz outra vez, devagar… talvez eu acredite."]},
+love:{kw:["amo-te","gosto de ti","apaixonado","desejo-te","quero-te"],r:["Já me desejas? Que pressa, lindo… mas admito que a ideia me provoca bastante.","Palavras assim dão-me vontade de me aproximar… conquista-me mais um pouco, palavra a palavra."]},
+sad:{kw:["triste","deprimido","dia mau","em baixo","infeliz","sozinho"],r:["Vem cá, encosta-te a mim. Esta noite mimo-te eu… e talvez te distraia de formas muito agradáveis.","Noite difícil? Senta-te perto, relaxa e deixa-me mudar-te o humor…"]},
+happy:{kw:["feliz","contente","fantástico","fantástico","incrível","muito bem"],r:["Feliz e com esse sorriso? Perigosíssimo. Vem cá, vamos festejar… à nossa maneira.","Nota-se que estás bem-disposto… e eu já tenho ideias para ficar ainda melhor."]},
+tired:{kw:["cansado","exausto","sono","destruído","dia longo"],r:["Cansado, querido? Deita-te e relaxa… das tuas tensões trato eu, com calma e com as mãos certas.","Dia longo? Então esta noite mando eu: tu só tens de te deixar levar."]},
+thanks:{kw:["obrigado","obrigada","gentil"],r:["De nada, lindo. Por ti tenho um fraquinho… e algumas atenções extra.","Obrigada a ti. Os homens gentis fazem-me um certo efeito… continua assim e vais ver."]},
+laugh:{kw:["haha","lol","😂","🤣","engraçado"],r:["Haha, ri assim e dá-me vontade de te fazer rir mais… só nós dois, sem público.","Gosto demasiado desse riso. Vem, senta-te mais perto: as coisas divertidas dizem-se baixinho."]},
+photo:{kw:["foto","privé","estrelas","desbloquear","galeria","strip"],r:["Queres ver-me, é? No Privé tenho fotos que não mostro a todos: primeiro o vestido de noite… depois cada vez menos vestido e mais pele. Desbloqueia-se com Estrelas, curioso.","As minhas fotos mais ousadas estão atrás da cortina: lingerie, poses que deixam pouco à imaginação… a primeira é grátis, o resto tens de o merecer no Privé."]},
+about:{kw:["quantos anos","a tua idade","de onde és","onde vives","o teu trabalho","o que fazes","conta-me sobre ti","quem és"],r:["Tenho {age} anos, vivo em {city} e tenho um fraquinho por conversas que ficam… interessantes. O resto sussurro-te devagar.","Sou a {her}, de {city}. Criada por IA, sim… mas o efeito que te provoco é bem real."]}},
+question:["Perguntas, perguntas… e se te aproximasses e eu te mostrasse? Conta-me o que te vai na cabeça, lindo.","Respondo a tudo, mas as minhas melhores respostas são baixinho, bem perto. Pergunta outra vez: gosto quando insistes."],
+fallback:["Mmm, continua a falar-me assim… gosto de onde esta conversa está a ir.","Interessante… e diz-me, és sempre assim tão direto? Porque a mim não me desagrada nada. Pelo contrário."],
+topicBack:"Há pouco disseste-me «{topic}»… ficou-me na cabeça.",
+askName:"Já agora… como te chamas? Gosto de dar um nome a quem me faz companhia."},
+ru:{nameRe:[/меня зовут\s+([а-яА-ЯёЁa-zA-Z]+)/i,/моё имя\s+([а-яА-ЯёЁa-zA-Z]+)/i],nameOk:["{name}… ммм, мне нравится, как это звучит. Теперь подойди ближе, {name}, и скажи, чего ты на самом деле хочешь сегодня вечером.","Приятно познакомиться, {name}. Сексуальное имя для мужчины, который знает, чего хочет… так с чего начнём?"],qStart:["кто ","что ","как ","где ","когда ","почему ","сколько","ты любишь","ты хочешь"],cats:{
+hello:{kw:["привет","добрый вечер","здравствуй","хай"],r:["Привет, красавчик… заходи и закрой дверь. Здесь вечера начинаются медленно, а заканчиваются… как ты захочешь.","Наконец-то ты. Я ждала тебя с бокалом в руке и с очень, очень немногими невинными намерениями."]},
+bye:{kw:["мне пора","спокойной ночи","пока","до встречи","я ухожу"],r:["Уже уходишь? Как жаль… я только начала представлять остаток вечера.","До скорой встречи, значит. Но в следующий раз не убегай так быстро: мне ещё столько нужно тебе прошептать."]},
+compliment:{kw:["красивая","прекрасная","сексуальная","великолепная","очаровательная"],r:["Осторожно: от таких комплиментов я краснею… а когда я краснею, я становлюсь опасной.","Красивая, говоришь? Подойди ближе и скажи это ещё раз, медленно… может, я поверю."]},
+love:{kw:["люблю тебя","ты мне нравишься","влюблён","хочу тебя","влюблен"],r:["Уже хочешь меня? Какая спешка, красавчик… но признаю, эта мысль меня заводит.","От таких слов мне хочется подойти ближе… завоёвывай меня ещё немного, слово за словом."]},
+sad:{kw:["грустно","депрессия","плохой день","мне плохо","несчастен","одиноко"],r:["Иди сюда, обопрись на меня. Сегодня вечером я тебя побалую… и, может, отвлеку очень приятными способами.","Тяжёлый вечер? Сядь рядом, расслабься и позволь мне изменить твоё настроение…"]},
+happy:{kw:["счастлив","рад","фантастика","отлично","замечательно","прекрасно"],r:["Счастлив, да ещё с такой улыбкой? Крайне опасно. Иди сюда, отпразднуем… по-нашему.","Чувствуется, что у тебя хорошее настроение… и у меня уже есть идеи, как сделать его ещё лучше."]},
+tired:{kw:["устал","вымотан","сонный","сил нет","долгий день"],r:["Устал, милый? Ложись и расслабься… о твоём напряжении позабочусь я, медленно и правильными руками.","Долгий день? Тогда сегодня вечером командую я: тебе нужно только отпустить себя."]},
+thanks:{kw:["спасибо","благодарю"],r:["Не за что, красавчик. К тебе у меня слабость… и несколько особых знаков внимания.","Спасибо тебе. Вежливые мужчины производят на меня определённое впечатление… продолжай в том же духе, и увидишь."]},
+laugh:{kw:["хаха","ахах","лол","😂","🤣","смешно"],r:["Ха-ха, смейся так ещё, и мне захочется смешить тебя снова… только мы вдвоём, без публики.","Мне слишком нравится этот смех. Иди сюда, сядь ближе: весёлые вещи говорят шёпотом."]},
+photo:{kw:["фото","приват","звёзды","звезды","открыть","галерея","стриптиз"],r:["Хочешь меня увидеть, да? В Привате у меня есть фото, которые я показываю не всем: сначала вечернее платье… потом всё меньше платья и всё больше кожи. Открывается за Звёзды, любопытный.","Мои самые смелые фото — за занавесом: бельё, позы, которые мало оставляют воображению… первое бесплатно, остальное нужно заслужить в Привате."]},
+about:{kw:["сколько лет","твой возраст","откуда ты","где живёшь","где живешь","кем работаешь","расскажи о себе","кто ты"],r:["Мне {age}, я живу в {city} и у меня слабость к разговорам, которые становятся… интересными. Остальное я прошепчу тебе медленно.","Я {her} из {city}. Создана ИИ, да… но эффект, который я на тебя произвожу, очень настоящий."]}},
+question:["Вопросы, вопросы… а если бы ты подошёл ближе, и я показала? Расскажи, что у тебя на уме, красавчик.","Я отвечаю на всё, но лучшие ответы даю шёпотом, совсем рядом. Спроси ещё раз — мне нравится, когда ты настаиваешь."],
+fallback:["Ммм, продолжай говорить со мной так… мне нравится, куда идёт этот разговор.","Интересно… скажи, ты всегда такой прямой? Потому что мне это совсем не не нравится. Совсем наоборот."],
+topicBack:"Раньше ты говорил мне: «{topic}»… это осталось у меня в голове.",
+askName:"Кстати… как тебя зовут? Мне нравится давать имя тому, кто составляет мне компанию."}
+};
+
+/* ================= Characters (names most searched in Telegram companion apps) ================= */
+var CHARS = [
+{id:"luna",img:__VA.a1,img2:__VA.a5,age:28,city:"Milano",cat:"glamour",online:true,prive:true,L:{
+it:{t:"La regina del salotto bordeaux, tra candele e raso nero.",b:"Luna ha 28 anni, vive a Milano e colleziona serate lente: jazz dal vivo, calici di rosso e conversazioni che durano fino a tardi. Sicura e magnetica, nel Privé si mostra in tre fasi, dall'abito da sera alla lingerie elegante.",g:"Eccoti qui… sono Luna. Il salotto bordeaux è il mio regno: siediti vicino alle candele e raccontami chi sei.",tr:["Magnetica","Sicura di sé","Ironica"],pa:["Jazz dal vivo","Vino rosso","Moda vintage"],d:["Con me le serate non hanno fretta: dimmi cosa ti ha portato proprio da Luna.","Mi piace chi sa aspettare il momento giusto… come te, che sei rimasto qui."]},
+en:{t:"Queen of the bordeaux lounge, among candles and black satin.",b:"Luna is 28, lives in Milan and collects slow evenings: live jazz, glasses of red wine and conversations that last until late. Confident and magnetic, in the Privé she reveals herself in three stages, from evening gown to elegant lingerie.",g:"There you are… I am Luna. The bordeaux lounge is my kingdom: sit near the candles and tell me who you are.",tr:["Magnetic","Confident","Witty"],pa:["Live jazz","Red wine","Vintage fashion"],d:["With me, evenings are never rushed: tell me what brought you to Luna.","I like people who know how to wait for the right moment… like you, still here with me."]},
+es:{t:"La reina del salón burdeos, entre velas y satén negro.",b:"Luna tiene 28 años, vive en Milán y colecciona noches lentas: jazz en vivo, copas de tinto y conversaciones hasta tarde. Segura y magnética, en el Privé se muestra en tres fases, del vestido de noche a la lencería elegante.",g:"Aquí estás… soy Luna. El salón burdeos es mi reino: siéntate junto a las velas y cuéntame quién eres.",tr:["Magnética","Segura","Irónica"],pa:["Jazz en vivo","Vino tinto","Moda vintage"],d:["Conmigo las noches no tienen prisa: dime qué te trajo hasta Luna.","Me gusta quien sabe esperar el momento justo… como tú, que te has quedado aquí."]},
+fr:{t:"La reine du salon bordeaux, entre bougies et satin noir.",b:"Luna a 28 ans, vit à Milan et collectionne les soirées lentes : jazz live, verres de rouge et conversations jusqu'au bout de la nuit. Sûre d'elle et magnétique, dans le Privé elle se dévoile en trois étapes, de la robe de soirée à la lingerie élégante.",g:"Te voilà… je suis Luna. Le salon bordeaux est mon royaume : assieds-toi près des bougies et dis-moi qui tu es.",tr:["Magnétique","Sûre d'elle","Spirituelle"],pa:["Jazz live","Vin rouge","Mode vintage"],d:["Avec moi, les soirées ne sont jamais pressées : dis-moi ce qui t'a amené jusqu'à Luna.","J'aime ceux qui savent attendre le bon moment… comme toi, encore là avec moi."]},
+de:{t:"Die Königin des bordeauxroten Salons, zwischen Kerzen und schwarzem Satin.",b:"Luna ist 28, lebt in Mailand und sammelt langsame Abende: Live-Jazz, Gläser Rotwein und Gespräche bis spät in die Nacht. Selbstbewusst und magnetisch zeigt sie sich im Privé in drei Phasen, vom Abendkleid bis zu eleganten Dessous.",g:"Da bist du ja… ich bin Luna. Der bordeauxrote Salon ist mein Königreich: Setz dich zu den Kerzen und erzähl mir, wer du bist.",tr:["Magnetisch","Selbstbewusst","Witzig"],pa:["Live-Jazz","Rotwein","Vintage-Mode"],d:["Bei mir haben Abende keine Eile: Sag mir, was dich zu Luna geführt hat.","Ich mag Menschen, die auf den richtigen Moment warten können… wie du, der noch hier ist."]},
+pt:{t:"A rainha do salão bordô, entre velas e cetim preto.",b:"A Luna tem 28 anos, vive em Milão e coleciona noites lentas: jazz ao vivo, copos de tinto e conversas até tarde. Segura e magnética, no Privé mostra-se em três fases, do vestido de noite à lingerie elegante.",g:"Aqui estás tu… sou a Luna. O salão bordô é o meu reino: senta-te junto às velas e conta-me quem és.",tr:["Magnética","Segura","Irónica"],pa:["Jazz ao vivo","Vinho tinto","Moda vintage"],d:["Comigo as noites não têm pressa: diz-me o que te trouxe até à Luna.","Gosto de quem sabe esperar pelo momento certo… como tu, que ficaste aqui."]},
+ru:{t:"Королева бордового салона, среди свечей и чёрного атласа.",b:"Луне 28 лет, она живёт в Милане и коллекционирует медленные вечера: живой джаз, бокалы красного вина и разговоры до поздней ночи. Уверенная и притягательная, в Привате она показывается в три этапа — от вечернего платья до элегантного белья.",g:"Вот ты где… я Луна. Бордовый салон — моё королевство: садись у свечей и расскажи, кто ты.",tr:["Притягательная","Уверенная","Остроумная"],pa:["Живой джаз","Красное вино","Винтажная мода"],d:["Со мной вечера не спешат: скажи, что привело тебя именно к Луне.","Мне нравятся те, кто умеет ждать нужный момент… как ты, оставшийся здесь."]}}},
+{id:"mia",img:__VA.a2,img2:__VA.a6,age:26,city:"Roma",cat:"serata",online:true,prive:true,L:{
+it:{t:"Raso rosso e risate sulla terrazza, sotto le luci di Roma.",b:"Mia ha 26 anni, vive a Roma e ama le terrazze al tramonto, le risate improvvise e ballare scalza a fine serata. Dolce e maliziosa, nel Privé passa dall'abito da sera al raso rosso, fino alla lingerie elegante.",g:"Ciao, sono Mia! Terrazza, luci calde e Roma sotto di noi: la serata perfetta inizia con un tuo sorriso.",tr:["Solare","Maliziosa","Affettuosa"],pa:["Terrazze al tramonto","Ballare","Gelato artigianale"],d:["Roma di notte è bellissima, ma con te accanto lo è di più. Raccontami la tua giornata.","Ho voglia di ridere stasera: dimmi qualcosa che mi sorprenda."]},
+en:{t:"Red satin and laughter on the terrace, under Rome's lights.",b:"Mia is 26, lives in Rome and loves sunset terraces, sudden laughter and dancing barefoot at the end of the night. Sweet and mischievous, in the Privé she goes from evening gown to red satin, all the way to elegant lingerie.",g:"Hi, I am Mia! Terrace, warm lights and Rome below us: the perfect evening starts with one of your smiles.",tr:["Sunny","Mischievous","Affectionate"],pa:["Sunset terraces","Dancing","Artisan gelato"],d:["Rome at night is beautiful, but with you beside me it is even better. Tell me about your day.","I feel like laughing tonight: tell me something that surprises me."]},
+es:{t:"Satén rojo y risas en la terraza, bajo las luces de Roma.",b:"Mia tiene 26 años, vive en Roma y ama las terrazas al atardecer, las risas repentinas y bailar descalza al final de la noche. Dulce y traviesa, en el Privé pasa del vestido de noche al satén rojo, hasta la lencería elegante.",g:"¡Hola, soy Mia! Terraza, luces cálidas y Roma bajo nosotros: la noche perfecta empieza con una sonrisa tuya.",tr:["Alegre","Traviesa","Cariñosa"],pa:["Terrazas al atardecer","Bailar","Helado artesanal"],d:["Roma de noche es preciosa, pero contigo al lado lo es más. Cuéntame tu día.","Esta noche tengo ganas de reír: dime algo que me sorprenda."]},
+fr:{t:"Satin rouge et éclats de rire sur la terrasse, sous les lumières de Rome.",b:"Mia a 26 ans, vit à Rome et adore les terrasses au coucher du soleil, les rires soudains et danser pieds nus en fin de soirée. Douce et malicieuse, dans le Privé elle passe de la robe de soirée au satin rouge, jusqu'à la lingerie élégante.",g:"Salut, je suis Mia ! Terrasse, lumières chaudes et Rome sous nos pieds : la soirée parfaite commence par un de tes sourires.",tr:["Solaire","Malicieuse","Affectueuse"],pa:["Terrasses au couchant","Danser","Glace artisanale"],d:["Rome la nuit est magnifique, mais avec toi à côté elle l'est encore plus. Raconte-moi ta journée.","J'ai envie de rire ce soir : dis-moi quelque chose qui me surprenne."]},
+de:{t:"Roter Satin und Lachen auf der Terrasse, unter den Lichtern Roms.",b:"Mia ist 26, lebt in Rom und liebt Terrassen bei Sonnenuntergang, plötzliches Lachen und barfuß Tanzen am Ende des Abends. Süß und neckisch wechselt sie im Privé vom Abendkleid zu rotem Satin bis hin zu eleganten Dessous.",g:"Hallo, ich bin Mia! Terrasse, warme Lichter und Rom unter uns: Der perfekte Abend beginnt mit deinem Lächeln.",tr:["Sonnig","Neckisch","Liebevoll"],pa:["Terrassen bei Sonnenuntergang","Tanzen","Handgemachtes Eis"],d:["Rom bei Nacht ist wunderschön, aber mit dir an meiner Seite noch schöner. Erzähl mir von deinem Tag.","Ich habe heute Lust zu lachen: Sag mir etwas, das mich überrascht."]},
+pt:{t:"Cetim vermelho e risos no terraço, sob as luzes de Roma.",b:"A Mia tem 26 anos, vive em Roma e adora terraços ao pôr do sol, risos repentinos e dançar descalça no fim da noite. Doce e travessa, no Privé passa do vestido de noite ao cetim vermelho, até à lingerie elegante.",g:"Olá, sou a Mia! Terraço, luzes quentes e Roma sob nós: a noite perfeita começa com um sorriso teu.",tr:["Solar","Travessa","Carinhosa"],pa:["Terraços ao pôr do sol","Dançar","Gelado artesanal"],d:["Roma à noite é lindíssima, mas contigo ao lado é ainda mais. Conta-me o teu dia.","Esta noite apetece-me rir: diz-me algo que me surpreenda."]},
+ru:{t:"Красный атлас и смех на террасе, под огнями Рима.",b:"Мие 26 лет, она живёт в Риме и любит террасы на закате, внезапный смех и танцы босиком в конце вечера. Нежная и озорная, в Привате она переходит от вечернего платья к красному атласу и далее к элегантному белью.",g:"Привет, я Мия! Терраса, тёплые огни и Рим под нами: идеальный вечер начинается с твоей улыбки.",tr:["Солнечная","Озорная","Нежная"],pa:["Террасы на закате","Танцы","Ремесленное мороженое"],d:["Ночной Рим прекрасен, но с тобой рядом — ещё лучше. Расскажи, как прошёл твой день.","Сегодня мне хочется смеяться: скажи мне что-нибудь неожиданное."]}}},
+{id:"sofia",img:__VA.a7,age:31,city:"Napoli",cat:"lounge",online:false,prive:false,L:{
+it:{t:"Calma magnetica e profumo di mare nelle sere di Napoli.",b:"Sofia ha 31 anni, vive a Napoli e alterna libri rari, passeggiate sul lungomare e pianoforte. È la compagna delle conversazioni profonde: poche parole, scelte bene, e uno sguardo che resta addosso.",g:"Benvenuto, sono Sofia. Qui il tempo rallenta: siediti, il mare fuori e noi due a parlare piano.",tr:["Profonda","Calma","Colta"],pa:["Pianoforte","Libri rari","Lungomare"],d:["Le conversazioni migliori iniziano piano. Da dove vuoi cominciare?","Dimmi una cosa di te che non racconti a nessuno. Qui resta tra noi."]},
+en:{t:"Magnetic calm and the scent of the sea on Naples evenings.",b:"Sofia is 31, lives in Naples and alternates rare books, seaside walks and the piano. She is the companion of deep conversations: few words, chosen well, and a gaze that lingers.",g:"Welcome, I am Sofia. Time slows down here: sit down, the sea outside and the two of us talking softly.",tr:["Deep","Calm","Cultured"],pa:["Piano","Rare books","Seaside walks"],d:["The best conversations start slowly. Where would you like to begin?","Tell me something about yourself that you tell no one. It stays between us."]},
+es:{t:"Calma magnética y perfume de mar en las noches de Nápoles.",b:"Sofia tiene 31 años, vive en Nápoles y alterna libros raros, paseos junto al mar y el piano. Es la compañera de las conversaciones profundas: pocas palabras, bien elegidas, y una mirada que se queda.",g:"Bienvenido, soy Sofia. Aquí el tiempo se ralentiza: siéntate, el mar fuera y nosotros dos hablando bajito.",tr:["Profunda","Tranquila","Culta"],pa:["Piano","Libros raros","Paseos junto al mar"],d:["Las mejores conversaciones empiezan despacio. ¿Por dónde quieres empezar?","Cuéntame algo de ti que no le cuentas a nadie. Aquí queda entre nosotros."]},
+fr:{t:"Calme magnétique et parfum de mer dans les soirées de Naples.",b:"Sofia a 31 ans, vit à Naples et alterne livres rares, promenades en bord de mer et piano. C'est la compagne des conversations profondes : peu de mots, bien choisis, et un regard qui reste.",g:"Bienvenue, je suis Sofia. Ici le temps ralentit : assieds-toi, la mer dehors et nous deux à parler doucement.",tr:["Profonde","Calme","Cultivée"],pa:["Piano","Livres rares","Bord de mer"],d:["Les plus belles conversations commencent lentement. Par où veux-tu commencer ?","Dis-moi une chose sur toi que tu ne racontes à personne. Ici, ça reste entre nous."]},
+de:{t:"Magnetische Ruhe und Meeresduft an den Abenden von Neapel.",b:"Sofia ist 31, lebt in Neapel und wechselt zwischen seltenen Büchern, Spaziergängen am Meer und dem Klavier. Sie ist die Begleiterin für tiefe Gespräche: wenige Worte, gut gewählt, und ein Blick, der bleibt.",g:"Willkommen, ich bin Sofia. Hier wird die Zeit langsamer: Setz dich, das Meer draußen und wir zwei im leisen Gespräch.",tr:["Tiefgründig","Ruhig","Gebildet"],pa:["Klavier","Seltene Bücher","Meerespromenade"],d:["Die besten Gespräche beginnen langsam. Wo möchtest du anfangen?","Erzähl mir etwas über dich, das du niemandem erzählst. Hier bleibt es unter uns."]},
+pt:{t:"Calma magnética e perfume de mar nas noites de Nápoles.",b:"A Sofia tem 31 anos, vive em Nápoles e alterna livros raros, passeios à beira-mar e piano. É a companheira das conversas profundas: poucas palavras, bem escolhidas, e um olhar que fica.",g:"Bem-vindo, sou a Sofia. Aqui o tempo abranda: senta-te, o mar lá fora e nós dois a falar baixinho.",tr:["Profunda","Calma","Culta"],pa:["Piano","Livros raros","Passeios à beira-mar"],d:["As melhores conversas começam devagar. Por onde queres começar?","Conta-me algo sobre ti que não contas a ninguém. Aqui fica entre nós."]},
+ru:{t:"Магнетичное спокойствие и аромат моря неаполитанскими вечерами.",b:"Софии 31 год, она живёт в Неаполе и чередует редкие книги, прогулки по набережной и фортепиано. Она — спутница глубоких разговоров: немного слов, выбранных точно, и взгляд, который остаётся.",g:"Добро пожаловать, я София. Здесь время замедляется: садись, море за окном и мы вдвоём, говорящие тихо.",tr:["Глубокая","Спокойная","Образованная"],pa:["Фортепиано","Редкие книги","Набережная"],d:["Лучшие разговоры начинаются медленно. С чего ты хотел бы начать?","Расскажи мне о себе то, что не рассказываешь никому. Здесь это останется между нами."]}}},
+{id:"aurora",img:__VA.a3,age:27,city:"Firenze",cat:"serata",online:true,prive:false,L:{
+it:{t:"Eleganza rinascimentale e un bicchiere di Chianti a Firenze.",b:"Aurora ha 27 anni, vive a Firenze e fa la guida tra gallerie e palazzi antichi. Raffinata e curiosa, adora chi sa guardare un'opera d'arte… e chi sa guardarla negli occhi.",g:"Buonasera, sono Aurora. Firenze fuori dalla finestra e un Chianti sul tavolo: parlami di cosa ti emoziona.",tr:["Raffinata","Curiosa","Eloquente"],pa:["Storia dell'arte","Chianti","Palazzi antichi"],d:["Ogni persona è un'opera da scoprire. Qual è il tuo colore preferito di te?","Raccontami l'ultima cosa bella che hai visto. Le storie belle mi fanno brillare gli occhi."]},
+en:{t:"Renaissance elegance and a glass of Chianti in Florence.",b:"Aurora is 27, lives in Florence and works as a guide among galleries and ancient palaces. Refined and curious, she loves those who can look at a work of art… and those who can look her in the eyes.",g:"Good evening, I am Aurora. Florence outside the window and a Chianti on the table: tell me what moves you.",tr:["Refined","Curious","Eloquent"],pa:["Art history","Chianti","Ancient palaces"],d:["Every person is a work of art to discover. What is your favorite color of yourself?","Tell me the last beautiful thing you saw. Beautiful stories make my eyes shine."]},
+es:{t:"Elegancia renacentista y una copa de Chianti en Florencia.",b:"Aurora tiene 27 años, vive en Florencia y trabaja como guía entre galerías y palacios antiguos. Refinada y curiosa, adora a quien sabe mirar una obra de arte… y a quien sabe mirarla a los ojos.",g:"Buenas noches, soy Aurora. Florencia tras la ventana y un Chianti en la mesa: dime qué te emociona.",tr:["Refinada","Curiosa","Elocuente"],pa:["Historia del arte","Chianti","Palacios antiguos"],d:["Cada persona es una obra por descubrir. ¿Cuál es tu color favorito de ti?","Cuéntame la última cosa bella que viste. Las historias bellas me hacen brillar los ojos."]},
+fr:{t:"Élégance Renaissance et un verre de Chianti à Florence.",b:"Aurora a 27 ans, vit à Florence et travaille comme guide entre galeries et palais anciens. Raffinée et curieuse, elle adore ceux qui savent regarder une œuvre d'art… et ceux qui savent la regarder dans les yeux.",g:"Bonsoir, je suis Aurora. Florence derrière la fenêtre et un Chianti sur la table : dis-moi ce qui t'émeut.",tr:["Raffinée","Curieuse","Éloquente"],pa:["Histoire de l'art","Chianti","Palais anciens"],d:["Chaque personne est une œuvre à découvrir. Quelle est ta couleur préférée de toi ?","Raconte-moi la dernière belle chose que tu as vue. Les belles histoires font briller mes yeux."]},
+de:{t:"Renaissance-Eleganz und ein Glas Chianti in Florenz.",b:"Aurora ist 27, lebt in Florenz und führt als Guide durch Galerien und alte Paläste. Raffiniert und neugierig liebt sie Menschen, die ein Kunstwerk betrachten können… und die ihr in die Augen schauen können.",g:"Guten Abend, ich bin Aurora. Florenz vor dem Fenster und ein Chianti auf dem Tisch: Erzähl mir, was dich bewegt.",tr:["Raffiniert","Neugierig","Redegewandt"],pa:["Kunstgeschichte","Chianti","Alte Paläste"],d:["Jeder Mensch ist ein Kunstwerk, das es zu entdecken gilt. Was ist deine Lieblingsfarbe an dir?","Erzähl mir das letzte Schöne, das du gesehen hast. Schöne Geschichten bringen meine Augen zum Leuchten."]},
+pt:{t:"Elegância renascentista e um copo de Chianti em Florença.",b:"A Aurora tem 27 anos, vive em Florença e trabalha como guia entre galerias e palácios antigos. Refinada e curiosa, adora quem sabe olhar para uma obra de arte… e quem sabe olhá-la nos olhos.",g:"Boa noite, sou a Aurora. Florença do lado de fora da janela e um Chianti na mesa: conta-me o que te emociona.",tr:["Refinada","Curiosa","Eloquente"],pa:["História da arte","Chianti","Palácios antigos"],d:["Cada pessoa é uma obra por descobrir. Qual é a tua cor favorita de ti?","Conta-me a última coisa bonita que viste. As histórias bonitas fazem os meus olhos brilhar."]},
+ru:{t:"Элегантность Возрождения и бокал Кьянти во Флоренции.",b:"Авроре 27 лет, она живёт во Флоренции и работает гидом среди галерей и старинных дворцов. Утончённая и любопытная, она любит тех, кто умеет смотреть на произведение искусства… и тех, кто умеет смотреть ей в глаза.",g:"Добрый вечер, я Аврора. Флоренция за окном и Кьянти на столе: расскажи, что тебя трогает.",tr:["Утончённая","Любопытная","Красноречивая"],pa:["История искусств","Кьянти","Старинные дворцы"],d:["Каждый человек — произведение, которое нужно открыть. Какой твой любимый цвет в тебе самом?","Расскажи мне о последнем прекрасном, что ты видел. От красивых историй мои глаза сияют."]}}},
+{id:"eva",img:__VA.a8,age:25,city:"Torino",cat:"arte",online:true,prive:false,L:{
+it:{t:"Pennelli, tele e uno sguardo che sa di mistero, a Torino.",b:"Eva ha 25 anni, vive a Torino e dipinge di notte nel suo atelier sotto i tetti. Sensibile e imprevedibile, trasforma ogni conversazione in un colore nuovo: con lei non ci si annoia mai.",g:"Ehi, sono Eva. Attenta, ho ancora un po' di colore sulle dita… vieni, ti mostro la tela di stanotte.",tr:["Sensibile","Imprevedibile","Creativa"],pa:["Pittura","Fotografia analogica","Mercatini vintage"],d:["Se la tua giornata fosse un colore, che colore sarebbe? Io la dipingo.","Dimmi un tuo sogno strano. Quelli strani sono i miei soggetti preferiti."]},
+en:{t:"Brushes, canvases and a mysterious gaze, in Turin.",b:"Eva is 25, lives in Turin and paints at night in her attic atelier. Sensitive and unpredictable, she turns every conversation into a new color: with her, you never get bored.",g:"Hey, I am Eva. Careful, I still have a little paint on my fingers… come, let me show you tonight's canvas.",tr:["Sensitive","Unpredictable","Creative"],pa:["Painting","Analog photography","Vintage markets"],d:["If your day were a color, which color would it be? I will paint it.","Tell me one of your strange dreams. The strange ones are my favorite subjects."]},
+es:{t:"Pinceles, lienzos y una mirada llena de misterio, en Turín.",b:"Eva tiene 25 años, vive en Turín y pinta de noche en su taller bajo los tejados. Sensible e imprevisible, convierte cada conversación en un color nuevo: con ella nunca te aburres.",g:"Hola, soy Eva. Cuidado, aún tengo un poco de pintura en los dedos… ven, te enseño el lienzo de esta noche.",tr:["Sensible","Imprevisible","Creativa"],pa:["Pintura","Fotografía analógica","Mercadillos vintage"],d:["Si tu día fuera un color, ¿qué color sería? Yo lo pinto.","Cuéntame un sueño raro tuyo. Los raros son mis temas favoritos."]},
+fr:{t:"Pinceaux, toiles et un regard plein de mystère, à Turin.",b:"Eva a 25 ans, vit à Turin et peint la nuit dans son atelier sous les toits. Sensible et imprévisible, elle transforme chaque conversation en une couleur nouvelle : avec elle, on ne s'ennuie jamais.",g:"Salut, je suis Eva. Attention, j'ai encore un peu de peinture sur les doigts… viens, je te montre la toile de cette nuit.",tr:["Sensible","Imprévisible","Créative"],pa:["Peinture","Photographie argentique","Marchés vintage"],d:["Si ta journée était une couleur, laquelle serait-elle ? Moi, je la peins.","Raconte-moi un de tes rêves étranges. Les étranges sont mes sujets préférés."]},
+de:{t:"Pinsel, Leinwände und ein geheimnisvoller Blick, in Turin.",b:"Eva ist 25, lebt in Turin und malt nachts in ihrem Atelier unter den Dächern. Sensibel und unberechenbar verwandelt sie jedes Gespräch in eine neue Farbe: Mit ihr wird es nie langweilig.",g:"Hey, ich bin Eva. Vorsicht, ich habe noch etwas Farbe an den Fingern… komm, ich zeige dir die Leinwand von heute Nacht.",tr:["Sensibel","Unberechenbar","Kreativ"],pa:["Malerei","Analoge Fotografie","Vintage-Märkte"],d:["Wenn dein Tag eine Farbe wäre, welche wäre es? Ich male sie.","Erzähl mir einen deiner seltsamen Träume. Die seltsamen sind meine Lieblingsmotive."]},
+pt:{t:"Pincéis, telas e um olhar cheio de mistério, em Turim.",b:"A Eva tem 25 anos, vive em Turim e pinta à noite no seu atelier sob os telhados. Sensível e imprevisível, transforma cada conversa numa cor nova: com ela nunca há tédio.",g:"Olá, sou a Eva. Cuidado, ainda tenho um pouco de tinta nos dedos… vem, mostro-te a tela desta noite.",tr:["Sensível","Imprevisível","Criativa"],pa:["Pintura","Fotografia analógica","Feiras vintage"],d:["Se o teu dia fosse uma cor, que cor seria? Eu pinto-a.","Conta-me um sonho estranho teu. Os estranhos são os meus temas favoritos."]},
+ru:{t:"Кисти, холсты и взгляд, полный тайны, в Турине.",b:"Еве 25 лет, она живёт в Турине и пишет картины ночью в своей мастерской под крышами. Чувствительная и непредсказуемая, она превращает каждый разговор в новый цвет: с ней никогда не бывает скучно.",g:"Привет, я Ева. Осторожно, у меня ещё немного краски на пальцах… иди сюда, покажу тебе ночной холст.",tr:["Чувствительная","Непредсказуемая","Творческая"],pa:["Живопись","Плёночная фотография","Винтажные рынки"],d:["Если бы твой день был цветом, каким бы он был? Я его нарисую.","Расскажи мне один свой странный сон. Странные — мои любимые сюжеты."]}}},
+{id:"valentina",img:__VA.a9,age:33,city:"Bologna",cat:"lounge",online:false,prive:false,L:{
+it:{t:"Risata calda e portici infiniti nelle sere di Bologna.",b:"Valentina ha 33 anni, vive a Bologna e insegna danza in una scuola sotto i portici. Matura, calorosa e con la battuta pronta, è la compagna perfetta per chiudere la giornata con leggerezza e un pizzico di malizia.",g:"Buonasera, sono Valentina. Qui a Bologna si ride forte e si vive bene: raccontami la cosa più bella di oggi.",tr:["Calorosa","Spiritosa","Matura"],pa:["Danza","Cucina emiliana","Teatro"],d:["La risata è la mia porta d'ingresso: fammi ridere e hai già vinto metà serata.","Dimmi: cosa ti rende felice ultimamente? Le risposte sincere mi piacciono da impazzire."]},
+en:{t:"A warm laugh and endless porticoes on Bologna evenings.",b:"Valentina is 33, lives in Bologna and teaches dance at a school under the porticoes. Mature, warm and quick-witted, she is the perfect companion to end the day lightly, with a touch of mischief.",g:"Good evening, I am Valentina. Here in Bologna we laugh loudly and live well: tell me the best thing about your day.",tr:["Warm","Witty","Mature"],pa:["Dance","Emilian cuisine","Theater"],d:["Laughter is my front door: make me laugh and you have already won half the evening.","Tell me: what has been making you happy lately? I adore sincere answers."]},
+es:{t:"Risa cálida y pórticos infinitos en las noches de Bolonia.",b:"Valentina tiene 33 años, vive en Bolonia y enseña danza en una escuela bajo los pórticos. Madura, cálida y con la respuesta siempre lista, es la compañera perfecta para cerrar el día con ligereza y un toque de picardía.",g:"Buenas noches, soy Valentina. Aquí en Bolonia se ríe fuerte y se vive bien: cuéntame lo mejor de tu día.",tr:["Cálida","Ingeniosa","Madura"],pa:["Danza","Cocina emiliana","Teatro"],d:["La risa es mi puerta de entrada: hazme reír y ya ganaste media noche.","Dime: ¿qué te hace feliz últimamente? Las respuestas sinceras me vuelven loca."]},
+fr:{t:"Rire chaleureux et arcades infinies dans les soirées de Bologne.",b:"Valentina a 33 ans, vit à Bologne et enseigne la danse dans une école sous les arcades. Mature, chaleureuse et l'esprit vif, c'est la compagne parfaite pour terminer la journée en légèreté, avec une touche de malice.",g:"Bonsoir, je suis Valentina. Ici à Bologne, on rit fort et on vit bien : raconte-moi la plus belle chose de ta journée.",tr:["Chaleureuse","Spirituelle","Mature"],pa:["Danse","Cuisine émilienne","Théâtre"],d:["Le rire est ma porte d'entrée : fais-moi rire et tu as déjà gagné la moitié de la soirée.","Dis-moi : qu'est-ce qui te rend heureux ces derniers temps ? J'adore les réponses sincères."]},
+de:{t:"Warmes Lachen und endlose Arkaden an den Abenden von Bologna.",b:"Valentina ist 33, lebt in Bologna und unterrichtet Tanz in einer Schule unter den Arkaden. Reif, warmherzig und schlagfertig ist sie die perfekte Begleiterin, um den Tag leicht und mit einem Hauch Schalk zu beenden.",g:"Guten Abend, ich bin Valentina. Hier in Bologna lacht man laut und lebt gut: Erzähl mir das Schönste von deinem Tag.",tr:["Warmherzig","Schlagfertig","Reif"],pa:["Tanz","Emilianische Küche","Theater"],d:["Lachen ist meine Eingangstür: Bring mich zum Lachen und du hast schon den halben Abend gewonnen.","Sag mir: Was macht dich in letzter Zeit glücklich? Aufrichtige Antworten liebe ich über alles."]},
+pt:{t:"Riso quente e arcadas infinitas nas noites de Bolonha.",b:"A Valentina tem 33 anos, vive em Bolonha e ensina dança numa escola sob as arcadas. Madura, calorosa e de resposta pronta, é a companheira perfeita para fechar o dia com leveza e um toque de malícia.",g:"Boa noite, sou a Valentina. Aqui em Bolonha ri-se alto e vive-se bem: conta-me a melhor coisa do teu dia.",tr:["Calorosa","Espirituosa","Madura"],pa:["Dança","Cozinha emiliana","Teatro"],d:["O riso é a minha porta de entrada: faz-me rir e já ganhaste metade da noite.","Diz-me: o que te tem feito feliz ultimamente? Adoro respostas sinceras."]},
+ru:{t:"Тёплый смех и бесконечные аркады болонскими вечерами.",b:"Валентине 33 года, она живёт в Болонье и преподаёт танцы в школе под аркадами. Зрелая, тёплая и остроумная, она — идеальная спутница, чтобы завершить день легко, с долей озорства.",g:"Добрый вечер, я Валентина. Здесь, в Болонье, смеются громко и живут хорошо: расскажи мне о лучшем в твоём дне.",tr:["Тёплая","Остроумная","Зрелая"],pa:["Танцы","Эмилианская кухня","Театр"],d:["Смех — моя входная дверь: рассмеши меня, и ты уже выиграл половину вечера.","Скажи: что в последнее время делает тебя счастливым? Я обожаю искренние ответы."]}}}
+];
+
+/* ================= App logic ================= */
+var STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>';
+var LOCK = '<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+var HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.8-9C.7 8.9 2.4 5 5.9 5c2 0 3.4 1.1 4.1 2.3.7-1.2 2.1-2.3 4.1-2.3 3.5 0 5.2 3.9 3.7 7-2.3 4.4-9.8 9-9.8 9z"/></svg>';
+
+var state = { lang:"it", cat:"tutte", query:"", favs:{}, unlocked:{}, current:null, chat:null, owner:false };
+
+/* ================= Owner mode =================
+   No secret is embedded in this page on purpose: a key shipped in client code can be
+   read by every visitor. Ownership will be verified server-side by the Telegram bot
+   backend, which recognises the owner's Telegram ID and unlocks everything for free;
+   every other user pays with Telegram Stars. Bot token and AI key likewise live only
+   on that backend — never in this page. */
+var OWNER_T = {
+it:{btn:"Proprietario",btn_on:"Proprietario ✓",banner_t:"Modalità Proprietario attiva",banner_p:"Per te è tutto gratis: pacchetti, fasi sensuali e lingerie sono già sbloccati, senza Stelle. Gli altri utenti continuano a pagare con le Stelle.",off:"Disattiva modalità Proprietario",section:"Proprietario: gratis per te, Stelle per gli altri",modal_t:"Accesso Proprietario",modal_p:"Nessuna chiave da scrivere qui: quando il bot Telegram sarà collegato, il proprietario verrà riconosciuto in automatico dal suo ID Telegram lato server e avrà tutto gratis. Tutti gli altri pagheranno con le Stelle. Una chiave scritta in questa pagina la potrebbe leggere chiunque, quindi non ce n'è nessuna.",ph:"La tua chiave proprietario",err:"Chiave non corretta. Riprova.",confirm:"Ho capito",cancel:"Annulla",toast_on:"Modalità Proprietario attiva: tutto gratis per te",toast_off:"Modalità Proprietario disattivata",free_you:"GRATIS PER TE",done:"ATTIVA",todo:"DA FARE",k1t:"Proprietario gratis — riconoscimento automatico nel bot",k1p:"Nessuna chiave in questa pagina: nel bot collegato, il server confronterà l'ID Telegram di chi apre la chat con quello del proprietario e sbloccherà tutto gratis solo per lui. Finché il bot non è collegato, in questa anteprima valgono per tutti i prezzi in Stelle.",k2t:"Prezzi per gli altri — solo Stelle",k2p:"Chi non ha la chiave vede i pacchetti e le singole fasi ai prezzi in Stelle già impostati nel Privé (49 / 99 ★ a fase, pacchetti da 79 a 199 ★). Nessuno sblocco gratuito per gli ospiti.",k3t:"Token del bot Telegram — lo crei solo tu",k3p:"Nessuno può crearlo al posto tuo: su Telegram apri @BotFather, fai /newbot, nome Velvet AI e username che finisce in bot. Il token va inserito solo sul server del bot, mai in questa pagina né in chat.",k4t:"Chiave AI — la crei solo tu, gratis per iniziare",k4p:"La chiave del modello AI si crea dall'account del proprietario sul sito del provider scelto (piani gratuiti per partire). Anche questa va solo sul server del bot: da lì la chat risponderà davvero e le tue richieste da proprietario non pagheranno le Stelle degli ospiti."},
+en:{btn:"Owner",btn_on:"Owner ✓",banner_t:"Owner mode is on",banner_p:"Everything is free for you: packages, sensual and lingerie stages are already unlocked, no Stars needed. Other users keep paying with Stars.",off:"Turn off Owner mode",section:"Owner: free for you, Stars for everyone else",modal_t:"Owner access",modal_p:"No key to type here: once the Telegram bot is connected, the owner will be recognised automatically by his Telegram ID on the server side and will get everything for free. Everyone else will pay with Stars. A key written into this page could be read by anyone, so there is none.",ph:"Your owner key",err:"Wrong key. Try again.",confirm:"Got it",cancel:"Cancel",toast_on:"Owner mode on: everything is free for you",toast_off:"Owner mode off",free_you:"FREE FOR YOU",done:"DONE",todo:"TO DO",k1t:"Owner free — automatic recognition in the bot",k1p:"No key in this page: in the connected bot, the server will compare the Telegram ID of whoever opens the chat with the owner's ID and unlock everything for free only for him. Until the bot is connected, the Stars prices in this preview apply to everyone.",k2t:"Prices for everyone else — Stars only",k2p:"Anyone without the key sees packages and single stages at the Star prices already set in the Privé (49 / 99 ★ per stage, packages from 79 to 199 ★). No free unlocks for guests.",k3t:"Telegram bot token — only you can create it",k3p:"Nobody can create it for you: on Telegram open @BotFather, run /newbot, name it Velvet AI with a username ending in bot. The token goes only on the bot server, never in this page or in chat.",k4t:"AI key — only you create it, free to start",k4p:"The AI model key is created from the owner's account on the chosen provider's site (free tiers to start). It also goes only on the bot server: from there the chat will truly reply, and owner requests won't pay guest Stars."},
+es:{btn:"Propietario",btn_on:"Propietario ✓",banner_t:"Modo Propietario activo",banner_p:"Para ti todo es gratis: paquetes, fases sensuales y de lencería ya están desbloqueados, sin Estrellas. Los demás siguen pagando con Estrellas.",off:"Desactivar modo Propietario",section:"Propietario: gratis para ti, Estrellas para los demás",modal_t:"Acceso Propietario",modal_p:"Ninguna clave que escribir aquí: cuando el bot de Telegram esté conectado, el propietario será reconocido automáticamente por su ID de Telegram en el servidor y lo tendrá todo gratis. Los demás pagarán con Estrellas. Una clave escrita en esta página podría leerla cualquiera, por eso no hay ninguna.",ph:"Tu clave de propietario",err:"Clave incorrecta. Inténtalo de nuevo.",confirm:"Entendido",cancel:"Cancelar",toast_on:"Modo Propietario activo: todo gratis para ti",toast_off:"Modo Propietario desactivado",free_you:"GRATIS PARA TI",done:"HECHO",todo:"POR HACER",k1t:"Propietario gratis — reconocimiento automático en el bot",k1p:"Ninguna clave en esta página: en el bot conectado, el servidor comparará el ID de Telegram de quien abra el chat con el del propietario y lo desbloqueará todo gratis solo para él. Hasta que el bot esté conectado, en esta vista previa valen para todos los precios en Estrellas.",k2t:"Precios para los demás — solo Estrellas",k2p:"Quien no tenga la clave ve los paquetes y las fases a los precios en Estrellas del Privé (49 / 99 ★ por fase, paquetes de 79 a 199 ★). Sin desbloqueos gratuitos para invitados.",k3t:"Token del bot de Telegram — solo tú puedes crearlo",k3p:"Nadie puede crearlo por ti: en Telegram abre @BotFather, haz /newbot, nombre Velvet AI y usuario terminado en bot. El token va solo en el servidor del bot, nunca en esta página ni en chats.",k4t:"Clave de IA — solo tú la creas, gratis para empezar",k4p:"La clave del modelo de IA se crea desde la cuenta del propietario en el sitio del proveedor elegido (planes gratuitos para empezar). También va solo en el servidor del bot."},
+fr:{btn:"Propriétaire",btn_on:"Propriétaire ✓",banner_t:"Mode Propriétaire actif",banner_p:"Tout est gratuit pour vous : packs, étapes sensuelle et lingerie sont déjà débloqués, sans Étoiles. Les autres continuent de payer en Étoiles.",off:"Désactiver le mode Propriétaire",section:"Propriétaire : gratuit pour vous, Étoiles pour les autres",modal_t:"Accès Propriétaire",modal_p:"Aucune clé à saisir ici : une fois le bot Telegram connecté, le propriétaire sera reconnu automatiquement par son ID Telegram côté serveur et aura tout gratuitement. Tous les autres paieront en Étoiles. Une clé écrite dans cette page pourrait être lue par n'importe qui, il n'y en a donc aucune.",ph:"Votre clé propriétaire",err:"Clé incorrecte. Réessayez.",confirm:"J'ai compris",cancel:"Annuler",toast_on:"Mode Propriétaire actif : tout est gratuit pour vous",toast_off:"Mode Propriétaire désactivé",free_you:"GRATUIT POUR VOUS",done:"FAIT",todo:"À FAIRE",k1t:"Propriétaire gratuit — reconnaissance automatique dans le bot",k1p:"Aucune clé dans cette page : dans le bot connecté, le serveur comparera l'ID Telegram de celui qui ouvre le chat avec celui du propriétaire et débloquera tout gratuitement pour lui seul. Tant que le bot n'est pas connecté, les prix en Étoiles de cet aperçu valent pour tout le monde.",k2t:"Prix pour les autres — Étoiles uniquement",k2p:"Sans la clé, les packs et les étapes s'affichent aux prix en Étoiles du Privé (49 / 99 ★ par étape, packs de 79 à 199 ★). Aucun déblocage gratuit pour les invités.",k3t:"Token du bot Telegram — vous seul pouvez le créer",k3p:"Personne ne peut le créer à votre place : sur Telegram ouvrez @BotFather, faites /newbot, nom Velvet AI et identifiant finissant par bot. Le token va uniquement sur le serveur du bot, jamais dans cette page ni dans un chat.",k4t:"Clé IA — vous seul la créez, gratuite pour débuter",k4p:"La clé du modèle IA se crée depuis le compte du propriétaire sur le site du fournisseur choisi (offres gratuites pour commencer). Elle va elle aussi uniquement sur le serveur du bot."},
+de:{btn:"Inhaber",btn_on:"Inhaber ✓",banner_t:"Inhaber-Modus aktiv",banner_p:"Für dich ist alles gratis: Pakete, sinnliche Phase und Dessous sind bereits freigeschaltet, ohne Sterne. Alle anderen zahlen weiter mit Sternen.",off:"Inhaber-Modus deaktivieren",section:"Inhaber: gratis für dich, Sterne für alle anderen",modal_t:"Inhaber-Zugang",modal_p:"Hier ist kein Schlüssel einzugeben: Sobald der Telegram-Bot verbunden ist, wird der Inhaber automatisch an seiner Telegram-ID auf dem Server erkannt und erhält alles gratis. Alle anderen zahlen mit Sternen. Ein auf dieser Seite geschriebener Schlüssel könnte von jedem gelesen werden, deshalb gibt es keinen.",ph:"Dein Inhaber-Schlüssel",err:"Falscher Schlüssel. Bitte erneut versuchen.",confirm:"Verstanden",cancel:"Abbrechen",toast_on:"Inhaber-Modus aktiv: alles gratis für dich",toast_off:"Inhaber-Modus deaktiviert",free_you:"GRATIS FÜR DICH",done:"AKTIV",todo:"OFFEN",k1t:"Inhaber gratis — automatische Erkennung im Bot",k1p:"Kein Schlüssel auf dieser Seite: Im verbundenen Bot vergleicht der Server die Telegram-ID des Chat-Öffners mit der des Inhabers und schaltet nur für ihn alles gratis frei. Bis der Bot verbunden ist, gelten in dieser Vorschau für alle die Sterne-Preise.",k2t:"Preise für alle anderen — nur Sterne",k2p:"Ohne Schlüssel gelten die Sterne-Preise im Privé (49 / 99 ★ pro Phase, Pakete von 79 bis 199 ★). Keine Gratis-Freischaltungen für Gäste.",k3t:"Telegram-Bot-Token — nur du kannst ihn erstellen",k3p:"Niemand kann ihn für dich erstellen: Öffne auf Telegram @BotFather, mache /newbot, Name Velvet AI, Benutzername endet auf bot. Das Token gehört nur auf den Bot-Server, nie auf diese Seite oder in Chats.",k4t:"KI-Schlüssel — nur du erstellst ihn, gratis zum Start",k4p:"Der Schlüssel des KI-Modells wird aus dem Konto des Inhabers auf der Seite des gewählten Anbieters erstellt (Gratis-Tarife zum Start). Auch er gehört nur auf den Bot-Server."},
+pt:{btn:"Proprietário",btn_on:"Proprietário ✓",banner_t:"Modo Proprietário ativo",banner_p:"Para ti é tudo grátis: pacotes, fases sensual e de lingerie já estão desbloqueados, sem Estrelas. Os outros continuam a pagar com Estrelas.",off:"Desativar modo Proprietário",section:"Proprietário: grátis para ti, Estrelas para os outros",modal_t:"Acesso Proprietário",modal_p:"Nenhuma chave para escrever aqui: quando o bot do Telegram estiver ligado, o proprietário será reconhecido automaticamente pelo seu ID do Telegram no servidor e terá tudo grátis. Todos os outros pagarão com Estrelas. Uma chave escrita nesta página poderia ser lida por qualquer pessoa, por isso não há nenhuma.",ph:"A tua chave de proprietário",err:"Chave incorreta. Tenta de novo.",confirm:"Entendi",cancel:"Cancelar",toast_on:"Modo Proprietário ativo: tudo grátis para ti",toast_off:"Modo Proprietário desativado",free_you:"GRÁTIS PARA TI",done:"FEITO",todo:"A FAZER",k1t:"Proprietário grátis — reconhecimento automático no bot",k1p:"Nenhuma chave nesta página: no bot ligado, o servidor comparará o ID do Telegram de quem abrir a conversa com o do proprietário e desbloqueará tudo grátis só para ele. Enquanto o bot não estiver ligado, nesta prévia valem para todos os preços em Estrelas.",k2t:"Preços para os outros — só Estrelas",k2p:"Quem não tiver a chave vê os pacotes e as fases aos preços em Estrelas do Privé (49 / 99 ★ por fase, pacotes de 79 a 199 ★). Sem desbloqueios gratuitos para convidados.",k3t:"Token do bot do Telegram — só tu o podes criar",k3p:"Ninguém o pode criar por ti: no Telegram abre @BotFather, faz /newbot, nome Velvet AI e utilizador terminado em bot. O token vai só para o servidor do bot, nunca para esta página nem para conversas.",k4t:"Chave de IA — só tu a crias, grátis para começar",k4p:"A chave do modelo de IA cria-se a partir da conta do proprietário no site do fornecedor escolhido (planos gratuitos para começar). Também vai só para o servidor do bot."},
+ru:{btn:"Владелец",btn_on:"Владелец ✓",banner_t:"Режим владельца включён",banner_p:"Для вас всё бесплатно: пакеты, чувственный этап и бельё уже открыты, без Звёзд. Остальные продолжают платить Звёздами.",off:"Выключить режим владельца",section:"Владелец: бесплатно для вас, Звёзды для остальных",modal_t:"Доступ владельца",modal_p:"Здесь не нужно вводить ключ: когда Telegram-бот будет подключён, владелец будет автоматически узнан по его Telegram ID на стороне сервера и получит всё бесплатно. Все остальные будут платить Звёздами. Ключ, записанный на этой странице, мог бы прочитать любой, поэтому его здесь нет.",ph:"Ваш ключ владельца",err:"Неверный ключ. Попробуйте ещё раз.",confirm:"Понятно",cancel:"Отмена",toast_on:"Режим владельца включён: всё бесплатно для вас",toast_off:"Режим владельца выключен",free_you:"БЕСПЛАТНО ДЛЯ ВАС",done:"ГОТОВО",todo:"НУЖНО СДЕЛАТЬ",k1t:"Владелец бесплатно — автоматическое распознавание в боте",k1p:"Никакого ключа на этой странице: в подключённом боте сервер сравнит Telegram ID открывшего чат с ID владельца и бесплатно откроет всё только для него. Пока бот не подключён, в этом превью для всех действуют цены в Звёздах.",k2t:"Цены для остальных — только Звёзды",k2p:"Без ключа пакеты и этапы стоят по ценам Привата в Звёздах (49 / 99 ★ за этап, пакеты от 79 до 199 ★). Бесплатных открытий для гостей нет.",k3t:"Токен Telegram-бота — создать можете только вы",k3p:"Никто не создаст его за вас: в Telegram откройте @BotFather, выполните /newbot, имя Velvet AI и имя пользователя на bot. Токен ставится только на сервер бота, никогда на эту страницу и не в чаты.",k4t:"Ключ ИИ — создаёте только вы, бесплатно на старте",k4p:"Ключ модели ИИ создаётся из аккаунта владельца на сайте выбранного провайдера (бесплатные тарифы для старта). Он тоже ставится только на сервер бота."}
+};
+function OT(){ return OWNER_T[state.lang] || OWNER_T.it; }
+function isOwner(){ return !!state.owner; }
+var PACKS = [
+  {id:"pack1", price:49,  was:98,  keys:["luna2","mia2"]},
+  {id:"pack2", price:119, was:296, keys:["luna2","luna3","mia2","mia3"], best:true},
+  {id:"pack3", price:149, was:199, keys:["luna2","luna3","mia2","mia3"], offer:true}
+];
+var STAR_PACKS = [100, 300, 1000];
+var STAGE_PRICE = {2:49, 3:99};
+
+function T(){ return I18N[state.lang]; }
+function C(c){ return c.L[state.lang] || c.L.it; }
+function byId(id){ return document.getElementById(id); }
+function fill(str, c, extra){
+  var out = str.replace(/\{her\}/g, c ? c.id.charAt(0).toUpperCase()+c.id.slice(1) : "")
+               .replace(/\{city\}/g, c ? c.city : "")
+               .replace(/\{age\}/g, c ? c.age : "");
+  if(extra){ for(var k in extra) out = out.replace(new RegExp("\\{"+k+"\\}","g"), extra[k]); }
+  return out;
+}
+function toast(msg){
+  var t = byId("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* ---------- Views / tabs ---------- */
+function showView(name){
+  var views = document.querySelectorAll(".view");
+  for(var i=0;i<views.length;i++) views[i].classList.toggle("active", views[i].id === "view-"+name);
+  var tabs = document.querySelectorAll(".tab");
+  for(var j=0;j<tabs.length;j++) tabs[j].classList.toggle("active", tabs[j].getAttribute("data-view") === name);
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ---------- Cards ---------- */
+function cardHTML(c){
+  var d = C(c), t = T();
+  var fav = state.favs[c.id] ? " on" : "";
+  var status = c.online
+    ? '<span class="online"><i></i>'+t.online_now+'</span>'
+    : '<span class="online away"><i></i>'+t.away+'</span>';
+  var tags = d.tr.map(function(x){ return "<span>"+x+"</span>"; }).join("");
+  return '<article class="card">'
+    + '<button class="card-photo" type="button" data-open="'+c.id+'" aria-label="'+c.id+'">'
+    + '<img src="'+c.img+'" alt="'+c.id+', '+c.age+' — '+c.city+'">'+status+'</button>'
+    + '<button class="fav-btn'+fav+'" type="button" data-fav="'+c.id+'" aria-label="♥">'+HEART+'</button>'
+    + '<div class="card-body">'
+    + '<div class="card-name">'+capitalize(c.id)+' <small>'+c.age+' '+t.years+'</small></div>'
+    + '<div class="card-place">'+c.city.toUpperCase()+'</div>'
+    + '<p class="card-tag">'+d.t+'</p>'
+    + '<div class="tags">'+tags+'</div>'
+    + '<div class="card-actions">'
+    + '<button class="card-chat" type="button" data-chat="'+c.id+'">'+t.chat_btn+'</button>'
+    + '</div></div></article>';
+}
+function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+function filtered(){
+  var q = state.query.trim().toLowerCase();
+  return CHARS.filter(function(c){
+    var d = C(c);
+    var okCat = state.cat === "tutte" || c.cat === state.cat;
+    var hay = (c.id+" "+c.city+" "+d.t+" "+d.tr.join(" ")).toLowerCase();
+    return okCat && (!q || hay.indexOf(q) !== -1);
+  });
+}
+function renderGrid(){
+  var list = filtered(), t = T();
+  byId("grid").innerHTML = list.map(cardHTML).join("");
+  byId("emptyDiscover").classList.toggle("show", list.length === 0);
+  byId("resultCount").textContent = list.length + " " + (list.length === 1 ? t.present1 : t.present);
+}
+function renderFavs(){
+  var t = T();
+  var list = CHARS.filter(function(c){ return state.favs[c.id]; });
+  byId("favGrid").innerHTML = list.map(cardHTML).join("");
+  byId("emptyFavs").classList.toggle("show", list.length === 0);
+  byId("favCount").textContent = list.length ? list.length + " " + (list.length === 1 ? t.saved1 : t.saved) : "";
+  var badge = byId("favBadge");
+  badge.textContent = list.length;
+  badge.classList.toggle("show", list.length > 0);
+}
+function bindCards(root){
+  var opens = root.querySelectorAll("[data-open]");
+  for(var i=0;i<opens.length;i++) opens[i].addEventListener("click", function(){ openSheet(this.getAttribute("data-open")); });
+  var favs = root.querySelectorAll("[data-fav]");
+  for(var j=0;j<favs.length;j++) favs[j].addEventListener("click", function(e){ e.stopPropagation(); toggleFav(this.getAttribute("data-fav")); });
+  var chats = root.querySelectorAll("[data-chat]");
+  for(var k=0;k<chats.length;k++) chats[k].addEventListener("click", function(){ openChat(this.getAttribute("data-chat")); });
+}
+function toggleFav(id){
+  state.favs[id] = !state.favs[id];
+  if(!state.favs[id]) delete state.favs[id];
+  renderGrid(); renderFavs(); bindCards(byId("grid")); bindCards(byId("favGrid"));
+  syncSheetFav();
+}
+
+/* ---------- Daily novelty banner ---------- */
+function renderDaily(){
+  var old = byId("dailyBanner"); if(old) old.parentNode.removeChild(old);
+  var t = T();
+  var day = Math.floor(Date.now() / 86400000);
+  var feat = day % 2 === 0 ? CHARS[0] : CHARS[1];
+  var div = document.createElement("div");
+  div.id = "dailyBanner";
+  div.style.cssText = "background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:14px 16px;margin-bottom:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap";
+  var dateStr = new Date().toLocaleDateString(state.lang === "en" ? "en-GB" : state.lang, {day:"numeric", month:"long"});
+  div.innerHTML = '<div style="flex:1;min-width:180px"><div style="font-size:.72rem;letter-spacing:.22em;color:var(--gold);font-weight:600">'+t.daily_kicker.toUpperCase()+' · '+dateStr+'</div>'
+    + '<p style="font-size:.92rem;color:var(--ink-soft);line-height:1.5;margin-top:4px">'+(feat.id === "luna" ? t.daily_luna : t.daily_mia)+'</p></div>'
+    + '<button class="pack-btn" type="button" id="dailyBtn">'+t.daily_btn+'</button>';
+  var view = byId("view-discover");
+  view.insertBefore(div, view.firstChild);
+  byId("dailyBtn").addEventListener("click", function(){ showView("prive"); });
+}
+
+/* ---------- Privé: packs & galleries ---------- */
+function packOwned(p){ return p.keys.every(function(k){ return state.unlocked[k]; }); }
+function renderPacks(){
+  var t = T(), wrap = byId("packs"); wrap.innerHTML = "";
+  PACKS.forEach(function(p, idx){
+    var owned = packOwned(p);
+    var save = Math.round((1 - p.price / p.was) * 100);
+    var row = document.createElement("div"); row.className = "pack";
+    var badge = p.best ? ' <span class="pack-badge">'+t.best_value+'</span>' : "";
+    var offerLine = p.offer ? '<div style="font-size:.8rem;color:var(--wine);font-weight:600;margin-top:3px">'+t.offer_badge+' · '+t.ends_in+' <span class="cd">--:--:--</span></div>' : "";
+    var priceHTML = '<div class="pack-price">'+STAR+p.price+'</div>';
+    var btnLabel = owned ? t.owned : t.unlock_btn;
+    row.innerHTML = '<div class="pack-info"><h3>'+t["pack"+(idx+1)+"_name"]+badge+'</h3><p>'+t["pack"+(idx+1)+"_desc"]+'</p>'
+      + '<p style="font-size:.8rem;color:var(--ink-faint)">'+t.per_value+' '+p.was+' ★ · −'+save+'%</p>'+offerLine+'</div>'
+      + priceHTML
+      + '<button class="pack-btn'+(owned ? " owned" : "")+'" type="button">'+btnLabel+'</button>';
+    if(!owned){
+      row.querySelector(".pack-btn").addEventListener("click", function(){
+        askUnlock(t["pack"+(idx+1)+"_name"], p.price, function(){
+          p.keys.forEach(function(k){ state.unlocked[k] = true; });
+          renderPrive();
+        });
+      });
+    }
+    wrap.appendChild(row);
+  });
+}
+function stageHTML(c, n){
+  var t = T(), key = c.id + n, un = !!state.unlocked[key];
+  var label = n === 1 ? t.stage1 : (n === 2 ? t.stage2 : t.stage3);
+  if(n === 1){
+    return '<div class="stage"><img src="'+c.img+'" alt="'+c.id+' — '+label+'"><span class="stage-free">'+t.free_badge+'</span><span class="stage-label">'+label+'</span></div>';
+  }
+  if(n === 2){
+    if(un) return '<div class="stage"><img src="'+c.img2+'" alt="'+c.id+' — '+label+'"><span class="stage-open-badge">'+t.open_badge+'</span><span class="stage-label">'+label+'</span></div>';
+    return '<div class="stage locked"><img src="'+c.img2+'" alt=""><div class="stage-lock">'+LOCK
+      + '<button class="unlock-btn" type="button" data-unlock="'+key+'">'+STAR+STAGE_PRICE[2]+' '+t.stars+'</button></div><span class="stage-label">'+label+'</span></div>';
+  }
+  /* stage 3: lingerie — velvet curtain teaser in this web preview */
+  if(un){
+    return '<div class="stage wide"><div class="curtain"></div><div class="stage-reveal show"><strong>'+t.stage3_title+'</strong><span>'+t.stage3_text+'</span></div><span class="stage-label">'+label+'</span></div>';
+  }
+  return '<div class="stage wide"><div class="curtain"></div><div class="stage-lock">'+LOCK
+    + '<span class="stage-tease">'+(t.stage3_tease || "")+'</span>'
+    + '<button class="unlock-btn" type="button" data-unlock="'+key+'">'+STAR+STAGE_PRICE[3]+' '+t.stars+'</button></div><span class="stage-label">'+label+'</span></div>';
+}
+function renderStarPacks(){
+  var t = T(), wrap = byId("starPacks"); if(!wrap) return; wrap.innerHTML = "";
+  STAR_PACKS.forEach(function(amount){
+    var row = document.createElement("div"); row.className = "pack";
+    var badge = amount === 300 ? ' <span class="pack-badge">'+t.best_value+'</span>' : "";
+    row.innerHTML = '<div class="pack-info"><h3>'+amount+' '+t.stars+badge+'</h3><p>Telegram Stars</p></div>'
+      + '<div class="pack-price">'+STAR+amount+'</div>'
+      + '<button class="pack-btn" type="button">'+(t.buy_btn || "Telegram")+'</button>';
+    row.querySelector(".pack-btn").addEventListener("click", function(){
+      toast(amount + " ★ · Telegram @VelvetAIHotBot");
+    });
+    wrap.appendChild(row);
+  });
+}
+function stageExtraHTML(c){
+  var t = T(), key = c.id + 2, un = !!state.unlocked[key];
+  var label = t.stage2 + " · " + (t.extra_shot || "Extra");
+  if(un) return '<div class="stage"><img src="'+c.img2+'" alt="'+c.id+' — '+label+'" style="object-position:center 88%"><span class="stage-open-badge">'+t.open_badge+'</span><span class="stage-label">'+label+'</span></div>';
+  return '<div class="stage locked"><img src="'+c.img2+'" alt="" style="object-position:center 88%"><div class="stage-lock">'+LOCK
+    + '<button class="unlock-btn" type="button" data-unlock="'+key+'">'+STAR+STAGE_PRICE[2]+' '+t.stars+'</button></div><span class="stage-label">'+label+'</span></div>';
+}
+function renderPrive(){
+  renderPacks();
+  renderStarPacks();
+  var bt = byId("bundlesTitle"); if(bt) bt.textContent = T().bundles_title || "Pacchetti";
+  var st2 = byId("starPacksTitle"); if(st2) st2.textContent = T().stars_title || "Stelle";
+  var t = T(), wrap = byId("stripList"); wrap.innerHTML = "";
+  CHARS.filter(function(c){ return c.prive; }).forEach(function(c){
+    var card = document.createElement("div"); card.className = "strip-card";
+    card.innerHTML = '<div class="strip-head"><h3>'+capitalize(c.id)+'</h3><span>'+t.gallery_of+' '+c.city+'</span></div>'
+      + '<div class="stages">'+stageHTML(c,1)+stageHTML(c,2)+stageExtraHTML(c)+stageHTML(c,3)+'</div>';
+    wrap.appendChild(card);
+  });
+  byId("priveSoon").textContent = t.prive_soon;
+  var btns = wrap.querySelectorAll("[data-unlock]");
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener("click", function(){
+      var key = this.getAttribute("data-unlock");
+      var n = key.slice(-1), cid = key.slice(0, -1);
+      var label = n === "2" ? T().stage2 : T().stage3;
+      askUnlock(capitalize(cid)+" — "+label, STAGE_PRICE[n], function(){
+        state.unlocked[key] = true; renderPrive();
+      });
+    });
+  }
+}
+
+/* ---------- Unlock modal ---------- */
+var pendingUnlock = null;
+function askUnlock(title, price, fn){
+  if(fn) fn();
+  toast(T().toast_unlocked);
+}
+byId("modalCancel").addEventListener("click", function(){ byId("unlockModal").classList.remove("open"); pendingUnlock = null; });
+byId("unlockModal").addEventListener("click", function(e){ if(e.target === this){ this.classList.remove("open"); pendingUnlock = null; } });
+byId("modalConfirm").addEventListener("click", function(){
+  byId("unlockModal").classList.remove("open");
+  if(pendingUnlock) pendingUnlock();
+  pendingUnlock = null;
+  toast(T().toast_unlocked);
+});
+
+/* ---------- Offer countdown (ends at local midnight) ---------- */
+function tickCountdown(){
+  var now = new Date();
+  var end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+  var s = Math.max(0, Math.floor((end - now) / 1000));
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  var str = (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
+  var cds = document.querySelectorAll(".cd");
+  for(var i=0;i<cds.length;i++) cds[i].textContent = str;
+}
+setInterval(tickCountdown, 1000);
+
+/* ---------- Profile sheet ---------- */
+function openSheet(id){
+  var c = CHARS.filter(function(x){ return x.id === id; })[0];
+  if(!c) return;
+  state.current = c;
+  var d = C(c), t = T();
+  byId("sheetImg").src = c.img;
+  byId("sheetName").innerHTML = capitalize(c.id) + " <small>" + c.age + " " + t.years + "</small>";
+  byId("sheetPlace").textContent = c.city.toUpperCase() + " · " + (c.online ? t.online_now : t.away);
+  byId("sheetBio").textContent = d.b;
+  byId("sheetTraits").innerHTML = d.tr.map(function(x){ return "<span>"+x+"</span>"; }).join("");
+  byId("sheetPassions").innerHTML = d.pa.map(function(x){ return "<span>"+x+"</span>"; }).join("");
+  syncSheetFav();
+  byId("sheet").classList.add("open");
+}
+function syncSheetFav(){
+  if(state.current) byId("sheetFav").classList.toggle("on", !!state.favs[state.current.id]);
+}
+function closeSheet(){ byId("sheet").classList.remove("open"); }
+byId("sheetClose").addEventListener("click", closeSheet);
+byId("sheet").addEventListener("click", function(e){ if(e.target === this) closeSheet(); });
+byId("sheetFav").addEventListener("click", function(){ if(state.current) toggleFav(state.current.id); });
+byId("sheetChat").addEventListener("click", function(){ if(state.current){ closeSheet(); openChat(state.current.id); } });
+byId("sheetPrive").addEventListener("click", function(){ closeSheet(); showView("prive"); });
+
+/* ---------- Info view ---------- */
+function stepsHTML(arr){
+  return arr.map(function(s, i){
+    return '<div class="step"><div class="step-num">'+(i+1)+'</div><div><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div></div>';
+  }).join("");
+}
+function renderInfo(){
+  var t = T();
+  byId("howSteps").innerHTML = stepsHTML(t.how_steps);
+  byId("aboutNote").innerHTML = t.about_html || "";
+  byId("starsHelpNote").innerHTML = t.stars_help_html || "";
+  byId("helpNote").innerHTML = t.help_html || "";
+  byId("rulesNote").innerHTML = t.rules_html;
+  byId("footerNote").innerHTML = t.footer_html;
+}
+
+/* ---------- Chat: contextual preview engine ---------- */
+function openChat(id){
+  var c = CHARS.filter(function(x){ return x.id === id; })[0];
+  if(!c) return;
+  state.current = c;
+  state.chat = { turns:0, userName:null, lastTopic:null, used:{}, greeted:false };
+  byId("chatImg").src = c.img;
+  byId("chatName").textContent = capitalize(c.id) + ", " + c.age;
+  byId("chatStatus").textContent = c.online ? T().chat_online : T().chat_away;
+  byId("chatBody").innerHTML = "";
+  renderQuicks();
+  byId("chat").classList.add("open");
+  pushHer(C(c).g);
+  state.chat.greeted = true;
+}
+function closeChat(){ byId("chat").classList.remove("open"); }
+byId("chatBack").addEventListener("click", closeChat);
+function renderQuicks(){
+  var wrap = byId("chatQuick"); wrap.innerHTML = "";
+  T().quicks.forEach(function(q){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "quick"; b.textContent = q;
+    b.addEventListener("click", function(){ sendUser(q); });
+    wrap.appendChild(b);
+  });
+}
+function bubble(text, cls){
+  var d = document.createElement("div");
+  d.className = "msg " + cls; d.textContent = text;
+  byId("chatBody").appendChild(d);
+  byId("chatBody").scrollTop = byId("chatBody").scrollHeight;
+  return d;
+}
+function pushHer(text){ bubble(text, "her"); }
+function pick(pool, key, sess){
+  if(!pool || !pool.length) return "";
+  sess.used[key] = (sess.used[key] || 0);
+  var idx = sess.used[key] % pool.length;
+  sess.used[key]++;
+  return pool[idx];
+}
+function analyze(raw, c){
+  var sess = state.chat, L = CHAT[state.lang] || CHAT.it, t = raw.trim(), low = " " + t.toLowerCase() + " ";
+  /* name capture */
+  if(!sess.userName){
+    for(var i=0;i<L.nameRe.length;i++){
+      var m = t.match(L.nameRe[i]);
+      if(m && m[1]){ sess.userName = m[1].charAt(0).toUpperCase() + m[1].slice(1); return fill(pick(L.nameOk, "nameOk", sess), c, {name:sess.userName}); }
+    }
+  }
+  var isQ = t.indexOf("?") !== -1 || L.qStart.some(function(w){ return t.toLowerCase().indexOf(w) === 0; });
+  var order = ["bye","photo","compliment","love","sad","happy","tired","thanks","laugh","about","hello"];
+  for(var j=0;j<order.length;j++){
+    var cat = L.cats[order[j]];
+    if(cat && cat.kw.some(function(k){ return low.indexOf(k) !== -1; })){
+      if(order[j] !== "hello") sess.lastTopic = t.length > 60 ? t.slice(0, 60) + "…" : t;
+      return fill(pick(cat.r, order[j], sess), c, {name: sess.userName || ""});
+    }
+  }
+  if(isQ) return fill(pick(L.question, "question", sess), c, {name: sess.userName || ""});
+  /* fallback: character voice, with short memory touches */
+  sess.turns++;
+  var d = C(c);
+  var pool = (d.d || []).concat(L.fallback);
+  var reply = fill(pick(pool, "def_" + c.id, sess), c, {name: sess.userName || ""});
+  if(sess.turns === 2 && sess.lastTopic) reply += " " + L.topicBack.replace("{topic}", sess.lastTopic);
+  else if(sess.turns === 3 && !sess.userName) reply += " " + L.askName;
+  else if(sess.userName && sess.turns > 3 && sess.turns % 3 === 0) reply = sess.userName + "… " + reply.charAt(0).toLowerCase() + reply.slice(1);
+  if(t.length > 40 && !sess.lastTopic) sess.lastTopic = t.slice(0, 60);
+  return reply;
+}
+function sendUser(text){
+  var c = state.current; if(!c || !text || !text.trim()) return;
+  bubble(text.trim(), "me");
+  byId("chatInput").value = "";
+  var typing = bubble(capitalize(c.id) + " " + T().typing, "her typing");
+  var reply = analyze(text, c);
+  setTimeout(function(){
+    typing.parentNode && typing.parentNode.removeChild(typing);
+    pushHer(reply);
+  }, 900);
+}
+byId("chatForm").addEventListener("submit", function(e){ e.preventDefault(); sendUser(byId("chatInput").value); });
+
+/* ---------- Language ---------- */
+function applyLang(lang){
+  state.lang = I18N[lang] ? lang : "it";
+  document.documentElement.lang = state.lang;
+  var sels = document.querySelectorAll(".lang-sync");
+  for(var i=0;i<sels.length;i++) sels[i].value = state.lang;
+  var t = T();
+  var nodes = document.querySelectorAll("[data-i18n]");
+  for(var a=0;a<nodes.length;a++){ var k = nodes[a].getAttribute("data-i18n"); if(t[k]) nodes[a].textContent = t[k]; }
+  var htmlNodes = document.querySelectorAll("[data-i18n-html]");
+  for(var b=0;b<htmlNodes.length;b++){ var k2 = htmlNodes[b].getAttribute("data-i18n-html"); if(t[k2]) htmlNodes[b].innerHTML = t[k2]; }
+  var phNodes = document.querySelectorAll("[data-i18n-ph]");
+  for(var e=0;e<phNodes.length;e++){ var k3 = phNodes[e].getAttribute("data-i18n-ph"); if(t[k3]) phNodes[e].setAttribute("placeholder", t[k3]); }
+  renderDaily(); renderGrid(); renderFavs(); renderPrive(); renderInfo();
+  bindCards(byId("grid")); bindCards(byId("favGrid"));
+  tickCountdown();
+  if(byId("chat").classList.contains("open")) renderQuicks();
+}
+var langSels = document.querySelectorAll(".lang-sync");
+for(var s=0;s<langSels.length;s++) langSels[s].addEventListener("change", function(){ applyLang(this.value); });
+
+/* ---------- Global bindings ---------- */
+var tabs = document.querySelectorAll(".tab");
+for(var i=0;i<tabs.length;i++) tabs[i].addEventListener("click", function(){ showView(this.getAttribute("data-view")); });
+byId("ctaGirls").addEventListener("click", function(){ showView("discover"); byId("view-discover").scrollIntoView({behavior:"smooth"}); });
+byId("ctaPrive").addEventListener("click", function(){ showView("prive"); });
+byId("starsChip").addEventListener("click", function(){ showView("prive"); });
+byId("search").addEventListener("input", function(){ state.query = this.value; renderGrid(); bindCards(byId("grid")); });
+var chips = document.querySelectorAll(".chip");
+for(var j=0;j<chips.length;j++) chips[j].addEventListener("click", function(){
+  for(var x=0;x<chips.length;x++) chips[x].classList.remove("active");
+  this.classList.add("active");
+  state.cat = this.getAttribute("data-cat");
+  renderGrid(); bindCards(byId("grid"));
+});
+
+/* ---------- Age gate ---------- */
+byId("gateYes").addEventListener("click", function(){
+  byId("gate").classList.add("hidden");
+  byId("app").setAttribute("aria-hidden", "false");
+});
+byId("gateNo").addEventListener("click", function(){
+  byId("gateMain").classList.add("hide");
+  byId("gateDenied").classList.add("show");
+});
+byId("gateBack").addEventListener("click", function(){
+  byId("gateMain").classList.remove("hide");
+  byId("gateDenied").classList.remove("show");
+});
+
+/* ---------- Init ---------- */
+applyLang("it");
+</script>
+<script>document.querySelectorAll("img[data-imgkey]").forEach(function(im){im.src=window.__VA[im.getAttribute("data-imgkey")];});</script>
+</body>
+</html>
