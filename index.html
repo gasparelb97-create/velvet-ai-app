@@ -1166,7 +1166,7 @@ function deliverReal(p, viaCredit){
   if(fn) fn();
   renderBalance(); saveSession();
   toast(T().toast_unlocked);
-  if(p.product === "photo" && viaCredit) setTimeout(function(){ consumePhotoCredit(null); }, 650);
+  /* Credito foto: lo scala SOLO il cassiere, a foto Gemini riuscita. */
 }
 function openInvoiceFlow(p){
   var ct = CT(), wa = tgWebApp();
@@ -1475,14 +1475,28 @@ function renderStarPacks(){
    Senza pagamento non manda foto e non alza il livello; dopo lo sblocco la
    foto arriva davvero in chat e il tono Premium si attiva per la sessione. */
 function PAYL(){ return PAY[state.lang] || PAY.it; }
+/* Richiesta VISIVA spinta (spogliati/strip/lingerie/nuda), in tutte le lingue
+   dell'app e non solo quella dell'interfaccia: e' contenuto Premium da 149
+   Stelle, MAI una foto generica da 49 ne' un credito foto. Controllata per
+   prima, perche' le liste foto contengono anche "spoglia"/"strip" e prima
+   "Spogliati" finiva nel flusso foto normale (screenshot 11/12). */
+function isSpicyReq(text){
+  var low = " " + (text || "").toLowerCase() + " ";
+  var kw = ["spoglia","striptease","strip-tease","strip","togliti","togli tutto","nuda","nudo","lingerie","intimo",
+    "undress","naked","nude","take it off","take off your","desnúd","desnud","lencería","lenceria","quítate","quitate","desvist",
+    "déshabille","deshabille"," nue","ausziehen","zieh dich aus","nackt","dessous","despe"," nua","tira a roupa",
+    "раздень","голая","голой","бельё","белье","стриптиз"];
+  return kw.some(function(k){ return low.indexOf(k) !== -1; });
+}
 function detectIntent(text){
   var low = " " + text.toLowerCase() + " ";
   var P = PAYL();
+  if(isSpicyReq(text)) return "spicy";
   if(P.photoKw.some(function(k){ return low.indexOf(k) !== -1; })) return "photo";
   if(P.hotKw.some(function(k){ return low.indexOf(k) !== -1; })) return "hot";
   return null;
 }
-function photoUnlocked(c){ return isOwner() || state.premium || !!state.unlocked[c.id + "photo"]; }
+function photoUnlocked(c){ return isOwner() || state.premium || state.photoCredits > 0; }
 function scrollChat(){ var b = byId("chatBody"); b.scrollTop = b.scrollHeight; }
 /* ================= Set foto + generazione AI sul momento =================
    Ogni ragazza ha un SET di 3 scatti pronti (abiti/ambientazioni diverse) e
@@ -1519,6 +1533,17 @@ pt:{prep:"Um momento, lindo… vou preparar-me e tirar a foto exatamente como pe
 ru:{prep:"Минутку, красавчик… я подготовлюсь и сделаю фото именно так, как ты просил 📸",near:["Это та, что у меня уже была готова, красавчик… а для той, что хочешь ты, я как следует подготовлюсь и пришлю её через минутку 😘","Подожди, любимый: это фото, которое у меня было готово в альбоме… то, о котором ты просил, другое — дай мне минутку, я подготовлюсь и сниму его именно так, как ты хочешь."]}
 };
 function PX(){ return PHOTOX[state.lang] || PHOTOX.it; }
+/* Didascalia in personaggio per la foto Premium: prima la foto generata
+   arrivava muta, senza una parola di lei. Sensuale, mai esplicita. */
+var SPICYCAP = {
+it:["Ecco… mi sono preparata solo per te. Lingerie, luce calda e niente fretta: guardami bene, bello. 😘","Come mi hai chiesto… questo è il mio lato Premium. Elegante, ma decisamente meno timida. Ti piace?"],
+en:["Here I am… I got ready just for you. Lingerie, warm light and no hurry: look at me properly, handsome. 😘","Just as you asked… this is my Premium side. Elegant, but much less shy. Do you like it?"],
+es:["Aquí estoy… me preparé solo para ti. Lencería, luz cálida y sin prisas: mírame bien, guapo. 😘"],
+fr:["Me voilà… je me suis préparée rien que pour toi. Lingerie, lumière chaude et sans hâte : regarde-moi bien. 😘"],
+de:["Da bin ich… nur für dich bereit gemacht. Dessous, warmes Licht und keine Eile: sieh mich richtig an. 😘"],
+pt:["Aqui estou… preparei-me só para ti. Lingerie, luz quente e sem pressas: olha bem para mim, lindo. 😘"],
+ru:["Вот я… подготовилась только для тебя. Бельё, тёплый свет и никакой спешки: посмотри на меня как следует. 😘"]};
+function spicyCaption(c){ return fill(pick(SPICYCAP[state.lang] || SPICYCAP.it, "spcap", state.chat), c, {}); }
 /* Concetti fotografici: parole chiave multilingua -> frammento inglese per il
    prompt AI + tag che uno scatto pronto deve avere per "coprire" il concetto.
    La richiesta grezza dell'utente NON entra mai nel prompt: passano solo
@@ -1532,7 +1557,7 @@ var PHOTO_CONCEPTS = [
  {id:"purple", kw:["viola","purple","morado","violet","lila","roxo","roxa","фиолет"], tags:["viola","purple"], en:"wearing a deep purple satin evening dress"},
  {id:"gold", kw:["oro","gold","dorado","dorada","golden","золотой","золотая"], tags:["oro","gold"], en:"wearing a champagne gold satin evening dress"},
  {id:"pink", kw:["rosa","pink","rose","розов"], tags:["rosa","pink"], en:"wearing a soft rose pink satin dress"},
- {id:"lingerie", kw:["lingerie","intimo","lencería","lenceria","dessous","бельё","белье","nuda","nudo","naked","desnuda","desnudo","nue","nackt","nua","nu ","голая","голой","spoglia","spogliati","undress","strip"], tags:["lingerie"], en:"wearing elegant classy black lace lingerie, tasteful fashion-editorial style, sensual but fully tasteful"},
+ {id:"lingerie", kw:["lingerie","intimo","lencería","lenceria","dessous","бельё","белье","nuda","nudo","naked","desnuda","desnudo","nue","nackt","nua","nu ","голая","голой","spoglia","spogliati","undress","strip"], tags:["lingerie"], en:"wearing an opaque elegant black lace lingerie set, supportive bra and high-waisted briefs fully covering her chest and hips, tasteful fashion-editorial boudoir style"},
  {id:"swim", kw:["bikini","costume","swimsuit","traje de baño","maillot","badeanzug","купальник"], tags:["bikini","costume"], en:"wearing an elegant designer swimsuit"},
  {id:"pyjamas", kw:["pigiama","pyjama","pijama","пижам"], tags:["pigiama","pyjama"], en:"wearing elegant champagne silk pyjamas"},
  {id:"satin", kw:["raso","satin","satén","saten","cetim","атлас"], tags:["raso","satin"], en:null},
@@ -1594,37 +1619,6 @@ function chooseSetPhoto(c, concepts){
   }
   return best;
 }
-function buildAiPhotoUrl(c, concepts){
-  var outfit = null, place = null, extra = [];
-  concepts.forEach(function(k){
-    if(k.id === "red" || k.id === "black" || k.id === "white" || k.id === "green" || k.id === "purple" || k.id === "gold" || k.id === "pink" || k.id === "lingerie" || k.id === "swim" || k.id === "lace" || k.id === "pyjamas"){ if(k.en && !outfit) outfit = k.en; }
-    else if(k.id === "sea" || k.id === "terrace" || k.id === "lounge" || k.id === "ballroom" || k.id === "pool" || k.id === "bedroom"){ if(k.en && !place) place = k.en; }
-    else if(k.en) extra.push(k.en);
-  });
-  if(!outfit) outfit = "wearing an elegant sensual satin slip dress";
-  if(!place) place = "in a luxurious candlelit lounge with velvet sofas";
-  var prompt = "Photorealistic portrait of " + (c.look || ("a beautiful adult Italian woman, " + capitalize(c.id))) + ", " + outfit + ", " + place + (extra.length ? ", " + extra.join(", ") : "") + ", waist-up shot, face clearly visible and in sharp focus, warm cinematic light, elegant, tasteful, high detail";
-  var seed = Math.floor(Math.random() * 999999) + 1;
-  return "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=768&height=1152&seed=" + seed + "&nologo=true";
-}
-/* FILIGRANA: nologo=true non basta — Pollinations a volte stampa comunque
-   "pollinations.ai" in basso a destra. Appena un'immagine generata è
-   caricata (con CORS, così il canvas può leggerla), la si ritaglia via
-   canvas tagliando la fascia inferiore (~12% dell'altezza) e si consegna e
-   si SALVA nella conversazione la versione ritagliata (data URL). Se il
-   canvas fallisce (CORS/canvas non leggibile), si ripiega sull'URL
-   originale: la foto arriva comunque, mai un buco in chat. */
-function stripWatermark(img, url, done){
-  try{
-    var w = img.naturalWidth, h = img.naturalHeight;
-    if(!w || !h){ done(url); return; }
-    var keep = Math.round(h * 0.88);
-    var cv = document.createElement("canvas");
-    cv.width = w; cv.height = keep;
-    cv.getContext("2d").drawImage(img, 0, 0, w, keep, 0, 0, w, keep);
-    done(cv.toDataURL("image/jpeg", 0.92));
-  }catch(e){ done(url); }
-}
 function photoBubble(c, src){
   var d = document.createElement("div");
   d.className = "msg her photo";
@@ -1658,73 +1652,65 @@ function deliverSetPhoto(c, req, concepts, sayNear, exactShot){
     saveSession();
   }, 550);
 }
-function sendPhoto(c, req){
-  if(typeof req !== "string") req = (state.chat && state.chat.pendingPhotoReq) || "";
-  /* PRIMA i descrittori specifici della richiesta (abbigliamento, colori,
-     ambientazione): decidono loro il percorso, mai il contrario.
-     - descrittori + scatto che li copre tutti -> quello scatto, esatto;
-     - descrittori senza copertura reale -> SOLO generazione sul momento;
-     - nessun descrittore -> rotazione del set come sempre. */
-  var concepts = photoConcepts(req);
-  if(concepts.length){
-    var cover = coveringShot(c, concepts);
-    if(cover){ deliverSetPhoto(c, req, concepts, false, cover); return; }
-  } else {
-    deliverSetPhoto(c, req, concepts, false); return;
-  }
-  var url = buildAiPhotoUrl(c, concepts);
-  /* Stato "si sta preparando…": bolla transitoria con indicatore, NON entra
-     nella conversazione salvata; sparisce quando la foto generata arriva. */
+
+/* Foto vera dentro Telegram: SEMPRE Gemini lato cassiere, con la foto
+   originale del personaggio come riferimento d'identita', solo dopo
+   pagamento verificato dal server (proprietario gratis). Nessuna chiave in
+   pagina, nessun altro generatore, nessuna sostituzione in silenzio: se il
+   modello rifiuta o la quota/fatturazione Google non lo permette, lei lo
+   dice e il credito resta intatto (lo scala il server solo a successo). */
+var PHOTOERR = {
+it:{refused:"Questa così non riesco a scattarla, bello… e non ti mando una foto finta al suo posto. Chiedimi un abito, un luogo, un'atmosfera: lì ti sorprendo. Il tuo credito non è stato toccato.",billing:"Il mio studio fotografico è fermo in questo momento (quota del servizio immagini). Non ho scalato nessun credito: riprova più tardi, bello.",limit:"Per oggi ho scattato abbastanza foto, bello: ci rivediamo domani. Nessun credito scalato.",generic:"La foto non è riuscita, bello, e non ti mando un ripiego. Nessun credito scalato: riprova tra poco."},
+en:{refused:"I cannot take that one like that, handsome… and I will not send you a fake substitute. Ask me for a dress, a place, a mood: there I will surprise you. Your credit was not touched.",billing:"My photo studio is paused right now (image service quota). No credit was taken: try again later, handsome.",limit:"I have taken enough photos for today, handsome: see you tomorrow. No credit taken.",generic:"The photo did not work, handsome, and I will not send a substitute. No credit taken: try again shortly."}};
+function sendPhotoServer(c, req, spicy, retried){
   var prep = document.createElement("div");
   prep.className = "msg her preparing";
   prep.innerHTML = '<span class="prep-spin"></span><span></span>';
   prep.querySelector("span:last-child").textContent = PX().prep;
-  byId("chatBody").appendChild(prep);
-  scrollChat();
-  var done = false;
-  function removePrep(){ if(prep.parentNode) prep.parentNode.removeChild(prep); }
-  function deliverGenerated(src){
-    if(state.chat) state.chat.lastPhotoSrc = src;
-    photoBubble(c, src);
-    recordMsg({k:"photo", src:src}, c.id);
-    saveSession();
-  }
-  function declaredFallback(){
-    removePrep();
-    deliverSetPhoto(c, req, concepts, true);
-  }
-  var timer = setTimeout(function(){
-    if(done) return; done = true;
-    declaredFallback();
-  }, 20000);
-  /* Caricamento con CORS: serve a poter ritagliare via canvas la fascia
-     con la filigrana prima di mostrare e salvare la foto. */
-  var im = new Image();
-  im.crossOrigin = "anonymous";
-  im.onload = function(){
-    if(done) return; done = true; clearTimeout(timer);
-    removePrep();
-    stripWatermark(im, url, deliverGenerated);
-  };
-  im.onerror = function(){
-    if(done) return;
-    /* Il caricamento CORS può fallire per sole intestazioni mancanti anche
-       se l'immagine esiste: riprovo senza CORS e, se carica, consegno
-       l'URL originale (filigrana possibile ma foto vera). Solo un errore
-       reale fa scattare il fallback dichiarato. */
-    var im2 = new Image();
-    im2.onload = function(){
-      if(done) return; done = true; clearTimeout(timer);
-      removePrep();
-      deliverGenerated(url);
-    };
-    im2.onerror = function(){
-      if(done) return; done = true; clearTimeout(timer);
-      declaredFallback();
-    };
-    im2.src = url;
-  };
-  im.src = url;
+  byId("chatBody").appendChild(prep); scrollChat();
+  function done(){ if(prep.parentNode) prep.parentNode.removeChild(prep); }
+  var wa = tgWebApp();
+  fetch(CASHIER_BASE + "/photo", { method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ girl:c.id, request:req, initData:(wa && wa.initData) || "", guestTest:!!state.guestTest }) })
+  .then(function(r){ return r.json().catch(function(){ return {ok:false,error:"bad"}; }); })
+  .then(function(d){
+    done();
+    if(d && d.ok && d.image){
+      if(typeof d.photo_credits === "number" && !isOwner()){ state.photoCredits = d.photo_credits; renderBalance(); }
+      var src = "data:" + (d.mimeType || "image/png") + ";base64," + d.image;
+      var im = new Image();
+      im.onload = function(){
+        var out = src;
+        try{ var w = Math.min(768, im.naturalWidth), h = Math.round(im.naturalHeight * w / im.naturalWidth);
+          var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+          cv.getContext("2d").drawImage(im, 0, 0, w, h); out = cv.toDataURL("image/jpeg", 0.9); }catch(e){}
+        if(state.chat) state.chat.lastPhotoSrc = out;
+        pushHer(spicy ? spicyCaption(c) : fill(pick(PAYL().photoSent, "psent", state.chat), c, {}));
+        photoBubble(c, out); recordMsg({k:"photo", src:out}, c.id); saveSession();
+      };
+      im.onerror = function(){ pushHer((PHOTOERR[state.lang] || PHOTOERR.en).generic); };
+      im.src = src; return;
+    }
+    var err = (d && d.error) || "generic", E = PHOTOERR[state.lang] || PHOTOERR.en;
+    if((err === "payment_required" || err === "premium_required") && !retried){
+      /* Webhook Telegram forse un attimo indietro: un solo nuovo controllo. */
+      setTimeout(function(){ syncEntitlement(function(){ sendPhotoServer(c, req, spicy, true); }); }, 2000); return;
+    }
+    if(err === "premium_required"){ state.premium = false; spicyFlow(c); return; }
+    if(err === "payment_required"){ offerCard(c, "photo"); return; }
+    pushHer(err === "ai_refused" ? E.refused : err === "ai_billing_or_quota" ? E.billing : err === "daily_limit" ? E.limit : E.generic);
+  })
+  .catch(function(){ done(); pushHer((PHOTOERR[state.lang] || PHOTOERR.en).generic); });
+}
+function sendPhoto(c, req){
+  if(typeof req !== "string") req = (state.chat && state.chat.pendingPhotoReq) || "";
+  var spicy = isSpicyReq(req);
+  /* Chiusura di ogni scorciatoia: credito foto, sblocco foto da 49 o una
+     vecchia offerta ripristinata non consegnano MAI la foto spinta. */
+  if(spicy && !isOwner() && !state.premium){ spicyFlow(c); return; }
+  if(inTelegram()){ sendPhotoServer(c, req, spicy, false); return; }
+  /* Solo anteprima fuori Telegram: scatti pronti del set, nessun generatore. */
+  deliverSetPhoto(c, req, photoConcepts(req), !!photoConcepts(req).length && !coveringShot(c, photoConcepts(req))); return;
 }
 function photoFlow(c){
   if(photoUnlocked(c)){ sendPhoto(c); return; }
@@ -1737,7 +1723,16 @@ function hotFlow(c){
   pushHer(fill(pick(P.hotTease, "htease", state.chat), c, {}));
   setTimeout(function(){ offerCard(c, "premium"); }, 700);
 }
+function spicyFlow(c){
+  var req = (state.chat && state.chat.pendingSpicyReq) || "spogliati";
+  if(isOwner() || state.premium){ sendPhoto(c, req); return; }
+  pushHer(fill(pick(PAYL().hotTease, "htease", state.chat), c, {}));
+  setTimeout(function(){ offerCard(c, "premium"); }, 700);
+}
 function renderOffer(c, kind, req){
+  /* Una vecchia offerta foto da 49 con richiesta spinta (salvata prima di
+     questa correzione) diventa Premium: niente sblocco a meta' prezzo. */
+  if(kind === "photo" && isSpicyReq(req)) kind = "premium";
   var P = PAYL(), isPhoto = kind === "photo";
   var price = isPhoto ? PHOTO_PRICE : PREMIUM_PRICE;
   var title = isPhoto ? P.photoTitle.replace("{her}", capitalize(c.id)) : P.premiumTitle;
@@ -1755,10 +1750,10 @@ function renderOffer(c, kind, req){
     /* Offerta ripristinata dopo un rientro: se è già stata pagata, non si
        paga due volte — la foto viene semplicemente rimandata in chat. */
     if(isPhoto && photoUnlocked(c)){ sendPhoto(c, req); return; }
-    if(!isPhoto && (isOwner() || state.premium)){ pushHer(fill(pick(PAYL().premiumOn, "pon", state.chat), c, {})); return; }
+    if(!isPhoto && (isOwner() || state.premium)){ if(req && isSpicyReq(req)) sendPhoto(c, req); else pushHer(fill(pick(PAYL().premiumOn, "pon", state.chat), c, {})); return; }
     askUnlock(title, price, function(){
       if(isPhoto){ state.unlocked[c.id + "photo"] = true; sendPhoto(c, req); }
-      else { state.premium = true; pushHer(fill(pick(PAYL().premiumOn, "pon", state.chat), c, {})); }
+      else { state.premium = true; pushHer(fill(pick(PAYL().premiumOn, "pon", state.chat), c, {})); if(req && isSpicyReq(req)) setTimeout(function(){ sendPhoto(c, req); }, 600); }
       saveSession();
     }, { product: isPhoto ? "photo" : "premium", girl: c.id });
   });
@@ -1769,7 +1764,7 @@ function offerCard(c, kind){
      comprare le Stelle e rientra la ritrova qui, pronta da sbloccare.
      Per le foto si salva anche la RICHIESTA: dopo il pagamento la consegna
      (set o generazione AI) segue quello che l'utente aveva chiesto. */
-  var req = (kind === "photo" && state.chat) ? (state.chat.pendingPhotoReq || "") : "";
+  var req = !state.chat ? "" : (kind === "photo" ? (state.chat.pendingPhotoReq || "") : (state.chat.pendingSpicyReq || ""));
   recordMsg({k:"offer", kind:kind, req:req}, c.id);
   renderOffer(c, kind, req);
 }
@@ -2623,6 +2618,7 @@ function sendUser(text){
      offerta e consegna dopo il pagamento la usano per scegliere/generare
      lo scatto giusto, anche se l'utente esce e rientra. */
   if(intent === "photo" && state.chat) state.chat.pendingPhotoReq = msg;
+  if(intent === "spicy" && state.chat) state.chat.pendingSpicyReq = msg;
   var typing = bubble(capitalize(c.id) + " " + T().typing, "her typing");
   function stopTyping(){ if(typing.parentNode) typing.parentNode.removeChild(typing); }
   /* Foto e tono Premium: solo logica dell'app, mai il modello. */
@@ -2630,6 +2626,7 @@ function sendUser(text){
     setTimeout(function(){
       stopTyping();
       if(intent === "photo"){ photoFlow(c); return; }
+      if(intent === "spicy"){ spicyFlow(c); return; }
       hotFlow(c);
     }, 800 + Math.floor(Math.random() * 700));
     return;
