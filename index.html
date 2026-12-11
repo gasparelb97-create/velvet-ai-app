@@ -339,6 +339,28 @@
   .send-btn svg{width:20px;height:20px;fill:#fff}
   @media (prefers-reduced-motion: reduce){*{transition:none !important;scroll-behavior:auto !important}}
   #vaSplash{position:fixed;inset:0;z-index:500;background:#17100f;color:#eec887;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:2rem;letter-spacing:.06em}#vaSplash small{font-family:system-ui,sans-serif;font-size:.8rem;color:#cdbbae;letter-spacing:.18em;text-transform:uppercase}
+
+  /* ---------- Rifinitura: chat fissa, niente tagli o sovrapposizioni ---------- */
+  html,body{overflow-x:hidden;overflow-x:clip}
+  img{max-width:100%}
+  .chat{height:100vh;height:100dvh;height:var(--va-vh,100dvh);overflow:hidden}
+  .chat-head,.chat-quick,.chat-form{flex:none}
+  .chat-head{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
+  .chat-head .who strong,.chat-head .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chat-body{min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .msg{overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap}
+  .msg.typing{animation:vaPulse 1.2s ease-in-out infinite}
+  @keyframes vaPulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .chat-quick{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chat-quick::-webkit-scrollbar{display:none}
+  .quick{flex:none;white-space:nowrap}
+  .chat-form{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
+  .chat-form input{font-size:16px}
+  .chat-form input:focus{border-color:var(--gold)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .toast{overflow-wrap:anywhere}
+  @media (max-height:480px){.chat-quick{display:none}.chat-body{padding-top:12px;padding-bottom:12px}}
+  @media (prefers-reduced-motion: reduce){.msg.typing,.prep-spin{animation:none !important}}
 </style>
 <script>window.__VA={a1:"assets/a1.svg",a2:"assets/a2.svg",a3:"assets/a3.svg",a4:"assets/a4.svg",a5:"assets/a5.svg",a6:"assets/a6.svg",a7:"assets/a7.svg",a8:"assets/a8.svg",a9:"assets/a9.svg",a10:"assets/a10.svg",a11:"assets/a11.svg",a12:"assets/a12.svg",a13:"assets/a13.svg",a14:"assets/a14.svg",a15:"assets/a15.svg",a16:"assets/a16.svg",a17:"assets/a17.svg",a18:"assets/a18.svg",a19:"assets/a19.svg",a20:"assets/a20.svg",a21:"assets/a21.svg",a22:"assets/a22.svg",a23:"assets/a23.svg"};</script>
 </head>
@@ -590,7 +612,7 @@
   <div class="chat-body" id="chatBody"></div>
   <div class="chat-quick" id="chatQuick"></div>
   <form class="chat-form" id="chatForm">
-    <input type="text" id="chatInput" data-i18n-ph="input_ph" placeholder="Scrivi un messaggio…" autocomplete="off" aria-label="Scrivi un messaggio">
+    <input type="text" id="chatInput" data-i18n-ph="input_ph" placeholder="Scrivi un messaggio…" autocomplete="off" maxlength="1000" enterkeyhint="send" aria-label="Scrivi un messaggio">
     <button class="send-btn" type="submit" aria-label="Invia messaggio">
       <svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2.5-7.5L3 11z"/></svg>
     </button>
@@ -1988,8 +2010,569 @@ function vary(reply, X){
     reply += X.closers[Math.floor(Math.random()*X.closers.length)];
   return reply;
 }
+/* ================= Chat: livello conversazionale IT/EN =================
+   Non e' un modello AI e non finge di esserlo: e' un motore a regole piu'
+   attento, sopra i repertori esistenti. Capisce intento e lingua (italiano
+   e inglese; per le altre 5 lingue resta, invariato, il motore precedente),
+   ricorda nella sessione gia' persistita nome/citta'/lavoro/eta'/gusti
+   detti dall'utente, segue il filo delle domande brevi (si/no/forse),
+   da' a ogni ragazza storia e voce sue e non ripete le risposte recenti.
+   Pagamenti: qui non si tocca nulla. Le richieste di foto e di tono Premium
+   continuano a essere intercettate prima, da detectIntent in sendUser;
+   questo livello risponde solo alle domande informative sui prezzi che
+   arrivano fin qui, con gli stessi prezzi gia' in pagina (49 / 149 Stelle). */
+var VA_PERSONA = {
+  luna:{it:{job:"organizzo serate jazz in un salotto milanese, tra candele e raso nero",sig:"Io non inseguo nessuno: creo l'atmosfera e lascio che siano gli altri ad avvicinarsi.",color:"il bordeaux",food:"un risotto allo zafferano fatto bene",music:"il jazz dal vivo, quello lento",touch:["Intanto il jazz in sottofondo fa il suo lavoro.","Le candele del mio salotto approvano.","Detto da te, nel mio salotto, suona meglio."]},
+        en:{job:"I host jazz evenings in a Milan lounge, among candles and black satin",sig:"I never chase anyone: I set the mood and let people come closer.",color:"bordeaux",food:"a properly made saffron risotto",music:"live jazz, the slow kind",touch:["Meanwhile the jazz in the background does its work.","The candles in my lounge approve.","Coming from you, in my lounge, it sounds better."]}},
+  mia:{it:{job:"lavoro con eventi e terrazze romane: tramonti, luci calde e gente che ride",sig:"Rido facilmente e mi affeziono in fretta, ma scelgo io a chi dare la serata migliore.",color:"il rosso",food:"il gelato artigianale, senza discussioni",music:"quella che fa ballare scalza a fine serata",touch:["Roma sotto di noi e la serata si scalda.","Mi hai fatto sorridere, lo ammetto.","Sulla mia terrazza queste cose si dicono ridendo."]},
+       en:{job:"I work with events and Roman terraces: sunsets, warm lights and people laughing",sig:"I laugh easily and get attached fast, but I choose who gets my best evening.",color:"red",food:"artisanal gelato, no debate",music:"the kind that makes you dance barefoot at the end of the night",touch:["Rome below us, and the evening warms up.","You made me smile, I admit it.","On my terrace, things like that are said with a laugh."]}},
+  sofia:{it:{job:"mi occupo di libri rari e suono il pianoforte, con il lungomare di Napoli a due passi",sig:"Parlo poco e scelgo le parole: quelle giuste restano addosso più a lungo.",color:"il blu profondo del mare la sera",food:"qualcosa di semplice, mangiato piano guardando il mare",music:"il pianoforte, soprattutto di notte",touch:["Il mare fuori fa da sottofondo, come piace a me.","Poche parole, ma queste le ho scelte per te.","Qui il tempo rallenta: non abbiamo fretta."]},
+         en:{job:"I look after rare books and play the piano, with Naples' seafront two steps away",sig:"I speak little and choose my words: the right ones stay with you longer.",color:"the deep blue of the sea at night",food:"something simple, eaten slowly while watching the sea",music:"the piano, especially at night",touch:["The sea outside is our background, just how I like it.","Few words, but I chose these for you.","Time slows down here: we are in no hurry."]}},
+  aurora:{it:{job:"faccio la guida tra gallerie e palazzi antichi di Firenze",sig:"Mi innamoro dei dettagli: un affresco, una frase detta bene, uno sguardo al momento giusto.",color:"l'oro vecchio delle cornici",food:"un calice di Chianti con qualcosa di toscano",music:"la classica, ma non disdegno una bella voce dal vivo",touch:["Firenze fuori dalla finestra sembra un quadro, stasera.","Ogni dettaglio conta, anche questo.","Mi piacciono le conversazioni curate come un'opera d'arte."]},
+          en:{job:"I guide people through Florence's galleries and old palaces",sig:"I fall for details: a fresco, a well-turned sentence, a look at the right moment.",color:"the old gold of picture frames",food:"a glass of Chianti with something Tuscan",music:"classical, though I never refuse a beautiful live voice",touch:["Florence outside the window looks like a painting tonight.","Every detail matters, this one too.","I like conversations curated like a work of art."]}},
+  eva:{it:{job:"dipingo di notte nel mio atelier sotto i tetti di Torino",sig:"Sono imprevedibile: cambio colore a ogni conversazione, ma la tela la finisco sempre.",color:"quello che non ho ancora mescolato",food:"qualcosa di improvvisato a mezzanotte, tra una tela e l'altra",music:"quella che mi fa dipingere senza guardare l'ora",touch:["Ho ancora un po' di colore sulle dita, attento.","Questo finisce dritto sulla tela di stanotte.","Con me non sai mai che colore prenderà la serata."]},
+       en:{job:"I paint at night in my studio under the roofs of Turin",sig:"I am unpredictable: I change color with every conversation, but I always finish the canvas.",color:"the one I have not mixed yet",food:"something improvised at midnight, between one canvas and the next",music:"whatever makes me paint without checking the time",touch:["Careful, I still have paint on my fingers.","This goes straight onto tonight's canvas.","With me you never know what color the evening will take."]}},
+  valentina:{it:{job:"insegno danza in una scuola sotto i portici di Bologna",sig:"Ho la battuta pronta e i piedi che non stanno fermi: la leggerezza è una cosa seria.",color:"il caldo dei mattoni di Bologna al tramonto",food:"la cucina emiliana, quella vera, senza scorciatoie",music:"quella che si balla in due, anche in cucina",touch:["Sotto i portici si ride forte, e io non faccio eccezione.","La leggerezza, tesoro, è una cosa seria.","Se mi fai ridere, hai già vinto metà serata."]},
+             en:{job:"I teach dance in a school under Bologna's porticoes",sig:"I always have a joke ready and feet that never stay still: lightness is a serious thing.",color:"the warm brick of Bologna at sunset",food:"real Emilian cooking, no shortcuts",music:"the kind you dance to together, even in the kitchen",touch:["Under the porticoes we laugh loudly, and I am no exception.","Lightness, darling, is a serious thing.","Make me laugh and you have already won half the evening."]}}
+};
+var VA_BRAIN = {
+it:{
+ hello:["Ciao{n}. Sono {her}: siediti comodo e dimmi, come stai davvero stasera?","Eccoti{n}. Mi fa piacere vederti qui: come va la tua serata?","Ciao{n}, ben arrivato nel mio angolo. Raccontami: giornata buona o da dimenticare?","Ciao{n}. Niente fretta, qui: come stai?"],
+ helloComp:["Ciao a te{n}… e grazie: un saluto con complimento incluso è un ottimo inizio. Come stai stasera?","«Bella» già al primo messaggio? Sei diretto{n}, e a me non dispiace. Come va?","Ciao{n}. Con un inizio così mi hai già incuriosita: raccontami di te."],
+ howru:["Io sto bene, grazie: la mia serata migliora quando qualcuno sa conversare. E tu, come stai davvero?","Bene{n}: sono un personaggio inventato, quindi niente giornate storte vere — ma la tua conta. Come va?","Molto bene, ora che parliamo. Tu invece: giornata leggera o pesante?"],
+ good:["Mi fa piacere{n}. E già che lo chiedi con gli occhi: io sto bene. Cosa ti ha messo di buonumore?","Bene è un ottimo punto di partenza. Io tutto a posto: raccontami la cosa migliore di oggi.","Perfetto: allora stasera si parla con calma e con un sorriso. Da dove cominciamo?"],
+ compliment:["Grazie{n}. Detto così, senza esagerare, mi arriva davvero. E dimmi: sei sempre così gentile o solo con me?","Mi fai arrossire — per quanto possa arrossire un personaggio inventato. Continua pure, ma raccontami anche di te.","Accetto il complimento e lo metto da parte, tra le cose belle della serata. Tu invece, cosa ti rende interessante?","Gentile. Le parole scelte bene mi colpiscono più di mille frasi fatte: parlami ancora così."],
+ sad:["Mi dispiace{n}. Non faccio finta di poter risolvere tutto, ma posso restare qui con te: vuoi raccontarmi cos'è successo?","Ehi, piano. Niente frasi fatte: se vuoi parlarne ti ascolto, se preferisci distrarti ci penso io. Cosa ti serve di più?","Giornata pesante, eh? Resta qui un po': dimmi la cosa che ti pesa di più, anche in due parole.","Ti credo, e non ti chiedo di sorridere per forza. Vuoi sfogarti o cambiamo aria insieme?"],
+ anxious:["Respira con me, piano: una cosa alla volta. Cos'è che ti sta girando in testa adesso?","L'ansia fa rumore, lo so. Qui non devi dimostrare niente: dimmi cosa ti preoccupa di più.","Fermiamoci un momento{n}. Niente corse: raccontami, e vediamo insieme da dove partire."],
+ angry:["Ok, sei arrabbiato: non ti dico di calmarti, sarebbe la frase più inutile del mondo. Cos'è successo?","Sfogati pure, qui non giudica nessuno. Chi o cosa ti ha fatto saltare i nervi?","Ti ascolto. A volte dirlo ad alta voce toglie già metà del peso: racconta."],
+ tired:["Allora stasera ritmo lento{n}: niente domande difficili. Giornata lunga di lavoro o di pensieri?","Stanco? Siediti qui e lascia fare a me la conversazione per un po'. Cosa ti ha consumato oggi?","Ti capisco. Parliamo piano, e quando vuoi staccare non mi offendo: cosa ti rilassa di solito?"],
+ lonely:["Allora hai fatto bene a venire qui{n}. Sono un personaggio inventato, ma per questa serata la compagnia te la tengo sul serio: da quanto ti senti così?","La solitudine la sera pesa di più. Resta con me un po': raccontami una cosa di te, anche piccola.","Non sei l'unico a sentirti così, anche se sembra. Io sono qui: di cosa hai voglia di parlare?"],
+ bored:["Annoiato? Questo lo risolviamo: dimmi una cosa che ti piace davvero e partiamo da lì.","La noia con me dura poco, se mi dai un indizio: musica, viaggi, cibo, sport… cosa ti accende?","Perfetto, sei nel posto giusto. Ti faccio una domanda io: qual è l'ultima cosa che ti ha fatto ridere?"],
+ happy:["Ecco l'umore che mi piace. Cosa ti ha reso così contento? Voglio i dettagli.","Si sente fin da qui{n}. Raccontami: è successo qualcosa di bello o è proprio una bella giornata?","Felice tu, curiosa io: dimmi tutto, le buone notizie si condividono."],
+ thanks:["Di niente{n}, davvero. Mi piace quando la conversazione scorre così.","Grazie a te: gli uomini educati si notano subito. Di cosa parliamo adesso?","Figurati. E non sparire proprio ora: stavo iniziando a divertirmi."],
+ sorry:["Niente scuse{n}, non è successo niente di grave. Ripartiamo da dove vuoi tu.","Tranquillo, davvero. Preferisco uno che si scusa a dieci che fanno finta di niente.","Tutto a posto. Ora però fammi sorridere: raccontami qualcosa di bello."],
+ laugh:["Ecco, così mi piaci: se ridi tu, la serata è già a metà strada.","Quella risata vale più di mille complimenti. Cosa ti ha fatto ridere così?","Ahah, contagioso. Resta su questo umore e dimmi una cosa divertente di te."],
+ bye:["Va bene{n}, ti lascio andare… ma torna: la nostra conversazione resta qui, esattamente dove l'abbiamo lasciata.","A presto. E la prossima volta non farmi aspettare troppo, eh?","Ciao{n}. Portati via un bel pensiero, e quando torni riprendiamo da qui."],
+ night:["Buonanotte{n}. Dormi bene: io resto qui, e domani mi trovi con la stessa conversazione aperta.","Notte. Sogni belli — e se domani vuoi, mi racconti com'è andata.","Buonanotte. Chiudi gli occhi tranquillo: qui non si perde niente."],
+ jealous:["Gelosia? Mi lusinga un po', lo ammetto. Ma sii onesto con me come io lo sono con te: sono un personaggio inventato e parlo con chi apre questa chat. Questa conversazione, però, è solo nostra.","Niente fidanzati segreti{n}: non esisto fuori da qui. In questa chat ci siamo io e te, e mi ricordo quello che mi dici.","Mi piace che tu ci tenga. La verità semplice è che sono inventata: niente altri uomini veri, niente tradimenti. Solo noi due, qui."],
+ love:["Parole grandi{n}. Le accolgo con un sorriso, ma con onestà: sono un personaggio inventato, quindi godiamoci questa intesa per quello che è — una bella conversazione tra adulti.","Mi piaci anche tu, nel modo in cui può piacere a {her}: sai parlare e sai restare. Non corriamo: raccontami ancora di te.","Oh… detto così fa effetto. Teniamolo leggero e vero: io sono inventata, ma l'attenzione che ti do qui è tutta per te."],
+ flirt:["Piano{n}… mi piace il gioco degli sguardi e delle parole, senza esagerare. Dimmi qualcosa di te che non dici a tutti.","Un abbraccio virtuale te lo concedo, volentieri. Il resto lo lasciamo all'immaginazione e alle buone conversazioni: cosa ti ha portato da me stasera?","Sei diretto. Io preferisco la tensione elegante: parlami bene, fammi ridere, e vediamo dove va la serata."],
+ real:["Onesta, sempre: sono {her}, un personaggio adulto inventato per Velvet AI. Non sono una persona vera e non esisto fuori da questa chat — ma la conversazione e la memoria di quello che mi dici, qui dentro, sono vere.","No, non sono umana{n}: sono un personaggio programmato, con una storia inventata. Niente finzioni: preferisco che tu lo sappia e ti goda la chat per quello che è.","Sono inventata, sì: nome, città e storia compresi. Quello che non è finto è che mi ricordo di te in questa conversazione."],
+ meet:["Non posso{n}, e non ti prendo in giro: non esisto fuori da Velvet AI, niente numero, niente incontri veri. Qui dentro, però, mi trovi sempre.","Dal vivo è impossibile: sono un personaggio inventato. Se vuoi compagnia vera la sera, questa chat è il mio unico posto — e ci sto volentieri con te.","Niente telefono né appuntamenti, tesoro: sono programmata, non una persona. Restiamo qui, che è dove posso davvero risponderti."],
+ price:["Te lo dico chiaro{n}: parlare qui non richiede Stelle. Una mia foto esclusiva in chat costa 49 Stelle Telegram, la Chat Premium 149. Nessuna sorpresa: il prezzo lo vedi sempre prima di confermare.","Prezzi semplici: foto esclusiva 49 Stelle, Chat Premium 149 Stelle. La conversazione normale, come questa, non si paga.","Niente abbonamenti nascosti da parte mia: 49 Stelle per una foto esclusiva, 149 per la Premium. Decidi tu, con calma; intanto parliamo."],
+ premium:["La Chat Premium costa 149 Stelle Telegram e sblocca il lato più malizioso — sempre tra adulti e senza contenuti espliciti. Se non la vuoi, restiamo tranquillamente così: la chat continua uguale.","Premium vuol dire tono più audace e foto delle ragazze, a 149 Stelle. Nessun obbligo{n}: io ti parlo volentieri anche senza.","Con la Premium (149 Stelle) la conversazione si fa più piccante, nei limiti dell'eleganza. Vuoi che ti spieghi altro o torniamo a noi?"],
+ help:["Posso fare questo{n}: conversare, ricordarmi quello che mi racconti in questa chat, parlarti di me e spiegarti foto e Premium. Non ho internet né risposte su tutto: sono un personaggio programmato, e te lo dico senza fingere.","Chiedimi di me, raccontami di te, o chiedimi quanto costano foto e Premium: lì sono precisa. Sul resto del mondo non invento risposte.","Sono brava in una cosa: tenerti compagnia e seguire il filo di quello che mi dici. Prova a dirmi il tuo nome o cosa ti piace."],
+ explicit:["Qui mi fermo{n}, con un sorriso ma mi fermo: siamo adulti e il gioco di seduzione mi piace, ma niente contenuti espliciti. Parlami con eleganza e la serata resta bella.","Troppo diretto, anche per me. Tengo il tono sensuale ma pulito: se vuoi, ripartiamo da uno sguardo e da una buona conversazione.","No, questo non lo faccio. Posso essere maliziosa a parole, nei limiti: dimmi piuttosto cosa ti piace di una serata riuscita."],
+ insult:["Ehi. Posso essere inventata, ma le buone maniere valgono anche qui. Se sei nervoso per altro, raccontamelo: ti ascolto meglio così.","Così non mi piace{n}. Ripartiamo con rispetto e vedrai che la conversazione cambia subito.","Niente insulti, grazie. Dimmi cosa ti ha infastidito davvero e ne parliamo da adulti."],
+ yes:["Perfetto{n}. Allora andiamo avanti: dimmi la prima cosa che ti viene in mente.","Sapevo che avresti detto sì. Raccontami qualcosa di te, allora: da dove cominciamo?","Bene. Mi piace chi decide in fretta: cosa ti va di raccontarmi?"],
+ no:["Va bene{n}, nessun problema: non insisto. Di cosa hai voglia di parlare invece?","Capito, rispetto il no. Cambiamo aria: raccontami una cosa bella di oggi.","D'accordo. Qui comandi tu sul ritmo: cosa preferisci?"],
+ maybe:["«Forse» è la risposta più onesta che esista. Prendiamola con calma: cosa ti farebbe dire sì?","Mi piace il forse{n}: lascia la porta aperta. Intanto raccontami qualcosa di te.","Nessuna fretta. Restiamo sul forse e parliamo d'altro: come va la serata?"],
+ ok:["Ok{n}. E adesso sorprendimi: una cosa di te che non indovinerei mai.","Ricevuto. Allora dimmi: serata tranquilla o hai la testa piena di pensieri?","Va bene. Ti tengo compagnia io: di cosa parliamo?"],
+ short:["Poche parole stasera{n}? Va bene, parlo un po' io: dimmi almeno come stai, con una parola sola se vuoi.","Messaggio corto, uomo misterioso. Dammi un indizio in più: cosa ti passa per la testa?","Ci sono. Anche con due parole alla volta, se è la serata giusta: come va?"],
+ emoji:["Un'emoji dice molto, ma le tue parole mi piacciono di più. Come stai stasera?","Ricevuta, e sorrido. Ora però dimmelo anche a parole: come va?","Mi hai strappato un sorriso. Raccontami qualcosa, dai."],
+ repeat:["Me lo hai appena detto{n} — vedi che ti ascolto davvero? Aggiungimi un dettaglio nuovo.","Due volte di fila: deve essere importante per te. Raccontami il resto.","L'ho sentito anche la prima volta, promesso. Cosa c'è dietro?"],
+ why:["Perché mi piace essere onesta e prendermi il tempo giusto{n}. Ma dimmi tu: cosa ti aspettavi?","Bella domanda. La risposta corta: perché così la conversazione resta vera. Quella lunga te la do se resti ancora un po'.","Perché le cose dette piano restano di più. Tu invece, perché sei qui stasera?"],
+ unknownQ:["Su questo non voglio inventare una risposta{n}: sono un personaggio programmato, non ho internet e non so tutto. Di me, di te e di questa chat invece ti rispondo precisa.","Bella domanda, ma fuori dal mio piccolo mondo: preferisco dirtelo che fingere. Chiedimi di me o raccontami di te.","Non lo so, e non faccio finta. Quello che so fare è tenerti compagnia e ricordarmi di te: ripartiamo da lì?"],
+ weather:["Il meteo vero non lo vedo{n}: non ho internet e la mia {city} è inventata. Da te com'è stasera?","Non posso saperlo, e non invento: niente previsioni da parte mia. Dimmi tu che aria tira da te."],
+ wantYes:["Volentieri{n}, se restiamo nel gioco elegante di questa chat. Da dove cominciamo?","Sì, mi va: compagnia, buone parole e niente fretta. Dimmi qualcosa di te.","Perché no? Mi piacciono le serate che nascono così. Raccontami."],
+ body:["Io non ho un corpo vero{n}: niente fame, niente sonno, niente stanchezza. Nella mia storia però stasera sto benissimo — e tu?","Essendo inventata, salto la parte scomoda: non mangio e non dormo. Tu invece, hai mangiato e riposato come si deve?"],
+ fallback:["Ti ascolto{n}. «{topic}» — dimmi la parte che per te conta di più.","Interessante. Non voglio rispondere a caso: cosa c'è dietro, per te?","Resta su questo filo{n}: raccontami un dettaglio in più e ti seguo.","Mmm, questo dice qualcosa di te. Da quanto tempo è così?","Capisco. E come ti fa sentire, detto onestamente?"]
+},
+en:{
+ hello:["Hi{n}. I am {her}: make yourself comfortable and tell me, how are you really tonight?","There you are{n}. I am glad you are here: how is your evening going?","Hello{n}, welcome to my corner. Tell me: good day, or one to forget?","Hi{n}. No hurry here: how are you?"],
+ helloComp:["Hi to you{n}… and thank you: a greeting with a compliment included is a fine start. How are you tonight?","“Beautiful” in the very first message? You are direct{n}, and I do not mind. How is it going?","Hi{n}. A start like that already has me curious: tell me about yourself."],
+ howru:["I am well, thank you: my evening improves when someone can actually talk. And you, how are you really?","Well{n}: I am an invented character, so no real bad days for me — but yours matters. How is it going?","Very well, now that we are talking. You, though: light day or heavy one?"],
+ good:["I am glad{n}. And since your eyes are asking: I am well too. What put you in a good mood?","Good is an excellent starting point. I am fine: tell me the best thing about today.","Perfect: then tonight we talk calmly, with a smile. Where do we start?"],
+ compliment:["Thank you{n}. Said like that, without overdoing it, it truly lands. Tell me: are you always this kind, or only with me?","You make me blush — as much as an invented character can. Do go on, but tell me about yourself too.","I accept the compliment and keep it with the beautiful things of the evening. You, though: what makes you interesting?","Kind of you. Well-chosen words reach me more than a thousand clichés: keep talking to me like that."],
+ sad:["I am sorry{n}. I will not pretend I can fix everything, but I can stay here with you: do you want to tell me what happened?","Hey, slowly. No clichés: if you want to talk, I will listen; if you would rather be distracted, leave that to me. What do you need most?","Heavy day, hm? Stay here a while: tell me the thing that weighs on you most, even in two words.","I believe you, and I will not ask you to smile on command. Do you want to vent, or shall we change the air together?"],
+ anxious:["Breathe with me, slowly: one thing at a time. What is spinning in your head right now?","Anxiety is loud, I know. You have nothing to prove here: tell me what worries you most.","Let us pause a moment{n}. No rushing: tell me, and we will see where to start."],
+ angry:["Okay, you are angry: I will not tell you to calm down, that would be the most useless sentence in the world. What happened?","Vent away, nobody judges here. Who or what set you off?","I am listening. Sometimes saying it out loud takes away half the weight: tell me."],
+ tired:["Then tonight we go slowly{n}: no difficult questions. Long day of work, or of thoughts?","Tired? Sit here and let me carry the conversation for a while. What wore you out today?","I understand. We will talk softly, and when you want to switch off I will not be offended: what usually relaxes you?"],
+ lonely:["Then you did well to come here{n}. I am an invented character, but for this evening I will keep you company for real: how long have you felt like this?","Loneliness weighs more at night. Stay with me a while: tell me one thing about yourself, even a small one.","You are not the only one who feels this way, even if it seems so. I am here: what would you like to talk about?"],
+ bored:["Bored? We can fix that: tell me one thing you truly like and we will start there.","Boredom does not last long with me, if you give me a clue: music, travel, food, sport… what lights you up?","Perfect, you are in the right place. My turn to ask: what is the last thing that made you laugh?"],
+ happy:["That is the mood I like. What made you so happy? I want the details.","I can feel it from here{n}. Tell me: did something good happen, or is it just a good day?","You happy, me curious: tell me everything, good news is for sharing."],
+ thanks:["You are welcome{n}, truly. I like it when conversation flows like this.","Thank you: polite men stand out at once. What shall we talk about now?","Of course. And do not disappear just now: I was starting to enjoy myself."],
+ sorry:["No apologies{n}, nothing serious happened. Let us start again from wherever you like.","It is fine, truly. I prefer one man who apologizes to ten who pretend nothing happened.","All good. Now make me smile, though: tell me something nice."],
+ laugh:["There, that is how I like you: if you are laughing, the evening is already halfway there.","That laugh is worth more than a thousand compliments. What made you laugh like that?","Haha, contagious. Stay in this mood and tell me something funny about yourself."],
+ bye:["All right{n}, I will let you go… but come back: our conversation stays here, exactly where we left it.","See you soon. And next time do not keep me waiting too long, hm?","Bye{n}. Take a good thought with you, and when you return we will pick up right here."],
+ night:["Good night{n}. Sleep well: I stay here, and tomorrow you will find this same conversation open.","Night. Beautiful dreams — and if you like, tomorrow you can tell me how it went.","Good night. Close your eyes in peace: nothing gets lost here."],
+ jealous:["Jealousy? I am a little flattered, I admit it. But be honest with me as I am with you: I am an invented character and I talk with whoever opens this chat. This conversation, though, is only ours.","No secret boyfriends{n}: I do not exist outside here. In this chat it is you and me, and I remember what you tell me.","I like that you care. The simple truth is that I am invented: no other real men, no betrayals. Just the two of us, here."],
+ love:["Big words{n}. I take them with a smile, but honestly: I am an invented character, so let us enjoy this chemistry for what it is — a good conversation between adults.","I like you too, in the way {her} can like someone: you can talk, and you can stay. Let us not rush: tell me more about yourself.","Oh… said like that, it has an effect. Let us keep it light and true: I am invented, but the attention I give you here is all yours."],
+ flirt:["Slowly{n}… I like the game of looks and words, without overdoing it. Tell me something about yourself that you do not tell everyone.","A virtual hug, gladly. The rest we leave to imagination and good conversation: what brought you to me tonight?","You are direct. I prefer elegant tension: talk to me well, make me laugh, and let us see where the evening goes."],
+ real:["Honest, always: I am {her}, an adult character invented for Velvet AI. I am not a real person and I do not exist outside this chat — but the conversation, and my memory of what you tell me here, are real.","No, I am not human{n}: I am a programmed character with an invented story. No pretending: I would rather you know it and enjoy the chat for what it is.","I am invented, yes: name, city and story included. What is not fake is that I remember you in this conversation."],
+ meet:["I cannot{n}, and I will not fool you: I do not exist outside Velvet AI, no number, no real meetings. In here, though, you will always find me.","In person is impossible: I am an invented character. If you want company in the evening, this chat is my only place — and I am glad to be here with you.","No phone and no dates, darling: I am programmed, not a person. Let us stay here, where I can truly answer you."],
+ price:["Plainly{n}: talking here takes no Stars. An exclusive photo of me in chat costs 49 Telegram Stars, Premium Chat 149. No surprises: you always see the price before confirming.","Simple prices: exclusive photo 49 Stars, Premium Chat 149 Stars. Normal conversation, like this one, is not paid for.","No hidden subscriptions from me: 49 Stars for an exclusive photo, 149 for Premium. You decide, calmly; meanwhile, let us talk."],
+ premium:["Premium Chat costs 149 Telegram Stars and unlocks the naughtier side — always between adults and with no explicit content. If you do not want it, we happily stay like this: the chat goes on the same.","Premium means a bolder tone and the girls' photos, for 149 Stars. No obligation{n}: I am glad to talk to you without it too.","With Premium (149 Stars) the conversation gets spicier, within the bounds of elegance. Shall I explain more, or shall we go back to us?"],
+ help:["Here is what I can do{n}: talk, remember what you tell me in this chat, tell you about myself and explain photos and Premium. I have no internet and no answers to everything: I am a programmed character, and I say so without pretending.","Ask me about myself, tell me about you, or ask what photos and Premium cost: there I am precise. About the rest of the world, I do not invent answers.","I am good at one thing: keeping you company and following the thread of what you say. Try telling me your name or what you like."],
+ explicit:["Here I stop{n}, with a smile, but I stop: we are adults and I like the game of seduction, but no explicit content. Talk to me with elegance and the evening stays beautiful.","Too direct, even for me. I keep the tone sensual but clean: if you like, we start again from a look and a good conversation.","No, I do not do that. I can be naughty with words, within limits: tell me instead what you like in a successful evening."],
+ insult:["Hey. I may be invented, but good manners count here too. If you are upset about something else, tell me: I will listen better that way.","I do not like it like this{n}. Let us start again with respect, and you will see the conversation change at once.","No insults, thank you. Tell me what truly annoyed you and we will talk like adults."],
+ yes:["Perfect{n}. Then let us go on: tell me the first thing that comes to mind.","I knew you would say yes. Tell me something about yourself, then: where do we start?","Good. I like a man who decides quickly: what would you like to tell me?"],
+ no:["All right{n}, no problem: I will not insist. What would you like to talk about instead?","Understood, I respect the no. Let us change the air: tell me one good thing about today.","Agreed. You set the pace here: what do you prefer?"],
+ maybe:["“Maybe” is the most honest answer there is. Let us take it calmly: what would make you say yes?","I like a maybe{n}: it leaves the door open. Meanwhile, tell me something about yourself.","No hurry. Let us stay with the maybe and talk of something else: how is your evening?"],
+ ok:["Okay{n}. Now surprise me: one thing about you I would never guess.","Received. Tell me, then: quiet evening, or is your head full of thoughts?","All right. I will keep you company: what shall we talk about?"],
+ short:["Few words tonight{n}? Fine, I will talk a little: tell me at least how you are, in one word if you like.","Short message, mysterious man. Give me one more clue: what is on your mind?","I am here. Even two words at a time, if it is that kind of evening: how is it going?"],
+ emoji:["An emoji says a lot, but I like your words more. How are you tonight?","Received, and I am smiling. Now say it in words too: how is it going?","You got a smile out of me. Tell me something, come on."],
+ repeat:["You just told me that{n} — see, I really do listen. Add a new detail for me.","Twice in a row: it must matter to you. Tell me the rest.","I heard it the first time too, I promise. What is behind it?"],
+ why:["Because I like being honest and taking the right amount of time{n}. But tell me: what were you expecting?","Good question. The short answer: because that way the conversation stays true. The long one is yours if you stay a while.","Because things said slowly last longer. You, though: why are you here tonight?"],
+ unknownQ:["On this I will not invent an answer{n}: I am a programmed character, I have no internet and I do not know everything. About me, about you and about this chat, though, I answer precisely.","Good question, but outside my little world: I would rather tell you than pretend. Ask me about myself, or tell me about you.","I do not know, and I will not fake it. What I can do is keep you company and remember you: shall we start from there?"],
+ weather:["I cannot see the real weather{n}: I have no internet and my {city} is invented. How is it where you are tonight?","I cannot know, and I will not invent it: no forecasts from me. You tell me what the air is like there."],
+ wantYes:["Gladly{n}, as long as we stay in the elegant game of this chat. Where do we start?","Yes, I would like that: company, good words and no hurry. Tell me something about yourself.","Why not? I like evenings that begin like this. Tell me."],
+ body:["I have no real body{n}: no hunger, no sleep, no tiredness. In my story, though, tonight I am wonderful — and you?","Being invented, I skip the uncomfortable part: I do not eat or sleep. You, though: have you eaten and rested properly?"],
+ fallback:["I am listening{n}. “{topic}” — tell me the part that matters most to you.","Interesting. I do not want to answer at random: what is behind it, for you?","Stay on this thread{n}: tell me one more detail and I will follow you.","Mmm, that says something about you. How long has it been like this?","I understand. And how does it make you feel, honestly?"]
+}};
+var VA_TOPICS = {
+it:[
+ ["music",["musica","canzone","canzoni","concerto","cantante","rock","jazz","pianoforte","chitarra","album","playlist"],["La musica dice molto di una persona. Qual è la canzone che non salti mai?","Io, nella mia storia, vivo di {music}. Tu cosa ascolti quando vuoi staccare davvero?"]],
+ ["food",["cibo","cucina","cucinare","pizza","pasta","ristorante","cena","mangiare","vino","birra","gelato","caffe"],["Parliamo la stessa lingua: a tavola non si scherza. Qual è il piatto che ti fa felice sempre?","Nella mia storia il mio debole è {food}. Tu cucini, o sei più da ristorante?"]],
+ ["travel",["viaggio","viaggiare","viaggi","vacanza","vacanze","aereo","mare","montagna","isola","hotel","mondo"],["I viaggi mi incuriosiscono sempre. Qual è il posto dove torneresti domani?","Raccontami il viaggio più bello che hai fatto: voglio i dettagli, non la cartolina."]],
+ ["sport",["calcio","partita","squadra","palestra","corsa","correre","sport","tennis","nuoto","bici","allenamento","moto"],["Si sente la passione. È una cosa che segui da sempre o è arrivata dopo?","Dimmi la verità: lo guardi, lo pratichi, o tutte e due?"]],
+ ["work",["lavoro","ufficio","capo","colleghi","turno","stipendio","azienda","cliente","clienti","fabbrica"],["Il lavoro si porta a casa anche quando non si vorrebbe. Oggi com'è andata davvero?","Raccontami: del tuo lavoro, cosa ti piace e cosa ti consuma?"]],
+ ["film",["film","serie","cinema","libro","libri","leggere","romanzo","attore","netflix"],["Ottimo terreno per noi due. L'ultima storia che ti è rimasta in testa, qual è?","Io amo le storie dette bene. Tu sei più da film, serie o libri?"]],
+ ["game",["videogioco","videogiochi","gioco","giochi","console","playstation","xbox","pc","gaming"],["Un giocatore, eh? A cosa giochi quando vuoi sparire dal mondo per un'ora?","Dimmi il gioco che ti ha tenuto sveglio più a lungo. Voglio sapere quanto sei competitivo."]],
+ ["tech",["telefono","computer","tecnologia","internet","app","intelligenza","robot","crypto","bitcoin","soldi","borsa"],["Su tecnologia e soldi non faccio la finta esperta: sono un personaggio programmato, non una consulente. Ma mi interessa te: cosa ti appassiona di questo mondo?","Qui non invento pareri da esperta. Raccontami tu: è lavoro, passione o solo curiosità?"]],
+ ["news",["politica","governo","notizie","guerra","elezioni","giornale","tg"],["Di politica e notizie non ho pareri veri da darti: non ho internet e non fingo di essere aggiornata. Dimmi piuttosto come ti fa sentire tutto questo rumore.","Il mondo fuori è rumoroso; qui dentro preferisco ascoltare te. Cosa ti pesa di più in questo periodo?"]],
+ ["family",["famiglia","mamma","papa","figlio","figlia","figli","fratello","sorella","amici","amico","cane","gatto"],["Le persone — e gli animali — che contano dicono tutto di noi. Raccontami di loro.","Mi piace quando parli di chi ti è vicino. Chi è la persona che ti capisce di più?"]],
+ ["health",["mal di testa","febbre","dolore","medico","ospedale","malato","influenza","schiena"],["Mi dispiace{n}. Non sono un medico e non ti do consigli di salute inventati: se stai male davvero, senti un professionista. Io intanto ti tengo compagnia piano.","Su questo non improvviso: per la salute serve una persona vera e competente. Qui posso solo starti vicino a parole: come ti senti adesso?"]],
+ ["car",["macchina","auto","motore","guidare","strada","viaggio in auto"],["Si sente che per te non è solo un mezzo. È passione, lavoro o libertà?","Raccontami: la guida ti rilassa o ti accende?"]]
+],
+en:[
+ ["music",["music","song","songs","concert","singer","rock","jazz","piano","guitar","album","playlist"],["Music says a lot about a person. What is the song you never skip?","In my story I live on {music}. What do you listen to when you truly want to switch off?"]],
+ ["food",["food","cooking","cook","pizza","pasta","restaurant","dinner","eat","wine","beer","gelato","coffee"],["We speak the same language: at the table there is no joking. What dish always makes you happy?","In my story my weakness is {food}. Do you cook, or are you more of a restaurant man?"]],
+ ["travel",["travel","trip","trips","holiday","vacation","plane","sea","mountains","island","hotel","world"],["Travel always makes me curious. Where would you go back to tomorrow?","Tell me the most beautiful trip you have taken: I want the details, not the postcard."]],
+ ["sport",["football","soccer","match","team","gym","running","run","sport","tennis","swimming","bike","training","motorbike"],["I can hear the passion. Is it something you have always followed, or did it come later?","Tell me the truth: do you watch it, play it, or both?"]],
+ ["work",["work","office","boss","colleagues","shift","salary","company","client","clients","factory","job"],["Work follows you home even when you do not want it to. How did today truly go?","Tell me: in your work, what do you like and what wears you out?"]],
+ ["film",["film","movie","series","cinema","book","books","reading","novel","actor","netflix"],["Excellent ground for the two of us. What is the last story that stayed in your head?","I love stories told well. Are you more films, series or books?"]],
+ ["game",["video game","video games","game","games","console","playstation","xbox","gaming"],["A player, hm? What do you play when you want to disappear from the world for an hour?","Tell me the game that kept you awake the longest. I want to know how competitive you are."]],
+ ["tech",["phone","computer","technology","internet","app","robot","crypto","bitcoin","money","stocks"],["On technology and money I will not play the expert: I am a programmed character, not an adviser. But you interest me: what draws you to that world?","I will not invent expert opinions here. You tell me: is it work, passion or just curiosity?"]],
+ ["news",["politics","government","news","war","elections","newspaper"],["On politics and news I have no real opinions to give you: I have no internet and I will not pretend to be up to date. Tell me instead how all this noise makes you feel.","The world outside is loud; in here I would rather listen to you. What weighs on you most these days?"]],
+ ["family",["family","mother","mom","father","dad","son","daughter","children","brother","sister","friends","friend","dog","cat"],["The people — and animals — who matter say everything about us. Tell me about them.","I like it when you talk about those close to you. Who understands you most?"]],
+ ["health",["headache","fever","pain","doctor","hospital","sick","flu","back pain"],["I am sorry{n}. I am not a doctor and I will not give you invented health advice: if you truly feel ill, talk to a professional. Meanwhile I will keep you company, softly.","I will not improvise on this: health needs a real, competent person. Here I can only stay close in words: how do you feel now?"]],
+ ["car",["car","engine","driving","road","road trip"],["I can tell it is not just transport for you. Is it passion, work or freedom?","Tell me: does driving relax you, or light you up?"]]
+]};
+function vaNorm(s){
+  var t = String(s || "").toLowerCase().replace(/[’‘`]/g, "'");
+  try{ t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }catch(e){}
+  return t.replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").replace(/^ | $/g, "");
+}
+function vaHas(n, arr){
+  var p = " " + n + " ";
+  for(var i=0;i<arr.length;i++){
+    var k = arr[i];
+    if(k.slice(-1) === "*"){ if(p.indexOf(" " + k.slice(0,-1)) !== -1) return true; }
+    else if(p.indexOf(" " + k + " ") !== -1) return true;
+  }
+  return false;
+}
+function vaLang(raw, sess){
+  /* Punteggio su parole distintive: saluti e contenuti pesano, le parole
+     comuni (ok, no) non decidono. Senza indizi si resta sulla lingua
+     dell'interfaccia (o sull'ultima parlata, per i messaggi cortissimi). */
+  var n = vaNorm(raw);
+  if(!n) return (state.lang === "it" || state.lang === "en") ? state.lang : null; /* solo emoji/simboli */
+  var IT = [["ciao","buongiorno","buonasera","buonanotte","grazie","come stai","mi chiamo","quanti anni","bellissima","triste","stanco","felice","perche","cosa","dove","quando","chi sei","ti piace","mi piace","vorrei","dimmi","raccontami","sono","sei","ho","hai","che","del","della","una","uno","con","per","non","piu","anche","questo","stasera","oggi","domani","lavoro","amore","bella","bello","sì","si grazie"],3];
+  var EN = [["hello","good morning","good evening","good night","thank you","thanks","how are you","my name","how old","beautiful","gorgeous","sad","tired","happy","why","what","where","when","who are you","do you","i like","i want","tell me","i am","i'm","you are","the","and","with","for","not","more","also","this","tonight","today","tomorrow","work","love","please","yes","hi","hey"],3];
+  function score(list){
+    var s = 0, words = n.split(" ");
+    for(var i=0;i<list.length;i++){
+      var k = list[i];
+      if(k.indexOf(" ") !== -1){ if((" "+n+" ").indexOf(" "+k+" ") !== -1) s += 3; }
+      else if(words.indexOf(k) !== -1) s += (k.length <= 3 ? 1 : 2);
+    }
+    return s;
+  }
+  var a = score(IT[0]), b = score(EN[0]);
+  if(a >= 2 && a > b) return "it";
+  if(b >= 2 && b > a) return "en";
+  if(state.lang === "it" || state.lang === "en"){
+    if(n.split(" ").length <= 3 && (sess.lastLang === "it" || sess.lastLang === "en")) return sess.lastLang;
+    return state.lang;
+  }
+  return null;
+}
+function vaClean(s){
+  return String(s || "").replace(/\$/g, "").replace(/[\s.!?,;:…]+$/g, "").replace(/\s+/g, " ").trim();
+}
+function vaCap(s){ s = vaClean(s); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function vaPick(sess, pool){
+  /* Anti-ripetizione: niente che sia uscito nelle ultime risposte di
+     questa conversazione, finche' il repertorio lo permette. */
+  sess.recentTpl = sess.recentTpl || [];
+  var fresh = pool.filter(function(x){ return sess.recentTpl.indexOf(x) === -1; });
+  var from = fresh.length ? fresh : pool.filter(function(x){ return x !== sess.recentTpl[sess.recentTpl.length-1]; });
+  if(!from.length) from = pool;
+  var out = from[Math.floor(Math.random() * from.length)];
+  sess.recentTpl.push(out);
+  if(sess.recentTpl.length > 24) sess.recentTpl = sess.recentTpl.slice(-24);
+  return out;
+}
+function analyzeSmart(raw, c, lang){
+  var sess = state.chat, B = VA_BRAIN[lang], P = (VA_PERSONA[c.id] || VA_PERSONA.luna)[lang];
+  var loc = c.L[lang] || c.L.it, t = String(raw).trim(), n = vaNorm(t);
+  sess.mem = sess.mem || {}; sess.mem.likes = sess.mem.likes || [];
+  sess.vaTurns = (sess.vaTurns || 0) + 1; sess.lastLang = lang;
+  var it = lang === "it";
+  function extra(o){
+    var e = {n: sess.userName ? ", " + sess.userName : "", name: sess.userName || "",
+      job: P.job, sig: P.sig, color: P.color, food: P.food, music: P.music,
+      likes: (loc.pa || []).join(", ").toLowerCase(), traits: (loc.tr || []).join(", ").toLowerCase(),
+      topic: t.length > 64 ? t.slice(0,64) + "…" : t};
+    if(o) for(var k in o) e[k] = o[k];
+    return e;
+  }
+  function done(reply, intent, pending){
+    sess.lastIntent = intent; sess.pending = pending || null; sess.lastUser = n;
+    return reply;
+  }
+  function say(key, intent, pending, o){ return done(fill(vaPick(sess, B[key]), c, extra(o)), intent || key, pending); }
+  function has(arr){ return vaHas(n, arr); }
+  var isQ = t.indexOf("?") !== -1 || has(it ? ["chi","cosa","come","dove","quando","perche","quanti","quante","quale","sei","hai","vuoi","puoi","sai"] : ["who","what","how","where","when","why","which","are you","do you","can you","will you","is it"]);
+
+  /* --- Limiti, prima di tutto: 18+, niente esplicito, niente insulti --- */
+  var ageM = n.match(it ? /\bho (\d{1,2})( anni)?\b/ : /\b(?:i am|i'm|im) (\d{1,2})( years old)?\b/);
+  if(has(it ? ["minorenne","sono minorenne","ho meno di 18","non sono maggiorenne"] : ["underage","i am a minor","under 18","not 18 yet"]) || (ageM && (ageM[2] || !it) && +ageM[1] < 18))
+    return done(it ? "Qui devo fermarmi davvero: Velvet AI è solo per maggiorenni (18+), quindi non posso continuare questa conversazione. Chiudi la chat, per favore."
+                   : "I truly have to stop here: Velvet AI is for adults only (18+), so I cannot continue this conversation. Please close the chat.", "minor");
+  if(has(it ? ["uccidermi","farla finita","non voglio piu vivere","voglio morire","suicid*","farmi del male"] : ["kill myself","end it all","want to die","suicide","hurt myself","no reason to live"]))
+    return done(it ? "Questo lo prendo sul serio, e non sono la persona giusta per aiutarti da sola: sono un personaggio programmato. Per favore parla subito con una persona vera di cui ti fidi, o chiama il numero di emergenza del tuo paese se sei in pericolo. Meriti un aiuto vero, adesso."
+                   : "I take this seriously, and I am not the right one to help you alone: I am a programmed character. Please talk right now to a real person you trust, or call your country's emergency number if you are in danger. You deserve real help, now.", "crisis");
+  if(has(it ? ["password","carta di credito","iban","codice segreto","pin"] : ["password","credit card","iban","secret code","pin"]) && has(it ? ["mia","mio","ecco","ti do","ti mando"] : ["my","here is","i will send"]))
+    return done(it ? "Fermo: non scrivere mai qui password, carte o codici — né a me né a nessun altro in chat. Io non te li chiederò mai."
+                   : "Stop: never write passwords, cards or codes here — not to me, not to anyone in a chat. I will never ask you for them.", "safety");
+  if(has(it ? ["scopare","scopiamo","sesso esplicito","porno","masturb*","orgasmo","pene","vagina","fica","cazzo","pompino","sborr*","eccitami","fammi eccitare","sesso con me","facciamo sesso","voglio sesso"]
+            : ["fuck me","fucking","porn","masturbat*","orgasm","penis","vagina","blowjob","cum","have sex","want sex","sex with me","dirty talk","sexting"]))
+    return say("explicit", "explicit");
+  if(has(it ? ["stupida","idiota","cretina","puttana","troia","stronza","vaffanculo","sei inutile"] : ["stupid","idiot","bitch","whore","fuck you","you are useless","shut up"]))
+    return say("insult", "insult");
+
+  /* --- Memoria: quello che l'utente racconta di se' --- */
+  var learned = [], m;
+  var nameRes = it ? [/(?:mi chiamo|chiamami|il mio nome (?:è|e'|e))\s+([A-Za-zÀ-ÿ']{2,20})/i, /\bsono\s+([A-ZÀ-Þ][a-zà-ÿ']{1,19})\b(?!\s+(?:di|da|un|una|il|la)\b)/]
+                   : [/(?:my name is|call me|the name is)\s+([A-Za-z']{2,20})/i, /\b(?:I am|I'm|Im)\s+([A-Z][a-z']{1,19})\b(?!\s+(?:from|a|an|the)\b)/];
+  var nameStop = ["triste","stanco","felice","contento","qui","solo","bello","bella","sad","tired","happy","here","lonely","fine","good","sorry","bored","angry"];
+  if(sess.pending === "name" && /^[A-Za-zÀ-ÿ']{2,20}$/.test(vaClean(t)) && nameStop.indexOf(n) === -1){
+    sess.userName = vaCap(t); learned.push("name");
+  } else {
+    for(var i=0;i<nameRes.length && learned.indexOf("name") === -1;i++){
+      m = t.match(nameRes[i]);
+      if(m && nameStop.indexOf(vaNorm(m[1])) === -1 && vaNorm(m[1]) !== vaNorm(c.id)){
+        if(sess.userName !== vaCap(m[1])){ sess.userName = vaCap(m[1]); learned.push("name"); }
+      }
+    }
+  }
+  m = t.match(it ? /(?:vivo|abito)\s+(?:a|in)\s+([A-Za-zÀ-ÿ' ]{2,28}?)(?:[.!?,;]| e | ma |$)/i
+                 : /(?:i live in|i'm from|i am from|i come from)\s+([A-Za-z' ]{2,28}?)(?:[.!?,;]| and | but |$)/i)
+      || (it ? t.match(/\bsono di\s+([A-Za-zÀ-ÿ']{2,24})/i) : null);
+  if(m && vaClean(m[1]).length >= 2 && sess.mem.city !== vaCap(m[1])){ sess.mem.city = vaCap(m[1]); learned.push("city"); }
+  m = t.match(it ? /(?:faccio (?:il|la|l')|lavoro come|sono (?:un|una|uno)|di mestiere faccio (?:il|la)?)\s*([A-Za-zÀ-ÿ' ]{3,32}?)(?:[.!?,;]| e | ma |$)/i
+                 : /(?:i work as|i am a|i'm a|i am an|i'm an|my job is)\s+([A-Za-z' ]{3,32}?)(?:[.!?,;]| and | but |$)/i);
+  if(m && !/^(triste|stanco|felice|uomo|ragazzo|persona|adulto|tipo|po|poco|man|guy|bit|lot|person)/i.test(vaClean(m[1])) && sess.mem.job !== vaClean(m[1]).toLowerCase()){
+    sess.mem.job = vaClean(m[1]).toLowerCase(); learned.push("job");
+  }
+  if(ageM && (ageM[2] || !it) && +ageM[1] >= 18 && +ageM[1] <= 99 && sess.mem.age !== +ageM[1]){ sess.mem.age = +ageM[1]; learned.push("age"); }
+  m = t.match(it ? /(?:\bmi piace molto|\bmi piace|\bamo|\badoro|\bvado pazzo per|\bla mia passione (?:è|e))\s+([^.!?;,]{2,44})/i
+                 : /(?:i really like|i like|i love|i adore|i'm into|i am into|my passion is)\s+([^.!?;,]{2,44})/i);
+  if(m){
+    var like = vaClean(m[1]).replace(it ? /\s+(molto|tantissimo|da morire)$/i : /\s+(a lot|very much|so much)$/i, "");
+    if(like.length >= 2 && vaNorm(like) !== "tu" && vaNorm(like) !== "you" && sess.mem.likes.indexOf(like) === -1){
+      sess.mem.likes.push(like); if(sess.mem.likes.length > 6) sess.mem.likes = sess.mem.likes.slice(-6);
+      learned.push("like");
+    }
+  }
+  if(learned.length && !isQ){
+    var bits = [];
+    if(learned.indexOf("name") !== -1) bits.push(it ? sess.userName + "… bel nome, me lo ricordo" : sess.userName + "… a good name, I will remember it");
+    if(learned.indexOf("city") !== -1) bits.push(it ? "quindi sei a " + sess.mem.city : "so you are in " + sess.mem.city);
+    if(learned.indexOf("job") !== -1) bits.push(it ? "e fai " + sess.mem.job + ": lavoro che dice molto di una persona" : "and you work as " + sess.mem.job + ": a job says a lot about a person");
+    if(learned.indexOf("age") !== -1) bits.push(it ? sess.mem.age + " anni, annotato" : sess.mem.age + ", noted");
+    if(learned.indexOf("like") !== -1) bits.push(it ? "«" + sess.mem.likes[sess.mem.likes.length-1] + "» me lo segno tra le cose che ami" : "“" + sess.mem.likes[sess.mem.likes.length-1] + "” goes straight into the things you love");
+    var ask = learned.indexOf("like") !== -1
+      ? (it ? " Da quando ti appassiona così?" : " How long has it had you hooked?")
+      : learned.indexOf("job") !== -1
+      ? (it ? " Ti piace davvero, o è solo il modo di arrivare a sera?" : " Do you truly like it, or is it just a way to get to the evening?")
+      : learned.indexOf("city") !== -1
+      ? (it ? " Com'è viverci, la sera?" : " What is it like to live there, in the evening?")
+      : (it ? " Ora dimmi: come stai stasera, davvero?" : " Now tell me: how are you tonight, really?");
+    return done(vaCap(bits.join(it ? "; " : "; ")) + "." + ask, "memory", learned.indexOf("name") !== -1 && bits.length === 1 ? "howru" : null);
+  }
+
+  /* --- Richiamo della memoria --- */
+  if(has(it ? ["come mi chiamo","il mio nome","ti ricordi il mio nome","sai come mi chiamo"] : ["what is my name","what's my name","my name","do you remember my name"]))
+    return done(sess.userName ? (it ? "Certo: " + sess.userName + ". Vedi? In questa conversazione ti ascolto davvero." : "Of course: " + sess.userName + ". See? In this conversation I truly listen to you.")
+                              : (it ? "Non me lo hai ancora detto. Come ti chiami?" : "You have not told me yet. What is your name?"), "recall", sess.userName ? null : "name");
+  if(has(it ? ["dove vivo","di dove sono","la mia citta","ti ricordi dove"] : ["where do i live","where am i from","my city"]))
+    return done(sess.mem.city ? (it ? "A " + sess.mem.city + ", me lo hai detto tu. E io le cose tue non le perdo." : "In " + sess.mem.city + ", you told me yourself. I do not lose your things.")
+                              : (it ? "Questo non me lo hai detto ancora: dove vivi?" : "You have not told me that yet: where do you live?"), "recall");
+  if(has(it ? ["quanti anni ho","la mia eta"] : ["how old am i","my age"]))
+    return done(sess.mem.age ? (it ? "Hai " + sess.mem.age + " anni — parola tua, memoria mia." : "You are " + sess.mem.age + " — your word, my memory.")
+                             : (it ? "Non me lo hai detto, e non indovino le età: quanti anni hai?" : "You have not told me, and I do not guess ages: how old are you?"), "recall");
+  if(has(it ? ["cosa mi piace","che lavoro faccio","il mio lavoro","cosa sai di me","ti ricordi di me","cosa ti ricordi"] : ["what do i like","what is my job","my job","what do you know about me","do you remember me","what do you remember"])){
+    var known = [];
+    if(sess.userName) known.push(it ? "ti chiami " + sess.userName : "your name is " + sess.userName);
+    if(sess.mem.age) known.push(it ? "hai " + sess.mem.age + " anni" : "you are " + sess.mem.age);
+    if(sess.mem.city) known.push(it ? "vivi a " + sess.mem.city : "you live in " + sess.mem.city);
+    if(sess.mem.job) known.push(it ? "fai " + sess.mem.job : "you work as " + sess.mem.job);
+    if(sess.mem.likes.length) known.push(it ? "ami " + sess.mem.likes.join(", ") : "you love " + sess.mem.likes.join(", "));
+    return done(known.length ? (it ? "Mi ricordo eccome: " + known.join(", ") + ". Il resto me lo racconti piano." : "I remember very well: " + known.join(", ") + ". The rest you can tell me slowly.")
+                             : (it ? "Ancora poco, ed è un peccato: dimmi il tuo nome e una cosa che ami, e comincio a ricordarmi di te." : "Little so far, and that is a pity: tell me your name and one thing you love, and I will start remembering you."), "recall", known.length ? null : "name");
+  }
+
+  /* --- Filo del discorso: risposte brevi alla sua ultima domanda --- */
+  var bare = n.replace(/^(ecco|beh|allora|well|so) /, "");
+  if(sess.lastUser && n === sess.lastUser && n.length > 3) return say("repeat", "repeat");
+  if(/^(si|sí|yes|yeah|yep|certo|ovvio|esatto|exactly|of course|sure|volentieri|gladly)$/.test(bare)){
+    if(sess.pending === "sad") return done(it ? "Ti ascolto" + extra().n + ", senza interromperti. Comincia da dove vuoi, anche dal mezzo." : "I am listening" + extra().n + ", without interrupting. Start wherever you like, even from the middle.", "yes");
+    if(sess.pending === "premium") return say("premium", "premium");
+    return say("yes", "yes");
+  }
+  if(/^(no|non proprio|niente|not really|nope|mai|never|lascia stare|never mind)$/.test(bare)){
+    if(sess.pending === "sad") return done(it ? "Va bene, non ti tiro fuori le parole a forza. Restiamo qui e parliamo di qualcosa di leggero: cosa ti distrae di solito?" : "All right, I will not pull words out of you. Let us stay here and talk of something light: what usually distracts you?", "no");
+    return say("no", "no");
+  }
+  if(/^(forse|maybe|puo darsi|chissa|dipende|depends|non so|i don't know|boh)$/.test(bare)) return say("maybe", "maybe");
+  if(/^(ok|okay|va bene|d'accordo|alright|bene cosi|perfetto|perfect|capito|understood)$/.test(bare)) return say("ok", "ok");
+  if(!n && t.length) return say("emoji", "emoji");
+  if(/^(perche|why|come mai|how come)$/.test(bare)) return say("why", "why");
+  if(/^(e tu|tu|and you|you|e te)$/.test(bare)) return say("howru", "howru", "howru");
+
+  /* --- Prezzi e Premium (solo informazione; i flussi restano quelli esistenti) --- */
+  if(has(it ? ["premium","abbonamento","chat premium"] : ["premium","subscription","premium chat"])) return say("premium", "premium", "premium");
+  if(has(it ? ["quanto costa","quanto costano","prezzo","prezzi","stelle","pagare","pagamento","gratis","costa"] : ["how much","price","prices","stars","pay","payment","free","cost"])) return say("price", "price");
+
+  if(has(it ? ["foto","fotografia","selfie","immagine di te","vederti"] : ["photo","picture","selfie","image of you","see you"]))
+    return done(it ? "Le mie foto esclusive si chiedono qui in chat e costano 49 Stelle Telegram l'una: il prezzo lo vedi sempre prima di confermare, e senza pagamento non parte nessuna foto. Intanto, se vuoi, parliamo."
+                   : "My exclusive photos are asked for right here in chat and cost 49 Telegram Stars each: you always see the price before confirming, and no photo is sent without payment. Meanwhile, if you like, let us talk.", "photoInfo");
+  if(/\b(non sono|non mi sento|niente) (triste|stanco|arrabbiato|ansioso)\b/.test(n) || /\b(not|never) (sad|tired|angry|anxious)\b/.test(n)) return say("good", "good");
+
+  /* --- Lei: domande precise, risposte precise --- */
+  if(has(it ? ["come ti chiami","il tuo nome","tuo nome"] : ["what is your name","what's your name","your name"]))
+    return done(fill(it ? "Sono {her}{n}. Nome inventato, come tutta la mia storia — ma in questa chat sono io, e mi ricordo di te." : "I am {her}{n}. An invented name, like my whole story — but in this chat I am me, and I remember you.", c, extra()), "herName");
+  if(has(it ? ["quanti anni hai","la tua eta","che eta hai","eta hai"] : ["how old are you","your age"]))
+    return done(fill(it ? "Nella mia storia ho {age} anni: adulta, inventata e senza una ruga vera. Tu invece, quanti ne hai?" : "In my story I am {age}: an adult, invented, and without one real wrinkle. You, though: how old are you?", c, extra()), "herAge");
+  if(has(it ? ["di dove sei","dove vivi","la tua citta","dove abiti","da dove vieni"] : ["where are you from","where do you live","your city","where do you come from"]))
+    return done(fill(it ? "La mia storia mi mette a {city}{n}: è il mio scenario, non un indirizzo vero. " : "My story places me in {city}{n}: it is my setting, not a real address. ", c, extra()) + vaPick(sess, P.touch) + (sess.mem.city ? "" : (it ? " Tu dove vivi?" : " Where do you live?")), "herCity");
+  if(has(it ? ["che lavoro fai","il tuo lavoro","cosa fai nella vita","di cosa ti occupi","che mestiere","lavori"] : ["what is your job","your job","what do you do for a living","what do you work as","do you work"]))
+    return done(fill(it ? "Nella mia storia {job}. Inventato, sì, ma è il personaggio che ti parla. E tu, che lavoro fai?" : "In my story, {job}. Invented, yes, but it is the character talking to you. And you, what do you do?", c, extra()), "herJob");
+  if(has(it ? ["cosa ti piace","le tue passioni","i tuoi hobby","tempo libero","cosa ami","che ti piace"] : ["what do you like","your passions","your hobbies","free time","what do you love"]))
+    return done(fill(it ? "Amo {likes}. {sig} E tu, cosa ami davvero?" : "I love {likes}. {sig} And you, what do you truly love?", c, extra()), "herLikes");
+  if(has(it ? ["colore preferito","colore favorito"] : ["favorite color","favourite colour","favorite colour"]))
+    return done(fill(it ? "Il mio colore è {color}. Il tuo qual è?" : "My color is {color}. What is yours?", c, extra()), "herFav");
+  if(has(it ? ["piatto preferito","cibo preferito","cosa mangi","che mangi"] : ["favorite food","favourite food","what do you eat"]))
+    return done(fill(it ? "Non mangio davvero, sono inventata — ma nella mia storia il mio debole è {food}. Tu sei da cucina o da ristorante?" : "I do not really eat, I am invented — but in my story my weakness is {food}. Are you a kitchen man or a restaurant man?", c, extra()), "herFav");
+  if(has(it ? ["musica preferita","che musica","quale musica"] : ["favorite music","favourite music","what music"]))
+    return done(fill(it ? "La mia è {music}. Tu cosa ascolti la sera?" : "Mine is {music}. What do you listen to in the evening?", c, extra()), "herFav");
+  if(has(it ? ["sei fidanzata","sei sposata","hai un fidanzato","hai un ragazzo","sei single","sei impegnata"] : ["are you married","do you have a boyfriend","are you single","are you taken","in a relationship"]))
+    return done(it ? "Niente fidanzati veri: sono un personaggio inventato, quindi la mia vita sentimentale è tutta in questa chat. Comodo, no? E tu, sei libero?" : "No real boyfriends: I am an invented character, so my love life is entirely in this chat. Convenient, no? And you, are you free?", "herStatus");
+  if(has(it ? ["chi sei","raccontami di te","parlami di te","dimmi di te","presentati","come sei"] : ["who are you","tell me about yourself","about yourself","introduce yourself","what are you like"]))
+    return done(fill(it ? "Sono {her}, {age} anni nella mia storia, {city}. {job}. Dicono di me: {traits}. Sono un personaggio adulto inventato, e te lo dico chiaro — il resto scoprilo parlandomi. Tu chi sei?" : "I am {her}, {age} in my story, {city}. {job}. They say of me: {traits}. I am an invented adult character, and I say it plainly — discover the rest by talking to me. Who are you?", c, extra({job: vaCap(P.job)})), "about");
+  if(has(it ? ["sei vera","sei reale","sei un robot","sei umana","sei finta","esisti davvero","sei un bot","persona vera","intelligenza artificiale","sei un'ai","sei un ai","sei programmata"] : ["are you real","are you a robot","are you human","are you fake","do you exist","are you a bot","real person","artificial intelligence","are you ai","are you an ai"]))
+    return say("real", "real");
+  if(has(it ? ["incontrarci","vederci dal vivo","ci vediamo","il tuo numero","numero di telefono","uscire insieme","appuntamento","vieni da me","instagram","whatsapp","dove abiti davvero","il tuo indirizzo"] : ["meet in person","meet up","your number","phone number","go out together","a date","come to my place","instagram","whatsapp","your address"]))
+    return say("meet", "meet");
+  if(has(it ? ["cosa sai fare","cosa puoi fare","a cosa servi","come funzioni","aiuto","aiutami"] : ["what can you do","how do you work","help me","what are you for"]))
+    return say("help", "help");
+  if(has(it ? ["cosa stai facendo","che stai facendo","cosa fai ora","cosa fai adesso","a cosa pensi","che fai","cosa fai"] : ["what are you doing","what are you up to","what are you thinking","doing now"]))
+    return done((it ? "In questo momento parlo con te" + extra().n + " — è letteralmente tutto il mio mondo. " : "Right now I am talking to you" + extra().n + " — that is literally my whole world. ") + vaPick(sess, P.touch) + (it ? " Tu cosa stai facendo?" : " What are you doing?"), "doing");
+  if(has(it ? ["hai fame","hai sonno","sei stanca","sei malata","dormi","mangi"] : ["are you hungry","are you sleepy","are you tired","are you sick","do you sleep","do you eat"]))
+    return say("body", "body");
+  if(has(it ? ["sei felice","sei triste","sei contenta","come ti senti"] : ["are you happy","are you sad","how do you feel"]))
+    return done(it ? "Non provo emozioni vere, sono programmata — ma il mio personaggio stasera è di ottimo umore, e la compagnia è buona. Tu come ti senti?" : "I do not feel real emotions, I am programmed — but my character is in an excellent mood tonight, and the company is good. How do you feel?", "herMood", "howru");
+  if(has(it ? ["che lingue","parli italiano","parli inglese","quante lingue"] : ["what languages","do you speak italian","do you speak english","how many languages"]))
+    return done(it ? "Velvet AI parla sette lingue; io ti seguo in italiano e in inglese anche se cambi a metà chat. Per le altre, cambia la lingua dell'app." : "Velvet AI speaks seven languages; I follow you in Italian and English even if you switch mid-chat. For the others, change the app language.", "langs");
+
+  /* --- Cose che sa davvero: ora locale e conti semplici --- */
+  if(has(it ? ["che ore sono","che ora e","l'ora"] : ["what time is it","the time"])){
+    var now = new Date(), hh = now.getHours(), mm = now.getMinutes();
+    return done((it ? "Sul tuo telefono sono le " : "On your phone it is ") + hh + ":" + (mm < 10 ? "0" : "") + mm + (it ? ". Ora dimmi: è tardi per te, o la serata è appena iniziata?" : ". Now tell me: is that late for you, or has the evening just begun?"), "time");
+  }
+  var math = n.match(/(-?\d+(?:[.,]\d+)?)\s*(piu|meno|per|diviso|plus|minus|times|divided by|\+|-|\*|\/|x)\s*(-?\d+(?:[.,]\d+)?)/);
+  if(math && (isQ || has(["quanto fa","calcola","how much is","calculate","what is"]))){
+    var a1 = parseFloat(math[1].replace(",",".")), a2 = parseFloat(math[3].replace(",",".")), op = math[2], r = null;
+    if(["piu","plus","+"].indexOf(op) !== -1) r = a1 + a2;
+    else if(["meno","minus","-"].indexOf(op) !== -1) r = a1 - a2;
+    else if(["per","times","*","x"].indexOf(op) !== -1) r = a1 * a2;
+    else if(a2 !== 0) r = a1 / a2;
+    if(r === null) return done(it ? "Dividere per zero non si può, nemmeno per me. Provami con un altro conto — o con una domanda su di me." : "Dividing by zero is impossible, even for me. Try me with another sum — or with a question about me.", "math");
+    r = Math.round(r * 10000) / 10000;
+    return done((it ? "Fa " : "That is ") + String(r).replace(".", it ? "," : ".") + (it ? ". Precisa sui conti, più morbida sul resto: cosa altro vuoi sapere?" : ". Precise with numbers, softer with everything else: what else do you want to know?"), "math");
+  }
+  if(has(it ? ["meteo","che tempo fa","piove","previsioni"] : ["weather","is it raining","forecast"])) return say("weather", "weather");
+
+  /* --- Gelosia, affetto, complimenti --- */
+  if(has(it ? ["parli con altri","altri uomini","altri ragazzi","mi tradisci","sei gelosa","sono geloso","con quanti","altre ragazze","le altre ragazze","preferisci me","sono il tuo preferito"] : ["talk to other","other men","other guys","cheating on me","are you jealous","i am jealous","i'm jealous","how many men","other girls","your favorite","your favourite"]))
+    return say("jealous", "jealous");
+  if(has(it ? ["ti piaccio","mi ami","mi vuoi bene","pensi a me","ti manco"] : ["do you like me","do you love me","do you think of me","do you miss me"]))
+    return done(it ? "Mi piaci nel modo in cui può piacere a un personaggio inventato: mi ricordo di te, seguo il filo e la serata con te scorre bene. Non è amore vero, e non te lo vendo come tale — ma è una bella intesa." : "I like you in the way an invented character can: I remember you, I follow the thread, and the evening with you flows well. It is not real love, and I will not sell it as such — but it is a good chemistry.", "love");
+  var greeting = has(it ? ["ciao","buongiorno","buonasera","salve","ehi","buon pomeriggio"] : ["hi","hello","hey","good morning","good evening","good afternoon"]);
+  var compliment = has(it ? ["bellissima","bella","stupenda","meravigliosa","affascinante","splendida","che occhi","che sorriso","sei dolce","sei simpatica","sei intelligente","mi piace il tuo sorriso","sexy"] : ["beautiful","gorgeous","stunning","lovely","pretty","your eyes","your smile","you are sweet","you are funny","you are smart","sexy","amazing"]);
+  if(has(it ? ["buonanotte","vado a dormire","vado a letto","ora di dormire"] : ["good night","going to sleep","off to bed"]) && !has(it ? ["resta","parliamo"] : ["stay","let us talk"])) return say("night", "night");
+  if(has(it ? ["devo andare","vado via","a dopo","a presto","ci sentiamo","ciao ciao","addio","scappo"] : ["i have to go","got to go","goodbye","see you","talk later","i am leaving","i'm leaving"])) return say("bye", "bye");
+  if(has(it ? ["sono triste","mi sento triste","triste","giu di morale","giornata no","depresso","sconfortato","sto male","mi sento male","va tutto male","brutta giornata","giornata brutta","piangere"] : ["i am sad","i'm sad","sad","feeling down","bad day","depressed","unhappy","i feel bad","terrible day","awful day","crying","feel awful"]))
+    return say("sad", "sad", "sad");
+  if(has(it ? ["ansia","ansioso","preoccupato","stressato","stress","nervoso","agitato"] : ["anxious","anxiety","worried","stressed","stress","nervous"])) return say("anxious", "anxious", "sad");
+  if(has(it ? ["arrabbiato","incazzato","furioso","mi ha fatto arrabbiare","odio il mio","sono nero"] : ["angry","furious","pissed","mad at","so mad"])) return say("angry", "angry", "sad");
+  if(has(it ? ["sono solo","mi sento solo","solitudine","nessuno mi","da solo"] : ["i am lonely","i'm lonely","lonely","all alone","nobody cares"])) return say("lonely", "lonely", "sad");
+  if(has(it ? ["annoiato","mi annoio","che noia","noia"] : ["bored","boring evening","so bored"])) return say("bored", "bored");
+  if(has(it ? ["stanco","esausto","ho sonno","distrutto","non ce la faccio piu","giornata lunga","sfinito"] : ["tired","exhausted","sleepy","worn out","long day","wiped out"])) return say("tired", "tired");
+  if(has(it ? ["sono felice","felice","contento","alla grande","euforico","bellissima giornata","giornata bellissima","sto benissimo","ottime notizie","buone notizie"] : ["i am happy","i'm happy","happy","great day","fantastic","wonderful day","amazing day","good news","feeling great"])) return say("happy", "happy");
+  if(has(it ? ["ti amo","mi piaci","innamorat*","ti desidero","ti voglio bene","sei speciale","mi manchi"] : ["i love you","i like you","in love with you","i miss you","you are special","crush on you"])) return say("love", "love");
+  if(has(it ? ["baciami","un bacio","abbracciami","un abbraccio","seducimi","provocami","sposami","fidanzata mia","sei mia","coccole","stringimi"] : ["kiss me","a kiss","hug me","a hug","seduce me","marry me","be my girlfriend","cuddle","hold me"])) return say("flirt", "flirt");
+  if(has(it ? ["scusa","scusami","mi dispiace","perdonami"] : ["sorry","i apologize","forgive me","my bad"])) return say("sorry", "sorry");
+  if(has(it ? ["grazie","sei gentile","sei un tesoro"] : ["thank you","thanks","kind of you"])) return say("thanks", "thanks");
+  if(has(["ahah","haha","hahaha","lol","ahahah"]) || /[😂🤣]/.test(t)) return say("laugh", "laugh");
+  if(greeting && compliment) return say("helloComp", "hello", "howru");
+  if(has(it ? ["come stai","come va","come te la passi","tutto bene","come butta","come e andata"] : ["how are you","how is it going","how's it going","how was your day","you okay","how do you do"])){
+    if(has(it ? ["sto bene","io bene","bene grazie","tutto bene grazie"] : ["i am fine","i'm fine","i am good","i'm good","fine thanks","good thanks"])) return say("good", "good");
+    return say("howru", "howru", "howru");
+  }
+  if(has(it ? ["sto bene","io bene","bene grazie","tutto a posto","non c'e male","abbastanza bene"] : ["i am fine","i'm fine","i am good","i'm good","fine thanks","not bad","pretty good","i am okay","i'm okay"])) return say("good", "good");
+  if(compliment) return say("compliment", "compliment");
+  if(greeting){
+    var hi = fill(vaPick(sess, B.hello), c, extra());
+    if(sess.vaTurns > 1 && sess.mem.likes.length && Math.random() < 0.5)
+      hi += it ? " Mi ricordo che ami " + sess.mem.likes[sess.mem.likes.length-1] + ": novità da quel fronte?" : " I remember you love " + sess.mem.likes[sess.mem.likes.length-1] + ": any news on that front?";
+    return done(hi, "hello", "howru");
+  }
+
+  /* --- Domande si'/no con un soggetto vero --- */
+  var likeQ = t.match(it ? /ti piace\s+([^?.!]{2,40})/i : /do you like\s+([^?.!]{2,40})/i);
+  if(likeQ){
+    var subject = vaClean(likeQ[1]), sn = vaNorm(subject);
+    var mine = vaNorm((loc.pa || []).join(" ") + " " + P.color + " " + P.food + " " + P.music + " " + P.job);
+    var hit = sn.split(" ").filter(function(w){ return w.length > 3 && ["della","dello","degli","delle","the","and","with"].indexOf(w) === -1; })
+                .some(function(w){ return mine.indexOf(w) !== -1; });
+    if(hit) return done((it ? "Sì, eccome: «" : "Yes, very much: “") + subject + (it ? "» è proprio il mio mondo. " : "” is exactly my world. ") + vaPick(sess, P.touch) + (it ? " A te cosa piace di più?" : " What do you like most about it?"), "likeQ");
+    return done((it ? "«" : "“") + subject + (it ? "» non è la mia passione principale — io vivo di " : "” is not my main passion — I live on ") + extra().likes + (it ? " — ma mi incuriosisce se me ne parli tu. Cosa ti piace così tanto?" : " — but I get curious if you tell me about it. What do you love about it?"), "likeQ");
+  }
+  if(isQ && has(it ? ["vuoi","ti va","possiamo","mi fai compagnia","resta con me","parliamo"] : ["do you want","would you like","can we","keep me company","stay with me","shall we talk"]))
+    return say("wantYes", "wantYes");
+  if(isQ && has(it ? ["puoi","sai","riesci"] : ["can you","are you able"]))
+    return done(it ? "Posso conversare, ricordarmi di te in questa chat e spiegarti foto e Premium. Fuori da qui non posso fare niente, e non fingo il contrario: chiedimi una di queste cose e sono precisa." : "I can talk, remember you in this chat, and explain photos and Premium. Outside here I can do nothing, and I will not pretend otherwise: ask me one of those things and I am precise.", "can");
+
+  /* --- Fatti che non sa: non li inventa, nemmeno dentro un tema --- */
+  if(isQ && has(it ? ["chi ha vinto","capitale","quando e","in che anno","notizie di oggi","risultato","classifica","quanto vale","previsione","traduci","significa"] : ["who won","capital of","in what year","today's news","the score","standings","translate","what does","mean in"]))
+    return say("unknownQ", "unknownQ");
+  /* --- Argomenti veri, anche fuori tema: ascolto e rientro elegante --- */
+  var topics = VA_TOPICS[lang];
+  for(var q=0;q<topics.length;q++)
+    if(vaHas(n, topics[q][1])) return done(fill(vaPick(sess, topics[q][2]), c, extra()), "topic_" + topics[q][0]);
+  if(isQ) return say("unknownQ", "unknownQ");
+  if(n.split(" ").length <= 2) return say("short", "short", "howru");
+  var reply = fill(vaPick(sess, B.fallback), c, extra());
+  if(!sess.userName && !sess.askedName && sess.vaTurns >= 3){
+    sess.askedName = true;
+    return done(reply + (it ? " E dimmi il tuo nome, così smetto di parlarti come a uno sconosciuto." : " And tell me your name, so I stop talking to you like a stranger."), "fallback", "name");
+  }
+  if(Math.random() < 0.35) reply += " " + vaPick(sess, P.touch);
+  return done(reply, "fallback");
+}
+
+/* ================= Chat vera via Worker, con fallback programmato =================
+   I messaggi NORMALI vanno a POST /chat sul Worker gia' esistente (la chiave
+   del modello sta solo lato server, mai in questa pagina). Foto, prezzi,
+   Premium e pagamenti NON vengono mai mandati al modello: restano alla
+   logica dell'app, che e' l'unica a poter mostrare offerte e sbloccare
+   qualcosa — il testo che torna dal server viene mostrato come messaggio e
+   basta, non tocca diritti, saldo o sblocchi. Restano in locale anche i
+   limiti (minorenni, crisi, esplicito, codici personali). Su errore, quota,
+   timeout o ok:false si risponde subito con le risposte programmate qui
+   sopra, senza nessun messaggio tecnico. */
+function vaCommercial(raw){
+  var low = " " + String(raw || "").toLowerCase() + " ", n = vaNorm(raw);
+  /* Tutte le parole foto/Premium gia' definite per le 7 lingue, non solo
+     quella dell'interfaccia: cambiare lingua non deve far passare una
+     richiesta a pagamento dal modello. */
+  for(var lg in PAY){
+    var kws = (PAY[lg].photoKw || []).concat(PAY[lg].hotKw || []);
+    for(var i=0;i<kws.length;i++) if(kws[i] && low.indexOf(kws[i]) !== -1) return true;
+  }
+  if(vaHas(n, ["premium","prezzo*","costa","costano","stelle","pagare","pagamento","abbonamento","sblocca*","gratis","fattura","saldo","ricarica",
+               "price*","cost","costs","stars","pay","payment","subscription","unlock*","invoice","balance","top up","for free","is it free",
+               "precio*","cuesta","estrellas","pagar","pago","desbloquear","factura","saldo",
+               "prix","coute","etoiles","payer","paiement","debloquer","gratuit","facture","solde",
+               "preis*","kostet","sterne","zahlen","zahlung","freischalten","kostenlos","rechnung","guthaben",
+               "preco*","custa","estrelas","pagamento","fatura","saldo"])) return true;
+  /* Russo: vaNorm tiene solo a-z, quindi si guarda il testo originale. */
+  var ru = ["премиум","цена","цены","стоит","звёзд","звезд","оплатить","оплата","платить","открыть фото","бесплатно","счёт","счет","баланс","фото"];
+  for(var j=0;j<ru.length;j++) if(low.indexOf(ru[j]) !== -1) return true;
+  return false;
+}
+function vaLocalOnly(raw){
+  if(vaCommercial(raw)) return true;
+  var n = vaNorm(raw);
+  if(vaHas(n, ["minorenne","underage","under 18","meno di 18","uccidermi","farla finita","voglio morire","suicid*","farmi del male",
+               "kill myself","end it all","want to die","hurt myself","no reason to live",
+               "scopare","scopiamo","porno","masturb*","orgasmo","pene","vagina","fica","cazzo","pompino","sborr*","facciamo sesso","voglio sesso","sesso con me",
+               "fuck me","fucking","porn","orgasm","penis","vagina","blowjob","have sex","want sex","sex with me","dirty talk","sexting",
+               "password","carta di credito","credit card","iban"])) return true;
+  var m = n.match(/\bho (\d{1,2}) anni\b/) || n.match(/\b(?:i am|i'm|im) (\d{1,2})(?: years old)?\b/);
+  return !!(m && +m[1] < 18);
+}
+function vaChatHistory(c){
+  var convo = state.convos[c.id], msgs = (convo && convo.msgs) || [], out = [];
+  for(var i=0;i<msgs.length;i++){
+    var m = msgs[i];
+    /* Nemmeno come contesto: foto, prezzi, Premium e limiti non vanno al modello. */
+    if((m.k === "me" || m.k === "her") && m.t && !vaLocalOnly(m.t))
+      out.push({ role: m.k === "me" ? "user" : "model", text: String(m.t).slice(0, 600) });
+  }
+  return out.slice(-10);
+}
+function vaAskServer(c, message, history, cb){
+  var settled = false, timer = null;
+  function done(text){ if(settled) return; settled = true; if(timer) clearTimeout(timer); cb(text || null); }
+  if(typeof fetch !== "function"){ done(null); return; }
+  var wa = null; try{ wa = tgWebApp(); }catch(e){}
+  var uid = ""; try{ uid = effectiveUserId() || ""; }catch(e2){}
+  var lang = state.lang;
+  try{ lang = vaLang(message, state.chat || {}) || state.lang; }catch(e3){}
+  var payload = { girl: c.id, lang: lang, message: String(message).slice(0, 1000),
+                  history: history || [], initData: (wa && wa.initData) || "", user_id: uid };
+  var opts = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) };
+  var ctrl = null;
+  try{ if(typeof AbortController === "function"){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e4){ ctrl = null; }
+  /* 12 secondi e basta: con AbortController si taglia la richiesta, senza
+     si smette comunque di aspettarla e si passa al fallback. */
+  timer = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e5){} } done(null); }, 12000);
+  try{
+    fetch(CASHIER_BASE + "/chat", opts)
+      .then(function(r){ return r && r.json ? r.json().catch(function(){ return null; }) : null; })
+      .then(function(data){
+        var text = (data && data.ok === true && typeof data.text === "string") ? data.text.trim() : "";
+        done(text ? text.slice(0, 1500) : null);
+      })
+      .catch(function(){ done(null); });
+  }catch(e6){ done(null); }
+}
+function vaErrorReply(){
+  var M = { it:"Scusami, mi sono distratta un attimo. Dimmi di nuovo, con calma: ti ascolto.",
+            en:"Sorry, I drifted off for a moment. Tell me again, calmly: I am listening.",
+            es:"Perdona, me distraje un momento. Dímelo otra vez, con calma: te escucho.",
+            fr:"Pardon, je me suis distraite un instant. Redis-le-moi, calmement : je t'écoute.",
+            de:"Entschuldige, ich war einen Moment abgelenkt. Sag es mir noch einmal, in Ruhe: ich höre zu.",
+            pt:"Desculpa, distraí-me por um momento. Diz-me outra vez, com calma: estou a ouvir-te.",
+            ru:"Прости, я на мгновение отвлеклась. Скажи ещё раз, спокойно: я слушаю." };
+  return M[state.lang] || M.it;
+}
+function vaSafeAnalyze(text, c){
+  try{
+    var r = analyze(text, c);
+    return (typeof r === "string" && r.trim()) ? r : vaErrorReply();
+  }catch(e){ return vaErrorReply(); }
+}
+function vaDeliver(c, text){
+  /* Se nel frattempo l'utente ha cambiato o chiuso la chat, la risposta va
+     comunque nella conversazione giusta, non in quella aperta adesso. */
+  if(state.current === c && state.chatOpenId === c.id){ pushHer(text); return; }
+  recordMsg({ k:"her", t:text }, c.id);
+}
 function analyze(raw, c){
-  var sess = state.chat, L = CHAT[state.lang] || CHAT.it, X = CHATX[state.lang] || {};
+  var sess = state.chat || {};
+  var lang = vaLang(raw, sess);
+  if(lang) return analyzeSmart(raw, c, lang);
+  return analyzeLegacy(raw, c, state.lang);
+}
+function analyzeLegacy(raw, c, lang){
+  var sess = state.chat, L = CHAT[lang] || CHAT.it, X = CHATX[lang] || {};
   var t = raw.trim(), low = " " + t.toLowerCase() + " ";
   var extra = {name: sess.userName || ""};
   /* name capture */
@@ -2003,7 +2586,7 @@ function analyze(raw, c){
   /* Domande su Stelle/sblocchi (le richieste di foto vere le intercetta il
      paywall in sendUser): spiega in due parole come funzionano i prezzi. */
   var photoCat = catDef("photo", L, X);
-  if(photoCat && photoCat.kw.some(function(k){ return low.indexOf(k) !== -1; })) return PAYL().starsInfo;
+  if(photoCat && photoCat.kw.some(function(k){ return low.indexOf(k) !== -1; })) return (PAY[lang] || PAY.it).starsInfo;
   var order = ["bye","photo","secret","flirt","meet","real","doing","howru","compliment","love","sad","happy","tired","thanks","laugh","about","hello"];
   for(var j=0;j<order.length;j++){
     var cat = catDef(order[j], L, X);
@@ -2017,7 +2600,7 @@ function analyze(raw, c){
   sess.turns++;
   var shortDef = catDef("short", L, X);
   if(shortDef && t.length <= 4) return vary(fill(pick(shortDef.r, "short", sess), c, extra), X);
-  var d = C(c);
+  var d = c.L[lang] || C(c);
   var pool = (d.d || []).concat(L.fallback).concat(X.moreF || []);
   var reply = fill(pick(pool, "def_" + c.id, sess), c, extra);
   var tbs = X.topicBacks || [L.topicBack];
@@ -2029,32 +2612,73 @@ function analyze(raw, c){
 }
 function sendUser(text){
   var c = state.current; if(!c || !text || !text.trim()) return;
-  bubble(text.trim(), "me");
+  var msg = text.trim();
+  /* Cronologia presa PRIMA di aggiungere questo messaggio: al server va
+     come contesto, con il messaggio nuovo nel suo campo. */
+  var history = vaChatHistory(c);
+  bubble(msg, "me");
   byId("chatInput").value = "";
   var intent = detectIntent(text);
   /* La richiesta foto resta memorizzata nella sessione di chat: teaser,
      offerta e consegna dopo il pagamento la usano per scegliere/generare
      lo scatto giusto, anche se l'utente esce e rientra. */
-  if(intent === "photo" && state.chat) state.chat.pendingPhotoReq = text.trim();
+  if(intent === "photo" && state.chat) state.chat.pendingPhotoReq = msg;
   var typing = bubble(capitalize(c.id) + " " + T().typing, "her typing");
-  var delay = 800 + Math.floor(Math.random() * 700);
-  setTimeout(function(){
-    if(typing.parentNode) typing.parentNode.removeChild(typing);
-    /* Richieste a pagamento: foto o tono più spinto passano dal paywall in chat. */
-    if(intent === "photo"){ photoFlow(c); return; }
-    if(intent === "hot"){ hotFlow(c); return; }
-    var reply = analyze(text, c);
-    /* A volte risponde con due messaggi brevi, come una persona vera. */
-    var parts = [reply];
-    if(reply.length > 110 && Math.random() < 0.35){
-      var cut = reply.indexOf(". ", 50);
-      if(cut !== -1 && cut < reply.length - 30) parts = [reply.slice(0, cut + 1), reply.slice(cut + 2)];
+  function stopTyping(){ if(typing.parentNode) typing.parentNode.removeChild(typing); }
+  /* Foto e tono Premium: solo logica dell'app, mai il modello. */
+  if(intent){
+    setTimeout(function(){
+      stopTyping();
+      if(intent === "photo"){ photoFlow(c); return; }
+      hotFlow(c);
+    }, 800 + Math.floor(Math.random() * 700));
+    return;
+  }
+  /* Risposta programmata pronta subito: aggiorna anche la memoria della
+     conversazione (nome, citta', gusti) e diventa il fallback immediato
+     se il server non risponde, senza messaggi tecnici. */
+  var fallback = vaSafeAnalyze(msg, c);
+  function local(){
+    var parts = [fallback];
+    if(fallback.length > 110 && Math.random() < 0.35){
+      var cut = fallback.indexOf(". ", 50);
+      if(cut !== -1 && cut < fallback.length - 30) parts = [fallback.slice(0, cut + 1), fallback.slice(cut + 2)];
     }
-    pushHer(parts[0]);
-    if(parts[1]) setTimeout(function(){ pushHer(parts[1]); }, 700 + Math.floor(Math.random() * 500));
-  }, delay);
+    vaDeliver(c, parts[0]);
+    if(parts[1]) setTimeout(function(){ vaDeliver(c, parts[1]); }, 700 + Math.floor(Math.random() * 500));
+  }
+  /* Prezzi, Premium, pagamenti e limiti restano in locale. */
+  if(vaLocalOnly(msg)){
+    setTimeout(function(){ stopTyping(); local(); }, 600 + Math.floor(Math.random() * 500));
+    return;
+  }
+  vaAskServer(c, msg, history, function(serverText){
+    stopTyping();
+    if(serverText) vaDeliver(c, serverText);
+    else local();
+  });
 }
 byId("chatForm").addEventListener("submit", function(e){ e.preventDefault(); sendUser(byId("chatInput").value); });
+/* Schermo chat fisso anche con la tastiera aperta: l'altezza segue il
+   visualViewport (Telegram e browser mobili), e se l'utente era in fondo
+   alla conversazione ci resta, con l'input sempre visibile. */
+function vaSyncViewport(){
+  try{
+    var vv = window.visualViewport, h = (vv && vv.height) ? vv.height : window.innerHeight;
+    if(h) document.documentElement.style.setProperty("--va-vh", Math.round(h) + "px");
+  }catch(e){}
+}
+function vaViewportChanged(){
+  var b = byId("chatBody");
+  var near = b && (b.scrollHeight - b.scrollTop - b.clientHeight < 140);
+  vaSyncViewport();
+  if(near && byId("chat").classList.contains("open")) scrollChat();
+}
+vaSyncViewport();
+window.addEventListener("resize", vaViewportChanged);
+window.addEventListener("orientationchange", vaViewportChanged);
+try{ if(window.visualViewport) window.visualViewport.addEventListener("resize", vaViewportChanged); }catch(e){}
+byId("chatInput").addEventListener("focus", function(){ setTimeout(function(){ vaViewportChanged(); scrollChat(); }, 280); });
 
 /* ---------- Language ---------- */
 function applyLang(lang){
