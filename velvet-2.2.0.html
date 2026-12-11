@@ -33,12 +33,6 @@
   body{font-family:"Jost",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
 
   
-/* Conferma 18+ ricordata 30 giorni su questo dispositivo, legata all'ID
-   Telegram quando c'e': niente gate a ogni apertura, ma si riconferma. */
-var AGE_KEY = "velvetai.age.v1";
-function ageStorageKey(){ var id = (typeof tgUserId === "function") ? tgUserId() : null; return AGE_KEY + "." + (id || "web"); }
-function rememberAge(){ try{ localStorage.setItem(ageStorageKey(), String(Date.now())); }catch(e){} }
-function ageRemembered(){ try{ var t = parseInt(localStorage.getItem(ageStorageKey()) || "0", 10); return t > 0 && (Date.now() - t) < 30*24*60*60*1000; }catch(e){ return false; } }
 /* ---------- Age gate ---------- */
   .gate{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;z-index:200;background:var(--overlay);display:flex;align-items:center;justify-content:center;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding, 0px)));backdrop-filter:blur(6px)}
   .gate.hidden{display:none}
@@ -433,8 +427,9 @@ function ageRemembered(){ try{ var t = parseInt(localStorage.getItem(ageStorageK
       </div>
       <p data-i18n="gate_confirm">Per entrare devi confermare di avere almeno 18 anni.</p>
       </div>
-      <button class="btn btn-wine" id="gateYes" type="button" data-i18n="gate_yes">Ho 18 anni o più — Entra</button>
+      <button class="btn btn-wine" id="gateYes" type="button" data-i18n="gate_yes" onclick="vaGateEnter()">Ho 18 anni o più — Entra</button>
       <button class="btn btn-ghost" id="gateNo" type="button" data-i18n="gate_no">Ho meno di 18 anni</button>
+      <p class="fineprint" style="font-weight:700;letter-spacing:.08em">Velvet AI · Versione 2.2.2</p>
       <p class="fineprint" data-i18n="gate_fine">Entrando accetti di interagire solo con personaggi virtuali generati da AI, in modo rispettoso e secondo le regole della piattaforma.</p>
     </div>
     <div class="gate-denied" id="gateDenied">
@@ -445,6 +440,24 @@ function ageRemembered(){ try{ var t = parseInt(localStorage.getItem(ageStorageK
     </div>
   </div>
 </div>
+
+<div id="vaGateError" style="display:none;position:fixed;left:12px;right:12px;top:12px;z-index:999;background:#7d1220;color:#fff;padding:14px;border-radius:14px;text-align:center;font-family:system-ui,sans-serif">Il salotto non si è caricato. <button type="button" onclick="location.reload()" style="margin-left:8px;padding:8px 14px;border:0;border-radius:999px;font-weight:700">Riprova</button></div>
+<script>
+/* Entra indipendente da tutto: definito subito dopo il gate, prima dello
+   script principale. Nessun errore successivo puo' lasciarlo morto. */
+window.vaGateEnter=function(){
+  try{
+    window.__vaAgeOk=true;
+    var g=document.getElementById("gate"); if(g){g.classList.add("hidden"); g.style.display="none";}
+    var a=document.getElementById("app"); if(a)a.setAttribute("aria-hidden","false");
+    try{var id=null; try{id=window.Telegram.WebApp.initDataUnsafe.user.id;}catch(e){}
+      localStorage.setItem("velvetai.age.v1."+(id||"web"),String(Date.now()));}catch(e){}
+    if(typeof window.vaEnterApp==="function") window.vaEnterApp();
+    setTimeout(function(){var gr=document.getElementById("grid");
+      if(!gr||!gr.children.length){var e=document.getElementById("vaGateError"); if(e)e.style.display="block";}},1200);
+  }catch(err){var e=document.getElementById("vaGateError"); if(e){e.style.display="block";}}
+};
+</script>
 
 <div class="app" id="app" aria-hidden="true">
 
@@ -558,7 +571,7 @@ function ageRemembered(){ try{ var t = parseInt(localStorage.getItem(ageStorageK
 
       <div class="section-head"><h2 data-i18n="rules_title">Regole del salotto</h2></div>
       <div class="note" id="rulesNote"></div>
-      <p class="note" id="appVersion" style="text-align:center;opacity:.75">Velvet AI · Versione 2.2.0</p>
+      <p class="note" id="appVersion" style="text-align:center;opacity:.75">Velvet AI · Versione 2.2.2</p>
     </section>
   </main>
 
@@ -1010,7 +1023,7 @@ function loadConvos(){
     return raw ? JSON.parse(raw) : null;
   }catch(e){ return null; }
 }
-var APP_VERSION = "2.2.0";
+var APP_VERSION = "2.2.2";
 /* Pulizia definitiva foto vecchie (11/12): il vecchio generatore client
    salvava in chat URL esterni o data URI senza marcatore, incluse immagini
    di limite/filigrana. Restano solo scatti locali assets/ e foto Gemini
@@ -2770,13 +2783,36 @@ for(var j=0;j<chips.length;j++) chips[j].addEventListener("click", function(){
 });
 
 /* ---------- Age gate ---------- */
-byId("gateYes").addEventListener("click", function(){
+/* Conferma 18+ ricordata 30 giorni su questo dispositivo, legata all'ID
+   Telegram quando c'e': niente gate a ogni apertura, ma si riconferma. */
+var AGE_KEY = "velvetai.age.v1";
+function ageStorageKey(){ var id = (typeof tgUserId === "function") ? tgUserId() : null; return AGE_KEY + "." + (id || "web"); }
+function rememberAge(){ try{ localStorage.setItem(ageStorageKey(), String(Date.now())); }catch(e){} }
+function ageRemembered(){ try{ var t = parseInt(localStorage.getItem(ageStorageKey()) || "0", 10); return t > 0 && (Date.now() - t) < 30*24*60*60*1000; }catch(e){ return false; } }
+/* Ingresso a prova di errore (bug 2.2.0: un'eccezione prima di nascondere
+   il gate lasciava l'utente bloccato in silenzio). Prima si entra, poi si
+   salva; se il render non era riuscito si riprova, e se fallisce ancora
+   l'utente vede un messaggio con Riprova, mai una schermata morta. */
+function enterApp(){
   state.ageOk = true;
-  rememberAge();
-  byId("gate").classList.add("hidden");
+  byId("gate").classList.add("hidden"); byId("gate").style.display="none";
   byId("app").setAttribute("aria-hidden", "false");
-  saveSession();
-});
+  try{ rememberAge(); }catch(e){}
+  try{
+    if(!byId("grid").children.length) applyLang(state.lang);
+    showView("discover");
+  }catch(e){
+    try{
+      byId("grid").innerHTML = '<p class="empty show" style="grid-column:1/-1">'
+        + (state.lang === "en" ? "Something went wrong while opening the salon." : "Qualcosa \u00e8 andato storto aprendo il salotto.")
+        + '<br><button class="btn btn-wine" type="button" id="gateRetry" style="margin-top:12px">'
+        + (state.lang === "en" ? "Try again" : "Riprova") + '</button></p>';
+      byId("gateRetry").addEventListener("click", function(){ try{ window.location.reload(); }catch(e2){} });
+    }catch(e3){}
+  }
+  try{ saveSession(); }catch(e){}
+}
+window.vaEnterApp = enterApp; byId("gateYes").addEventListener("click", enterApp); /* ridondanza: inline precoce + listener */
 byId("gateNo").addEventListener("click", function(){
   byId("gateMain").classList.add("hide");
   byId("gateDenied").classList.add("show");
@@ -2799,6 +2835,7 @@ if(savedSession){
   state.ageOk = !!savedSession.ageOk;
 }
 if(!state.ageOk && ageRemembered()) state.ageOk = true;
+if(window.__vaAgeOk) state.ageOk = true;
 /* Conversazioni: si caricano da localStorage (chiave per utente Telegram,
    con l'identità effettiva già ripristinata qui sopra). Migrazione unica:
    chi aveva conversazioni salvate nel vecchio formato in sessionStorage le
