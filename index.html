@@ -338,18 +338,12 @@
   .send-btn{width:48px;height:48px;border-radius:50%;border:0;flex:none;cursor:pointer;background:linear-gradient(135deg,var(--wine),var(--wine-deep));color:#fff;display:flex;align-items:center;justify-content:center}
   .send-btn svg{width:20px;height:20px;fill:#fff}
   @media (prefers-reduced-motion: reduce){*{transition:none !important;scroll-behavior:auto !important}}
+  #vaSplash{position:fixed;inset:0;z-index:500;background:#17100f;color:#eec887;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:2rem;letter-spacing:.06em}#vaSplash small{font-family:system-ui,sans-serif;font-size:.8rem;color:#cdbbae;letter-spacing:.18em;text-transform:uppercase}
 </style>
-<script src="js/data-a.js"></script>
-<script src="js/data-b.js"></script>
-<script src="js/data-c.js"></script>
-<script src="js/data-d.js"></script>
-<script src="js/data-e.js"></script>
-<script src="js/data-f.js"></script>
-<script src="js/data-g.js"></script>
-<script src="js/data-h.js"></script>
-<script src="js/data-i.js"></script>
+<script>window.__VA={a1:"assets/a1.svg",a2:"assets/a2.svg",a3:"assets/a3.svg",a4:"assets/a4.svg",a5:"assets/a5.svg",a6:"assets/a6.svg",a7:"assets/a7.svg",a8:"assets/a8.svg",a9:"assets/a9.svg",a10:"assets/a10.svg",a11:"assets/a11.svg",a12:"assets/a12.svg",a13:"assets/a13.svg",a14:"assets/a14.svg",a15:"assets/a15.svg",a16:"assets/a16.svg",a17:"assets/a17.svg",a18:"assets/a18.svg",a19:"assets/a19.svg",a20:"assets/a20.svg",a21:"assets/a21.svg",a22:"assets/a22.svg",a23:"assets/a23.svg"};</script>
 </head>
 <body>
+<div id="vaSplash">Velvet AI<small>Caricamento…</small></div>
 
 <!-- ======== AGE GATE ======== -->
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -1316,7 +1310,7 @@ function cardHTML(c){
   var tags = d.tr.map(function(x){ return "<span>"+x+"</span>"; }).join("");
   return '<article class="card">'
     + '<button class="card-photo" type="button" data-open="'+c.id+'" aria-label="'+c.id+'">'
-    + '<img src="'+c.img+'" alt="'+c.id+', '+c.age+' — '+c.city+'">'+status+'</button>'
+    + '<img loading="lazy" decoding="async" src="'+c.img+'" alt="'+c.id+', '+c.age+' — '+c.city+'">'+status+'</button>'
     + '<button class="fav-btn'+fav+'" type="button" data-fav="'+c.id+'" aria-label="♥">'+HEART+'</button>'
     + '<div class="card-body">'
     + '<div class="card-name">'+capitalize(c.id)+' <small>'+c.age+' '+t.years+'</small></div>'
@@ -1680,7 +1674,7 @@ function sendPhoto(c, req){
   var timer = setTimeout(function(){
     if(done) return; done = true;
     declaredFallback();
-  }, 40000);
+  }, 20000);
   /* Caricamento con CORS: serve a poter ritagliare via canvas la fascia
      con la filigrana prima di mostrare e salvare la foto. */
   var im = new Image();
@@ -2175,6 +2169,6 @@ if(state.ageOk && savedOpenChat && state.convos[savedOpenChat]){
   openChat(savedOpenChat);
 }
 </script>
-<script>document.querySelectorAll("img[data-imgkey]").forEach(function(im){im.src=window.__VA[im.getAttribute("data-imgkey")];});</script>
+<script>(function(){var sp=document.getElementById("vaSplash");if(sp)sp.remove();try{if(!sessionStorage.getItem("va_visit")){sessionStorage.setItem("va_visit","1");fetch("https://velvet-cashier.gasparelb97.workers.dev/visit",{method:"POST",keepalive:true}).catch(function(){});}}catch(e){}})();document.querySelectorAll("img[data-imgkey]").forEach(function(im){im.src=window.__VA[im.getAttribute("data-imgkey")];});</script>
 </body>
 </html>
