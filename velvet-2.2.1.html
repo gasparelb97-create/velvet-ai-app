@@ -394,6 +394,26 @@
   .sheet-photo img{object-position:50% 0}
   .chat-head img{object-position:50% 0}
   .offer-img{height:auto;aspect-ratio:3/2;object-position:50% 0}
+
+  /* ---------- Profilo semplice (2.3.0) ---------- */
+  .prof-card{background:var(--card);border:1px solid var(--card-line);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+  .prof-id{display:flex;align-items:center;gap:14px}
+  .prof-ava{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:1.45rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--wine),var(--wine-deep))}
+  .prof-name{font-size:1.25rem;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+  .prof-user{font-size:.88rem;color:var(--ink-faint);margin-top:2px}
+  .prof-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .prof-stat{border:1px solid var(--card-line);border-radius:14px;padding:12px;text-align:center}
+  .prof-stat small{display:block;font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint)}
+  .prof-stat strong{display:block;font-size:1.05rem;margin-top:4px}
+  .prof-stat .on{color:#2fbf71}
+  .prof-premium{width:100%;margin-top:14px}
+  .prof-price{text-align:center;font-size:.84rem;color:var(--ink-faint);margin-top:9px}
+  .prof-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .prof-row a{color:var(--wine);font-weight:600;text-decoration:none}
+  .prof-fine{text-align:center;font-size:.78rem;color:var(--ink-faint);line-height:1.5;margin:16px 4px 4px}
+  .prof-test{margin-top:18px;padding:10px 12px;border:1px dashed var(--card-line);border-radius:14px}
+  .prof-test .test-row{margin-top:0}
+  .prof-test .test-action{display:none}
 </style>
 <script>window.__VA={a1:"assets/a1.svg",a2:"assets/a2.svg",a3:"assets/a3.svg",a4:"assets/a4.svg",a5:"assets/a5.svg",a6:"assets/a6.svg",a7:"assets/a7.svg",a8:"assets/a8.svg",a9:"assets/a9.svg",a10:"assets/a10.svg",a11:"assets/a11.svg",a12:"assets/a12.svg",a13:"assets/a13.svg",a14:"assets/a14.svg",a15:"assets/a15.svg",a16:"assets/a16.svg",a17:"assets/a17.svg",a18:"assets/a18.svg",a19:"assets/a19.svg",a20:"assets/a20.svg",a21:"assets/a21.svg",a22:"assets/a22.svg",a23:"assets/a23.svg"};</script>
 </head>
@@ -429,7 +449,7 @@
       </div>
       <button class="btn btn-wine" id="gateYes" type="button" data-i18n="gate_yes" onclick="vaGateEnter()">Ho 18 anni o più — Entra</button>
       <button class="btn btn-ghost" id="gateNo" type="button" data-i18n="gate_no">Ho meno di 18 anni</button>
-      <p class="fineprint" style="font-weight:700;letter-spacing:.08em">Velvet AI · Versione 2.2.2</p>
+      <p class="fineprint" style="font-weight:700;letter-spacing:.08em">Velvet AI · Versione 2.3.0</p>
       <p class="fineprint" data-i18n="gate_fine">Entrando accetti di interagire solo con personaggi virtuali generati da AI, in modo rispettoso e secondo le regole della piattaforma.</p>
     </div>
     <div class="gate-denied" id="gateDenied">
@@ -513,32 +533,22 @@ window.vaGateEnter=function(){
 
     <!-- ======== VIEW: PROFILO ======== -->
     <section class="view" id="view-profile">
-      <!-- Solo proprietario: interruttore test ospite (JS lo mostra solo all'ID proprietario) -->
-      <div class="test-wrap" id="guestTestWrap">
-        <div class="section-head">
-          <h2 id="guestTestTitle">Modalità test ospite</h2>
-          <span class="test-pill" id="guestTestPill">TEST OSPITE · OFF</span>
+      <div class="prof-card">
+        <div class="prof-id">
+          <div class="prof-ava" id="profAva">V</div>
+          <div><div class="prof-name" id="profName">Velvet AI</div><div class="prof-user" id="profUser"></div></div>
         </div>
-        <div class="test-card">
-          <p id="guestTestDesc">Collegati come un cliente qualsiasi per provare se tutto funziona: niente gratis da proprietario, le fatture Stelle sono vere e le paghi come un cliente. Foto e Premium comprati nel test restano sull'identità di prova, non sul tuo profilo proprietario.</p>
-          <div class="test-row">
-            <div class="test-state">
-              <strong id="guestTestState">Test ospite spento</strong>
-              <small id="guestTestHint">Ora sei riconosciuto come proprietario: per te è tutto gratis.</small>
-            </div>
-            <button class="switch" id="guestTestToggle" type="button" role="switch" aria-checked="false" aria-label="Modalità test ospite"><span class="knob"></span></button>
-          </div>
-          <button class="btn btn-gold test-action" id="guestTestAction" type="button" style="width:100%">Collegati come ospite</button>
+        <div class="prof-stats">
+          <div class="prof-stat"><small>Premium</small><strong id="profPremium">—</strong></div>
+          <div class="prof-stat"><small id="profCreditsLabel">Foto disponibili</small><strong id="profCredits">0</strong></div>
         </div>
+        <button class="btn btn-wine prof-premium" id="profPremiumBtn" type="button">Attiva Premium · 149 ★</button>
+        <p class="prof-price" id="profPhotoPrice">Foto esclusiva in chat · 49 ★</p>
       </div>
 
-      <!-- Invita un amico: link personale con startapp=ref_<id Telegram>; i testi li imposta renderInvite() -->
-      <div class="section-head">
-        <h2 id="inviteTitle">Invita un amico</h2>
-        <span id="inviteCredits"></span>
-      </div>
       <div class="invite-card">
-        <p id="inviteDesc">Condividi il tuo link personale: per ogni amico che entra in Velvet AI dal tuo link ricevi 1 foto esclusiva gratis. Il credito si aggiunge alle tue foto disponibili e lo spendi in chat quando chiedi una foto a una ragazza, senza usare le Stelle.</p>
+        <div class="prof-row"><h2 id="inviteTitle" style="font-size:1.15rem">Invita un amico</h2><span aria-hidden="true">🎁</span></div>
+        <p id="inviteDesc" style="margin-top:6px"></p>
         <div class="invite-link-row">
           <input id="inviteLink" type="text" readonly value="https://t.me/VelvetAIHotBot" aria-label="Il tuo link d'invito">
           <button class="invite-copy" id="inviteCopy" type="button">Copia</button>
@@ -547,31 +557,21 @@ window.vaGateEnter=function(){
         <p class="invite-note" id="inviteNote"></p>
       </div>
 
-      <div class="section-head">
-        <h2 data-i18n="favs_title">Le tue preferite</h2>
-        <span id="favCount"></span>
+      <div class="prof-card" style="margin-top:14px">
+        <div class="prof-row"><span id="profHelpLabel">Aiuto</span><a href="https://t.me/VelvetAIHotBot" target="_blank" rel="noopener">@VelvetAIHotBot</a></div>
       </div>
-      <div class="grid" id="favGrid"></div>
-      <p class="empty" id="emptyFavs" data-i18n-html="empty_favs">Non hai ancora aggiunto preferite.<br>Tocca il cuore su un profilo per ritrovarla qui.</p>
 
-      <div class="section-head"><h2 id="starPacksTitle">Compra Stelle</h2><span id="profileBal"></span></div>
-      <div class="packs" id="starPacks"></div>
+      <p class="prof-fine" id="profFine">18+ · Personaggi AI adulti e inventati.</p>
+      <p class="prof-fine" id="appVersion" style="margin-top:2px">Velvet AI · Versione 2.3.0</p>
 
-      <div class="section-head"><h2 data-i18n="about_title">Cos'è Velvet AI</h2></div>
-      <div class="note" id="aboutNote"></div>
-
-      <div class="section-head"><h2 data-i18n="how_title">Come funziona</h2></div>
-      <div class="steps" id="howSteps"></div>
-
-      <div class="section-head"><h2 data-i18n="stars_help_title">Stelle e contenuti premium</h2></div>
-      <div class="note" id="starsHelpNote"></div>
-
-      <div class="section-head"><h2 data-i18n="help_title">Aiuto e assistenza</h2></div>
-      <div class="note" id="helpNote"></div>
-
-      <div class="section-head"><h2 data-i18n="rules_title">Regole del salotto</h2></div>
-      <div class="note" id="rulesNote"></div>
-      <p class="note" id="appVersion" style="text-align:center;opacity:.75">Velvet AI · Versione 2.2.2</p>
+      <!-- Solo proprietario, discreto in fondo -->
+      <div class="test-wrap prof-test" id="guestTestWrap">
+        <div class="test-row">
+          <div class="test-state"><strong id="guestTestTitle">Test ospite</strong><small id="guestTestState"></small></div>
+          <button class="switch" id="guestTestToggle" type="button" role="switch" aria-checked="false" aria-label="Modalità test ospite"><span class="knob"></span></button>
+        </div>
+        <button class="test-action" id="guestTestAction" type="button"></button>
+      </div>
     </section>
   </main>
 
@@ -1290,14 +1290,42 @@ function inviteLink(){
   var base = "https://t.me/" + BOT_USERNAME;
   return uid ? base + "?startapp=ref_" + uid : base;
 }
+
+var PROF_T = {
+it:{guest:"Ospite",credits:"Foto disponibili",on:"Attiva ✓",off:"Non attiva",activate:"Attiva Premium · 149 ★",photo:"Foto esclusiva in chat · 49 ★",invite:"Per ogni amico che entra dal tuo link ricevi 1 foto gratis.",help:"Aiuto",fine:"18+ · Personaggi AI adulti e inventati.",unlimited:"∞"},
+en:{guest:"Guest",credits:"Photos available",on:"Active ✓",off:"Not active",activate:"Activate Premium · 149 ★",photo:"Exclusive photo in chat · 49 ★",invite:"For every friend who joins through your link you get 1 free photo.",help:"Help",fine:"18+ · Fictional adult AI characters.",unlimited:"∞"},
+es:{guest:"Invitado",credits:"Fotos disponibles",on:"Activo ✓",off:"No activo",activate:"Activar Premium · 149 ★",photo:"Foto exclusiva en el chat · 49 ★",invite:"Por cada amigo que entre desde tu enlace recibes 1 foto gratis.",help:"Ayuda",fine:"18+ · Personajes AI adultos e inventados.",unlimited:"∞"},
+fr:{guest:"Invité",credits:"Photos disponibles",on:"Actif ✓",off:"Non actif",activate:"Activer Premium · 149 ★",photo:"Photo exclusive dans le chat · 49 ★",invite:"Pour chaque ami qui arrive via votre lien, vous recevez 1 photo gratuite.",help:"Aide",fine:"18+ · Personnages IA adultes et inventés.",unlimited:"∞"},
+de:{guest:"Gast",credits:"Verfügbare Fotos",on:"Aktiv ✓",off:"Nicht aktiv",activate:"Premium aktivieren · 149 ★",photo:"Exklusives Foto im Chat · 49 ★",invite:"Für jeden Freund, der über deinen Link kommt, erhältst du 1 Foto gratis.",help:"Hilfe",fine:"18+ · Erfundene erwachsene KI-Figuren.",unlimited:"∞"},
+pt:{guest:"Convidado",credits:"Fotos disponíveis",on:"Ativo ✓",off:"Não ativo",activate:"Ativar Premium · 149 ★",photo:"Foto exclusiva no chat · 49 ★",invite:"Por cada amigo que entrar pelo teu link recebes 1 foto grátis.",help:"Ajuda",fine:"18+ · Personagens AI adultos e inventados.",unlimited:"∞"},
+ru:{guest:"Гость",credits:"Доступно фото",on:"Активен ✓",off:"Не активен",activate:"Включить Premium · 149 ★",photo:"Эксклюзивное фото в чате · 49 ★",invite:"За каждого друга по вашей ссылке вы получаете 1 бесплатное фото.",help:"Помощь",fine:"18+ · Выдуманные взрослые AI-персонажи.",unlimited:"∞"}
+};
+function PROF(){ return PROF_T[state.lang] || PROF_T.it; }
+function renderProfile(){
+  var p = PROF(), u = tgUser();
+  var name = u ? ((u.first_name||"") + (u.last_name ? " "+u.last_name : "")).trim() : "";
+  if(!name) name = p.guest;
+  var el;
+  if((el=byId("profName"))) el.textContent = name;
+  if((el=byId("profUser"))) el.textContent = (u && u.username) ? "@"+u.username : "";
+  if((el=byId("profAva"))) el.textContent = name.charAt(0).toUpperCase();
+  var active = isOwner() || !!state.premium;
+  if((el=byId("profPremium"))){ el.textContent = active ? p.on : p.off; el.className = active ? "on" : ""; }
+  if((el=byId("profCreditsLabel"))) el.textContent = p.credits;
+  if((el=byId("profCredits"))) el.textContent = isOwner() ? p.unlimited : String(state.photoCredits || 0);
+  if((el=byId("profPremiumBtn"))){ el.textContent = p.activate; el.style.display = active ? "none" : "block"; }
+  if((el=byId("profPhotoPrice"))) el.textContent = p.photo;
+  if((el=byId("profHelpLabel"))) el.textContent = p.help;
+  if((el=byId("profFine"))) el.textContent = p.fine;
+}
 function renderInvite(){
   var iv = INV();
   var title = byId("inviteTitle"); if(title) title.textContent = iv.title;
-  var desc = byId("inviteDesc"); if(desc) desc.textContent = iv.desc;
+  var desc = byId("inviteDesc"); if(desc) desc.textContent = PROF().invite;
   var share = byId("inviteShare"); if(share) share.textContent = iv.share;
   var copy = byId("inviteCopy"); if(copy) copy.textContent = iv.copy;
   var inp = byId("inviteLink"); if(inp) inp.value = inviteLink();
-  var note = byId("inviteNote"); if(note) note.textContent = inTelegram() ? iv.note : iv.note_web;
+  var note = byId("inviteNote"); if(note) note.textContent = inTelegram() ? "" : iv.note_web;
   var cr = byId("inviteCredits"); if(cr) cr.textContent = isOwner() ? CT().free_owner : iv.credits.replace("{n}", state.photoCredits || 0);
 }
 function shareInvite(){
@@ -1417,16 +1445,11 @@ function renderGrid(){
   byId("resultCount").textContent = list.length + " " + (list.length === 1 ? t.present1 : t.present);
 }
 function renderFavs(){
-  var t = T();
   var list = CHARS.filter(function(c){ return state.favs[c.id]; });
-  byId("favGrid").innerHTML = list.map(cardHTML).join("");
-  byId("emptyFavs").classList.toggle("show", list.length === 0);
-  byId("favCount").textContent = list.length ? list.length + " " + (list.length === 1 ? t.saved1 : t.saved) : "";
   var badge = byId("favBadge");
-  badge.textContent = list.length;
-  badge.classList.toggle("show", list.length > 0);
+  if(badge){ badge.textContent = list.length; badge.classList.toggle("show", list.length > 0); }
 }
-function bindCards(root){
+function bindCards(root){ if(!root) return;
   var opens = root.querySelectorAll("[data-open]");
   for(var i=0;i<opens.length;i++) opens[i].addEventListener("click", function(){ openSheet(this.getAttribute("data-open")); });
   var favs = root.querySelectorAll("[data-fav]");
@@ -1469,62 +1492,15 @@ function renderBalance(){
     if(b) b.textContent = isOwner() ? "∞" : String(state.photoCredits || 0);
     if(lbl) lbl.textContent = state.lang === "en" ? "photos" : (T().stars === "Stars" ? "photos" : "foto");
     if(pb) pb.textContent = isOwner() ? CT().free_owner : (CT().credits_line.replace("{n}", state.photoCredits || 0) + " · " + CT().premium_line.replace("{s}", state.premium ? CT().premium_on : CT().premium_off));
-    renderInvite();
+    renderInvite(); renderProfile();
     return;
   }
   if(b) b.textContent = state.stars;
   if(lbl) lbl.textContent = T().stars;
   if(pb) pb.textContent = state.stars + " ★";
-  renderInvite();
+  renderInvite(); renderProfile();
 }
-function renderStarPacks(){
-  var t = T(), wrap = byId("starPacks"); if(!wrap) return; wrap.innerHTML = "";
-  var titleEl = byId("starPacksTitle"); if(titleEl) titleEl.textContent = inTelegram() ? (state.lang === "en" ? "Pay with Telegram Stars" : "Paga con Telegram Stars") : t.stars_title;
-  if(inTelegram()){
-    /* Pagamenti veri: niente pacchetti-saldo simulati. Foto si paga in chat;
-       Premium si può attivare anche da qui, sempre via cassiere. */
-    var ct = CT();
-    var hint = document.createElement("p"); hint.className = "prive-intro"; hint.style.marginBottom = "10px"; hint.textContent = ct.packs_real_hint; wrap.appendChild(hint);
-    var prow = document.createElement("div"); prow.className = "pack";
-    prow.innerHTML = '<div class="pack-info"><h3>'+PAYL().premiumTitle+'</h3><p>'+ct.premium_pack_desc+'</p></div>'
-      + '<div class="pack-price">'+STAR+'149</div>'
-      + '<button class="pack-btn" type="button">'+(state.premium || isOwner() ? ct.active_btn : ct.activate)+'</button>';
-    prow.querySelector(".pack-btn").addEventListener("click", function(){
-      if(state.premium || isOwner()){ toast(ct.active_btn); return; }
-      var girl = state.current ? state.current.id : "luna";
-      askUnlock(PAYL().premiumTitle, PREMIUM_PRICE, function(){
-        state.premium = true; saveSession(); renderStarPacks();
-        toast(CT().paid_ok);
-      }, { product:"premium", girl:girl });
-    });
-    wrap.appendChild(prow);
-    var frow = document.createElement("div"); frow.className = "pack";
-    frow.innerHTML = '<div class="pack-info"><h3>'+(state.lang === "en" ? "Exclusive photo" : PAYL().photoTitle.replace("{her}", "Lei"))+'</h3><p>'+ct.photo_pack_desc+'</p></div>'
-      + '<div class="pack-price">'+STAR+'49</div>'
-      + '<button class="pack-btn" type="button">'+ct.buy_in_chat+'</button>';
-    frow.querySelector(".pack-btn").addEventListener("click", function(){ showView("discover"); toast(ct.photo_pack_desc); });
-    wrap.appendChild(frow);
-    return;
-  }
-  STAR_PACKS.forEach(function(amount){
-    var row = document.createElement("div"); row.className = "pack";
-    var badge = amount === 300 ? ' <span class="pack-badge">'+t.best_value+'</span>' : "";
-    row.innerHTML = '<div class="pack-info"><h3>'+amount+' '+t.stars+badge+'</h3><p>Telegram Stars</p></div>'
-      + '<div class="pack-price">'+STAR+amount+'</div>'
-      + '<button class="pack-btn" type="button">'+(t.buy_btn || "Telegram")+'</button>';
-    row.querySelector(".pack-btn").addEventListener("click", function(){
-      state.stars += amount;
-      renderBalance();
-      saveSession();
-      toast(PT().credited.replace("{n}", amount));
-      if(pendingUnlock && (isOwner() || state.stars >= pendingUnlock.price)){
-        var p = pendingUnlock;
-        setTimeout(function(){ askUnlock(p.title, p.price, p.fn, { product:p.product, girl:p.girl }); }, 500);
-      }
-    });
-    wrap.appendChild(row);
-  });
-}
+function renderStarPacks(){ renderProfile(); }
 /* ---------- Chat paywall: foto esclusive e Premium dentro la chat ----------
    Niente più gallerie: se l'utente chiede una foto o di spingersi oltre, lei
    risponde in personaggio con un teaser e propone il prezzo in Stelle.
@@ -1962,15 +1938,7 @@ function stepsHTML(arr){
     return '<div class="step"><div class="step-num">'+(i+1)+'</div><div><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div></div>';
   }).join("");
 }
-function renderInfo(){
-  var t = T();
-  byId("howSteps").innerHTML = stepsHTML(t.how_steps);
-  byId("aboutNote").innerHTML = t.about_html || "";
-  byId("starsHelpNote").innerHTML = inTelegram() ? CT().help_real : (t.stars_help_html || "");
-  byId("helpNote").innerHTML = t.help_html || "";
-  byId("rulesNote").innerHTML = t.rules_html;
-  byId("footerNote").innerHTML = t.footer_html;
-}
+function renderInfo(){ renderProfile(); var f=byId("footerNote"); if(f) f.innerHTML=""; }
 
 /* ---------- Chat: contextual preview engine ---------- */
 function openChat(id){
@@ -2770,6 +2738,11 @@ document.addEventListener("click", function(e){
 byId("guestTestToggle").addEventListener("click", function(){ setGuestTest(!isGuestTest()); });
 byId("guestTestAction").addEventListener("click", function(){ setGuestTest(!isGuestTest()); });
 byId("guestTestBannerOff").addEventListener("click", function(){ setGuestTest(false); });
+byId("profPremiumBtn").addEventListener("click", function(){
+  if(state.premium || isOwner()) return;
+  var girl = state.current ? state.current.id : "luna";
+  askUnlock(PAYL().premiumTitle, PREMIUM_PRICE, function(){ state.premium = true; saveSession(); renderProfile(); renderBalance(); toast(CT().paid_ok); }, { product:"premium", girl:girl });
+});
 byId("inviteShare").addEventListener("click", shareInvite);
 byId("inviteCopy").addEventListener("click", copyInvite);
 byId("starsChip").addEventListener("click", function(){ showView("profile"); });
