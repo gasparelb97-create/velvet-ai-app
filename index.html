@@ -536,6 +536,7 @@
 
       <div class="section-head"><h2 data-i18n="rules_title">Regole del salotto</h2></div>
       <div class="note" id="rulesNote"></div>
+      <p class="note" id="appVersion" style="text-align:center;opacity:.75">Velvet AI · Versione 2.1.0</p>
     </section>
   </main>
 
@@ -986,6 +987,26 @@ function loadConvos(){
     var raw = localStorage.getItem(convoKey());
     return raw ? JSON.parse(raw) : null;
   }catch(e){ return null; }
+}
+var APP_VERSION = "2.1.0";
+/* Pulizia definitiva foto vecchie (11/12): il vecchio generatore client
+   salvava in chat URL esterni o data URI senza marcatore, incluse immagini
+   di limite/filigrana. Restano solo scatti locali assets/ e foto Gemini
+   marcate provider:"gemini"; il resto diventa un avviso onesto, mai
+   un'immagine estranea. Applicata a ogni caricamento e riscritta. */
+function sanitizeConvos(convos){
+  var changed=false;
+  Object.keys(convos||{}).forEach(function(id){
+    var c=convos[id]; if(!c||!Array.isArray(c.msgs))return;
+    c.msgs=c.msgs.map(function(m){
+      if(!m||m.k!=="photo")return m;
+      var src=String(m.src||"");
+      if(m.provider==="gemini" || src.indexOf("assets/")===0)return m;
+      changed=true; return {k:"her",t:"Quella vecchia foto non è più disponibile, bello. Chiedimene una nuova: ora le scatto davvero io."};
+    });
+    if(c.sess && c.sess.lastPhotoSrc && String(c.sess.lastPhotoSrc).indexOf("assets/")!==0 && c.sess.lastPhotoProvider!=="gemini"){c.sess.lastPhotoSrc=null;changed=true;}
+  });
+  return changed;
 }
 function saveSession(){
   try{
@@ -1505,7 +1526,7 @@ function scrollChat(){ var b = byId("chatBody"); b.scrollTop = b.scrollHeight; }
    viso, occhi, sopracciglia, labbra, lentiggini, orecchino firma), così le
    foto generate sul momento le somigliano il più possibile. Le foto
    generate vengono ritagliate via canvas (fascia inferiore rimossa) per
-   eliminare la filigrana Pollinations prima di essere mostrate e salvate.
+   prima di essere mostrate e salvate.
    INSTRADAMENTO (prima i descrittori, sempre): dall'analisi della richiesta
    si estraggono PRIMA i descrittori specifici — abbigliamento (intimo,
    lingerie, bikini, costume, pigiama, abito rosso/nero/verde…), colori e
@@ -1513,7 +1534,7 @@ function scrollChat(){ var b = byId("chatBody"); b.scrollTop = b.scrollHeight; }
    - Descrittori presenti e UNO scatto del set li copre TUTTI (match sui tag
      reali dello scatto): si consegna esattamente quello scatto.
    - Descrittori presenti ma NESSUNO scatto li copre davvero: la foto viene
-     GENERATA sul momento con AI (Pollinations, gratuito e senza chiave) dal
+     GENERATA sul momento con AI lato server dal
      look canonico + i descrittori, ripuliti in termini eleganti (lingerie
      di classe al massimo, mai nudità). Mai rotazione del set in questo caso.
    - Nessun descrittore ("mandami una foto"): rotazione del set come sempre.
@@ -1620,6 +1641,7 @@ function chooseSetPhoto(c, concepts){
   return best;
 }
 function photoBubble(c, src){
+  if(/^https?:\/\//i.test(String(src||""))){ bubble("Quella vecchia foto non è più disponibile, bello. Chiedimene una nuova.", "her"); return; }
   var d = document.createElement("div");
   d.className = "msg her photo";
   var im = document.createElement("img");
@@ -1684,9 +1706,9 @@ function sendPhotoServer(c, req, spicy, retried){
         try{ var w = Math.min(768, im.naturalWidth), h = Math.round(im.naturalHeight * w / im.naturalWidth);
           var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
           cv.getContext("2d").drawImage(im, 0, 0, w, h); out = cv.toDataURL("image/jpeg", 0.9); }catch(e){}
-        if(state.chat) state.chat.lastPhotoSrc = out;
+        if(state.chat){ state.chat.lastPhotoSrc = out; state.chat.lastPhotoProvider = "gemini"; }
         pushHer(spicy ? spicyCaption(c) : fill(pick(PAYL().photoSent, "psent", state.chat), c, {}));
-        photoBubble(c, out); recordMsg({k:"photo", src:out}, c.id); saveSession();
+        photoBubble(c, out); recordMsg({k:"photo", src:out, provider:"gemini"}, c.id); saveSession();
       };
       im.onerror = function(){ pushHer((PHOTOERR[state.lang] || PHOTOERR.en).generic); };
       im.src = src; return;
@@ -2765,6 +2787,7 @@ if(savedConvos && savedConvos.convos && Object.keys(savedConvos.convos).length){
   state.convos = savedSession.convos;
   saveConvos();
 }
+if(sanitizeConvos(state.convos)) saveConvos();
 var savedOpenChat = (savedConvos && savedConvos.openChat) || (savedSession && savedSession.openChat) || null;
 /* Dentro Telegram: dichiara la Mini App pronta, allargala e sincronizza
    subito i diritti veri dal cassiere (proprietario / Premium / foto pagate).
