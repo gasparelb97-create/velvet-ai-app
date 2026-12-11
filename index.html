@@ -33,12 +33,6 @@
   body{font-family:"Jost",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
 
   
-/* Conferma 18+ ricordata 30 giorni su questo dispositivo, legata all'ID
-   Telegram quando c'e': niente gate a ogni apertura, ma si riconferma. */
-var AGE_KEY = "velvetai.age.v1";
-function ageStorageKey(){ var id = (typeof tgUserId === "function") ? tgUserId() : null; return AGE_KEY + "." + (id || "web"); }
-function rememberAge(){ try{ localStorage.setItem(ageStorageKey(), String(Date.now())); }catch(e){} }
-function ageRemembered(){ try{ var t = parseInt(localStorage.getItem(ageStorageKey()) || "0", 10); return t > 0 && (Date.now() - t) < 30*24*60*60*1000; }catch(e){ return false; } }
 /* ---------- Age gate ---------- */
   .gate{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;z-index:200;background:var(--overlay);display:flex;align-items:center;justify-content:center;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding, 0px)));backdrop-filter:blur(6px)}
   .gate.hidden{display:none}
@@ -558,7 +552,7 @@ function ageRemembered(){ try{ var t = parseInt(localStorage.getItem(ageStorageK
 
       <div class="section-head"><h2 data-i18n="rules_title">Regole del salotto</h2></div>
       <div class="note" id="rulesNote"></div>
-      <p class="note" id="appVersion" style="text-align:center;opacity:.75">Velvet AI · Versione 2.2.0</p>
+      <p class="note" id="appVersion" style="text-align:center;opacity:.75">Velvet AI · Versione 2.2.1</p>
     </section>
   </main>
 
@@ -1010,7 +1004,7 @@ function loadConvos(){
     return raw ? JSON.parse(raw) : null;
   }catch(e){ return null; }
 }
-var APP_VERSION = "2.2.0";
+var APP_VERSION = "2.2.1";
 /* Pulizia definitiva foto vecchie (11/12): il vecchio generatore client
    salvava in chat URL esterni o data URI senza marcatore, incluse immagini
    di limite/filigrana. Restano solo scatti locali assets/ e foto Gemini
@@ -2770,13 +2764,36 @@ for(var j=0;j<chips.length;j++) chips[j].addEventListener("click", function(){
 });
 
 /* ---------- Age gate ---------- */
-byId("gateYes").addEventListener("click", function(){
+/* Conferma 18+ ricordata 30 giorni su questo dispositivo, legata all'ID
+   Telegram quando c'e': niente gate a ogni apertura, ma si riconferma. */
+var AGE_KEY = "velvetai.age.v1";
+function ageStorageKey(){ var id = (typeof tgUserId === "function") ? tgUserId() : null; return AGE_KEY + "." + (id || "web"); }
+function rememberAge(){ try{ localStorage.setItem(ageStorageKey(), String(Date.now())); }catch(e){} }
+function ageRemembered(){ try{ var t = parseInt(localStorage.getItem(ageStorageKey()) || "0", 10); return t > 0 && (Date.now() - t) < 30*24*60*60*1000; }catch(e){ return false; } }
+/* Ingresso a prova di errore (bug 2.2.0: un'eccezione prima di nascondere
+   il gate lasciava l'utente bloccato in silenzio). Prima si entra, poi si
+   salva; se il render non era riuscito si riprova, e se fallisce ancora
+   l'utente vede un messaggio con Riprova, mai una schermata morta. */
+function enterApp(){
   state.ageOk = true;
-  rememberAge();
   byId("gate").classList.add("hidden");
   byId("app").setAttribute("aria-hidden", "false");
-  saveSession();
-});
+  try{ rememberAge(); }catch(e){}
+  try{
+    if(!byId("grid").children.length) applyLang(state.lang);
+    showView("discover");
+  }catch(e){
+    try{
+      byId("grid").innerHTML = '<p class="empty show" style="grid-column:1/-1">'
+        + (state.lang === "en" ? "Something went wrong while opening the salon." : "Qualcosa \u00e8 andato storto aprendo il salotto.")
+        + '<br><button class="btn btn-wine" type="button" id="gateRetry" style="margin-top:12px">'
+        + (state.lang === "en" ? "Try again" : "Riprova") + '</button></p>';
+      byId("gateRetry").addEventListener("click", function(){ try{ window.location.reload(); }catch(e2){} });
+    }catch(e3){}
+  }
+  try{ saveSession(); }catch(e){}
+}
+byId("gateYes").addEventListener("click", enterApp);
 byId("gateNo").addEventListener("click", function(){
   byId("gateMain").classList.add("hide");
   byId("gateDenied").classList.add("show");
